@@ -1,0 +1,7 @@
+{
+  "model": "stabilityai/stable-video-diffusion-img2vid",
+  "source": "https://huggingface.co/stabilityai/stable-video-diffusion-img2vid/resolve/main/svd.safetensors",
+  "sha256": "3e0994626df395a3831de024f11b2d9d241143bb6f16e2efbacced248aa18ce0",
+  "bytes": 9559625980,
+  "verifiedAt": "2026-12-19T17:10:05.372751+00:00"
+}

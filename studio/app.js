@@ -1,0 +1,296 @@
+import {sourceImageJob} from './video.js';
+import { ART_OPTIONS, artSettings, imageInput, imagePrompt, validateImageDirection } from './art.js';
+import { saveImage, readImage } from './assets.js';
+import { TEMPLATES, PALETTES, visualSettings, sceneStart, paintScene } from './motion.js';
+import { briefingPrompt, validBriefInput, validateProposal } from './briefing.js';
+import { AudioMixer, defaultAudio } from './audio.js';
+import { STORAGE_KEY, createProject, demoProject, newScene, loadProjects, totalDuration, sceneAt } from './model.js';
+const app = document.querySelector('#app');
+let projects = [], storageBlocked = false;
+try { projects = loadProjects(localStorage); } catch { storageBlocked = true; projects = [demoProject()]; }
+let imageProviders=null, videoProvider=null, inspectorTab='script';
+const videoStates=new Map(),videoPolls=new Map();
+const videoState=scene=>{if(!videoStates.has(scene.id))videoStates.set(scene.id,{motion:'sutil',prompt:'The woman turns gently toward her colleague. Both smile naturally, with subtle breathing and relaxed posture. Static camera, continuous shot, consistent faces and lighting.',confirmed:false,job:null,message:'',busy:false});return videoStates.get(scene.id);};
+const imageUrls=new Map(),imageStates=new Map(),imagePolls=new Map();
+const shotState = scene => {if(!imageStates.has(scene.id))imageStates.set(scene.id,{models:[],model:'',busy:false,error:'',proposal:null});return imageStates.get(scene.id);};
+const assistants = new Map();
+const assistant = () => { const id=current().id;if(!assistants.has(id))assistants.set(id,{idea:'',audience:current().audience,tone:'Cálido, claro y profesional',duration:15,models:[],model:'',status:'Sin conectar',busy:false,proposal:null,importText:'',error:''});return assistants.get(id); };
+let currentId = projects[0]?.id, selected = 0, view = 'projects', playing = false, position = 0, lastTime = 0, frame;
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const current = () => projects.find(p => p.id === currentId);
+function notify(message) { document.querySelector('#notice').textContent = message; }
+function save() {
+  if (storageBlocked) { notify('El almacenamiento no está disponible o contiene datos incompatibles. Puedes descargar tu proyecto; no se han sobrescrito los datos anteriores.'); return; }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); notify('Cambios guardados en este navegador.'); }
+  catch { notify('No se pudo guardar. Descarga el proyecto para conservar tus cambios.'); }
+}
+function touch() { current().updatedAt = new Date().toISOString(); save(); }
+const mixer = new AudioMixer(message => notify(message));
+const settings = () => current().audio || defaultAudio();
+function syncAudio(seek=false) { mixer.sync(current().id,position,totalDuration(current()),settings(),playing,seek); }
+function stop() { playing = false; cancelAnimationFrame(frame); mixer.pause(); document.querySelectorAll('#stage video').forEach(video=>video.pause()); }
+function go(next) { stop(); view = next; position = next==='scenes' && current() ? sceneStart(current(),selected)+.65 : 0; render(); }
+function field(label, key, value, options = {}) {
+  const { scene = false, area = false, type = 'text' } = options;
+  return `<label>${label}${area ? `<textarea rows="3" data-key="${key}" data-scene="${scene}" maxlength="3000">${esc(value)}</textarea>` : `<input type="${type}" data-key="${key}" data-scene="${scene}" value="${esc(value)}" ${type === 'number' ? 'min="1" max="60" step="1"' : 'maxlength="200"'}>`}</label>`;
+}
+function heading(eyebrow, title, description, button = '') { return `<div class="page-heading"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="muted">${description}</p></div>${button}</div>`; }
+function render() {
+  if (!current() && view !== 'projects') view = 'projects';
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelector('#breadcrumb').textContent = ({ projects:'Proyectos', brief:'Briefing', scenes:'Escenas', preview:'Vista previa' })[view];
+  const p = current();
+  if (view === 'projects') {
+    app.innerHTML = heading('DEL BRIEFING A LA PANTALLA', 'Tu próxima historia empieza aquí.', 'Un espacio para dar forma a tus ideas, escena a escena.', '<button class="primary" data-action="create">＋ Nuevo proyecto</button>') + `<section class="welcome"><div><span class="pill">TU ESTUDIO, TU DIRECCIÓN</span><h2>Las ideas toman forma.<br><em>Tú marcas el rumbo.</em></h2><p>Escribe el guion, diseña cada escena y explora<br>el ritmo de tu próxima pieza audiovisual.</p><button class="light" data-action="${p ? 'continue' : 'create'}">${p ? 'Entrar al estudio' : 'Crear mi primer proyecto'} <span>↗</span></button></div><div class="art" aria-hidden="true"><div class="orbit"></div><div class="art-card back">01 <span>Una idea.</span></div><div class="art-card front">✦<span>Muchas posibilidades.</span><small>tAilorStudio</small></div><span class="spark">✧</span></div></section><div class="section-title"><h2>Mis proyectos <span>${projects.length.toString().padStart(2,'0')}</span></h2><span class="muted">Guardados en este dispositivo</span></div><div class="project-grid">${projects.map((p,i) => `<button class="project-card" data-open="${esc(p.id)}"><div class="project-cover cover-${i%3}"><span class="cover-number">${String(i+1).padStart(2,'0')} / STUDIO</span><strong>${esc(p.name)}</strong><span class="cover-footer">${p.format} <span>↗</span></span></div><div class="project-info"><h3>${esc(p.name)}</h3><span class="tag">Borrador</span><p>${p.scenes.length} escenas <b>·</b> ${totalDuration(p)} s <b>·</b> ${esc(p.locale)}</p></div></button>`).join('')}<button class="new-card" data-action="create"><span>＋</span>Un nuevo comienzo<small>Crea tu próximo proyecto</small></button></div><p class="bottom-note">✦ El primer paso es una idea. El resto lo construyes tú.</p>`;
+  } else if (view === 'brief') {
+    app.innerHTML = heading('01 / DEFINE TU HISTORIA', 'Dale intención a tu idea.', 'Un buen vídeo empieza por saber qué quieres contar.') + `<div class="editor-layout"><section class="panel form-panel"><h2>Briefing del proyecto</h2>${field('Nombre del proyecto','name',p.name)}${field('¿Qué quieres comunicar?','objective',p.objective,{area:true})}${field('¿A quién te diriges?','audience',p.audience,{area:true})}<div class="two-col"><label>Formato<select data-key="format"><option ${p.format==='16:9'?'selected':''}>16:9</option><option ${p.format==='9:16'?'selected':''}>9:16</option></select></label><label>Idioma<select data-key="locale"><option value="es-ES" ${p.locale==='es-ES'?'selected':''}>Español</option><option value="en-US" ${p.locale==='en-US'?'selected':''}>English</option></select></label></div><button class="primary" data-action="scenes">Diseñar las escenas →</button></section><aside class="tip-panel"><span>◇</span><h2>Empieza por el propósito.</h2><p>Piensa en una sola idea que tu audiencia deba recordar al terminar el vídeo.</p><hr><p><strong>Tu proyecto</strong><br>${p.scenes.length} escenas · ${totalDuration(p)} segundos<br>${p.format === '16:9' ? 'Horizontal' : 'Vertical'} · ${esc(p.locale)}</p><small>Puedes cambiar estos detalles durante la producción.</small></aside></div>`;
+    document.querySelector('.editor-layout').insertAdjacentHTML('beforebegin', assistantPanel());
+  } else if (view === 'scenes') {
+    selected = Math.min(selected, p.scenes.length - 1);
+    app.innerHTML=heading('ESTUDIO DE PRODUCCIÓN', 'Construye tu próxima escena.', esc(p.name), '<button class="primary" data-action="preview">Vista de producción ↗</button>')+sceneEditor(p);
+    draw();
+  } else {
+    app.innerHTML = heading('03 / EXPLORA EL RESULTADO', 'Dirige el ritmo de tu historia.', esc(p.name), '<button class="secondary" data-action="download">↓ Descargar proyecto JSON</button>') + `${studioPlayer(p)}<div class="production-status"><article><span class="status-dot ready"></span><div><strong>Vista previa animada</strong><p>Plantilla local · Audio importable</p></div></article><article><span class="status-dot"></span><div><strong>Voz · VoiceStudio</strong><p>Pendiente de integración</p></div></article><article><span class="status-dot"></span><div><strong>Exportación · HyperFrames</strong><p>Pendiente de integración</p></div></article></div><p class="field-note">El JSON conserva el briefing y las escenas. La exportación de vídeo aún no está disponible.</p>`;
+    document.querySelector('.studio-player').insertAdjacentHTML('afterend', audioPanel(p));
+    draw();
+  }
+  if (storageBlocked) notify('No se pudieron leer los datos locales. Trabajas con un ejemplo temporal; descarga tus cambios para conservarlos.');
+}
+function sceneEditor(p) {
+  const scene=p.scenes[selected];
+  const rail=`<div class="scene-rail">${p.scenes.map((s,i)=>`<button data-select="${i}" class="${selected===i?'selected':''}"><span>${String(i+1).padStart(2,'0')}</span><strong>${esc(s.title || 'Sin título')}</strong><small>${s.duration} s</small></button>`).join('')}<button data-action="add" class="rail-add" ${p.scenes.length>=50?'disabled':''}>＋ Escena</button></div>`;
+  let content;
+  if(inspectorTab==='design')content=templateControls(scene,selected);
+  else if(inspectorTab==='photo')content=artPanel(scene);
+  else content=`${field('Texto en pantalla','title',scene.title,{scene:true})}<div class="two-col">${field('Duración (s)','duration',scene.duration,{scene:true,type:'number'})}<div class="static-field">Formato<span>${p.format}</span></div></div>${field('Locución','narration',scene.narration,{scene:true,area:true})}<details><summary>Intención y dirección de la escena</summary>${field('Sujeto','subject',scene.subject,{scene:true})}${field('Acción','action',scene.action,{scene:true})}${field('Estilo','style',scene.style,{scene:true})}${field('Encuadre','camera',scene.camera,{scene:true})}${field('Luz','light',scene.light,{scene:true})}</details><div class="inspector-next"><span>DALE FORMA A TU ESCENA</span><button class="secondary" data-inspector="design">Elegir composición →</button><button class="secondary" data-inspector="photo">Dirigir y generar imagen →</button></div>`;
+  return `<div class="editing-workspace"><div class="editing-canvas">${rail}${studioPlayer(p)}</div><aside class="scene-inspector"><div class="inspector-top"><div><p class="eyebrow">INSPECTOR</p><h2>Escena ${String(selected+1).padStart(2,'0')}</h2></div><button class="text-button" data-action="remove" ${p.scenes.length===1?'disabled':''}>Eliminar</button></div><div class="inspector-tabs" role="group" aria-label="Propiedades de escena">${[['script','Guion'],['design','Diseño'],['photo','Imagen / IA']].map(([key,label])=>`<button data-inspector="${key}" class="${inspectorTab===key?'active':''}" aria-pressed="${inspectorTab===key}">${label}</button>`).join('')}</div><div class="inspector-content">${content}</div></aside></div>`;
+}
+function studioPlayer(p) {
+  const duration=totalDuration(p),voice=mixer.get(p.id,'voice'),music=mixer.get(p.id,'music');
+  return `<section class="studio-player"><div class="studio-toolbar"><div><span class="live-dot"></span><strong>LIENZO EN VIVO</strong><span id="playing-label"></span></div><div class="studio-toolbar-actions"><button class="text-button" data-action="${view==='scenes'?'preview':'scenes'}">${view==='scenes'?'Abrir vista de producción ↗':'Editar escenas ↗'}</button><span class="format-chip">${p.format}</span></div></div><div class="canvas-surround"><div id="stage" class="stage motion-stage ${p.format==='9:16'?'vertical':''}"></div></div><div class="player studio-transport"><button class="play-button" data-action="play" aria-label="Reproducir" id="play-button">▶</button><span id="clock">0:00</span><input id="scrubber" type="range" min="0" max="${duration}" value="${position}" step="0.01" aria-label="Posición de reproducción"><span>${formatTime(duration)}</span><button class="text-button" data-action="restart">↺ Reiniciar</button></div><div class="timeline"><div class="timeline-heading"><span>MONTAJE</span><span>${p.scenes.length} escenas · ${duration} segundos</span></div><div class="timeline-grid"><div class="track-labels"><span>TIEMPO</span><span>◈ Visual</span><span>≋ Locución</span><span>♫ Música</span></div><div class="timeline-tracks"><div class="timeline-ruler">${Array.from({length:6},(_,i)=>`<span>${formatTime(duration*i/5)}</span>`).join('')}</div><div class="visual-track">${p.scenes.map((s,i)=>`<button data-timeline-scene="${i}" style="flex:${s.duration}" class="clip clip-${visualSettings(s,i).palette}" title="Ir a escena ${i+1}: ${esc(s.title)}"><span class="clip-icon">${TEMPLATES.find(t=>t.id===visualSettings(s,i).template).symbol}</span><strong>${esc(s.title || 'Sin título')}</strong><small>${s.duration} s</small></button>`).join('')}</div><div class="sound-track ${voice?'has-audio':''}"><span>${voice?esc(voice.name):'Sin locución · importa tu audio en Vista previa'}</span>${voice?`<i style="width:${Math.min(1,voice.duration/duration)*100}%"></i>`:''}</div><div class="sound-track music-track ${music?'has-audio':''}"><span>${music?esc(music.name):'Sin música · importa una pista de Suno u otra fuente'}</span>${music?`<i style="width:${settings().loop?100:Math.min(1,music.duration/duration)*100}%"></i>`:''}</div><div class="timeline-playhead"></div></div></div></div><div class="master-progress"></div></section>`;
+}
+function templateControls(scene,index) {
+  const visual=visualSettings(scene,index);
+  return `<section class="visual-settings"><div class="section-title"><h3>Diseño de la escena</h3><span class="muted">Elige una composición</span></div><div class="template-gallery">${TEMPLATES.map(t=>`<button class="template-choice ${visual.template===t.id?'chosen':''}" data-template="${t.id}" aria-pressed="${visual.template===t.id}" title="${t.description}"><span class="template-art template-art-${t.id}"><i>${t.symbol}</i><b></b><b></b><b></b></span><strong>${t.name}</strong></button>`).join('')}</div><div class="palette-row"><span>Paleta</span>${Object.entries(PALETTES).map(([id,p])=>`<button class="palette-choice ${visual.palette===id?'chosen':''}" style="--swatch:${p.accent};--swatch-bg:${p.bg}" data-palette="${id}" aria-pressed="${visual.palette===id}"><i></i>${p.name}</button>`).join('')}</div>${visual.template==='flow'?`<div class="flow-labels">${visual.items.map((item,i)=>`<label>Tarjeta ${i+1}<input maxlength="40" data-visual-item="${i}" value="${esc(item)}"></label>`).join('')}</div>`:''}<div class="scene-order"><button class="text-button" data-action="move-left" ${index===0?'disabled':''}>← Mover antes</button><button class="text-button" data-action="move-right" ${index===current().scenes.length-1?'disabled':''}>Mover después →</button></div></section>`;
+}
+function artPanel(scene) {
+  const a=artSettings(scene),state=shotState(scene),hasImage=Boolean(imageUrls.get(a.assetId));
+  const select=(key,label)=>`<label>${label}<select data-art-field="${key}">${[...new Set([a[key],...ART_OPTIONS[key]])].map(v=>`<option value="${esc(v)}" ${v===a[key]?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
+  return `<section class="art-direction"><div class="section-title"><div><p class="eyebrow">DIRECCIÓN DE FOTOGRAFÍA</p><h3>De la escena a la imagen.</h3></div><span class="tag-inline">Ollama → Prompt → Imagen</span></div><p class="field-note">Elige el tratamiento visual. Ollama puede afinar la descripción; el generador de imágenes se conecta por separado.</p><div class="two-col">${select('look','Tratamiento / realismo')}${select('framing','Tipo de plano')}${select('lighting','Luz')}${select('lens','Óptica de referencia')}</div>${select('focus','Enfoque y profundidad de campo')}<div class="two-col"><label>Modelo de dirección<select data-shot-model><option value="">Selecciona un modelo</option>${state.models.map(m=>`<option value="${esc(m)}" ${m===state.model?'selected':''}>${esc(m)}</option>`).join('')}</select></label><div class="shot-connect"><button class="secondary" data-art-action="connect" ${state.busy?'disabled':''}>Conectar Ollama</button></div></div><div class="assistant-actions"><button class="secondary" data-art-action="compose">Componer descripción</button><button class="primary" data-art-action="refine" ${state.busy || !state.model?'disabled':''}>${state.busy?'Preparando…':'✦ Afinar con el LLM'}</button></div><p role="status" class="assistant-error">${esc(state.error)}</p>${state.proposal?`<div class="shot-proposal"><h4>Dirección propuesta · para revisar</h4><p>${esc(state.proposal.prompt)}</p><p><strong>Evitar:</strong> ${esc(state.proposal.avoid)}</p><p class="field-note">${esc(state.proposal.notes)}</p><button class="primary" data-art-action="apply">Usar esta descripción</button><button class="text-button" data-art-action="discard">Descartar</button></div>`:''}<label>Prompt de imagen<textarea rows="5" maxlength="6000" data-art-field="prompt" placeholder="Compón una descripción o pide al LLM que la prepare.">${esc(a.prompt)}</textarea></label><label>Qué evitar<textarea rows="2" maxlength="6000" data-art-field="avoid">${esc(a.avoid)}</textarea></label>${generationPanel(scene)}${animationPanel(scene)}<details class="advanced-request"><summary>Ficha técnica de generación</summary><button class="secondary" data-art-action="download">↓ Descargar ficha de generación</button><p class="field-note">La luz y la óptica son indicaciones creativas sujetas al resultado del modelo.</p></details><div class="image-import"><h4>Imagen de la escena</h4>${hasImage?`<img class="asset-thumb" src="${esc(imageUrls.get(a.assetId))}" alt="Imagen de la escena"><p class="muted">${esc(a.fileName)}</p>`:`<p class="muted">${a.assetId?'No se encuentra el archivo local. Vuelve a seleccionarlo.':'Importa una imagen generada o un recurso propio.'}</p>`}<label class="upload-label">＋ Seleccionar imagen<input type="file" accept="image/jpeg,image/png,image/webp" data-scene-image></label>${hasImage?'<button class="text-button" data-art-action="detach">Quitar de la escena</button>':''}${select('movement','Movimiento de la imagen')}<div class="two-col"><label>Encuadre horizontal <output>${a.positionX} %</output><input type="range" min="0" max="100" step="1" data-art-field="positionX" value="${a.positionX}"></label><label>Encuadre vertical <output>${a.positionY} %</output><input type="range" min="0" max="100" step="1" data-art-field="positionY" value="${a.positionY}"></label></div><p class="field-note">JPG, PNG o WebP hasta 15 MB. Se guarda en la biblioteca de este navegador y se recupera al recargar. El JSON guarda la referencia, sin incluir el archivo.</p></div></section>`;
+}
+function animationPanel(scene) {
+  const state=videoState(scene),source=sourceImageJob(scene),active=state.busy || state.job && ['queued','generating'].includes(state.job.state);
+  const variants=state.job?.variants || [];
+  const comparison=`<div class="runway-comparison"><p class="eyebrow">PRUEBA DE CALIDAD · API</p><h4>Una imagen, dos acabados.</h4><p class="field-note">Aprueba primero la imagen: rostros, manos, luz y composición. Una imagen con defectos no está lista para animarse.</p><button class="secondary" data-animation="check">Comprobar conexión API</button><p class="generation-message" role="status">${esc(state.job?.message || state.message)}</p><p class="field-note">Gen-4 Turbo · 0,25 USD y Gen-4.5 · 0,60 USD. Dos clips de 5 s con la misma acción y semilla. La semilla no garantiza movimientos idénticos entre modelos.</p><label>Acción y cámara<textarea rows="4" maxlength="1000" data-animation-prompt>${esc(state.prompt)}</textarea></label><p class="field-note">${esc(videoProvider?.runway?.message || 'Comprueba la conexión para ver la configuración de Runway.')}</p><label><input type="checkbox" data-animation-confirm ${state.confirmed?'checked':''}> Autorizo enviar esta imagen y acción a Runway: 0,85 USD estimados, antes de impuestos.</label><p class="field-note">Límites locales: ${((videoProvider?.runway?.projectLimitCents ?? 100)/100).toFixed(2)} USD por proyecto y ${((videoProvider?.runway?.totalLimitCents ?? 100)/100).toFixed(2)} USD en total. Los intentos fallidos también reservan presupuesto hasta comprobar la factura. Tarifas de referencia: 19/12/2026.</p><button class="primary" data-animation="compare" ${active || !source || !videoProvider?.runway?.ready || !state.confirmed?'disabled':''}>Comparar los dos modelos · 0,85 USD</button>${state.job?.projectReservedCents?`<p class="field-note">Reservado en este proyecto: ${(state.job.projectReservedCents/100).toFixed(2)} USD.</p>`:''}${variants.map(v=>`<div class="comparison-candidate"><h4>${esc(v.model)} · ${(v.estimatedCents/100).toFixed(2)} USD estimados</h4>${v.state==='completed'?`<video class="animated-candidate" controls muted loop playsinline preload="metadata" src="/api/video/jobs/${esc(v.id)}/file"></video><button class="secondary" data-animation="use-${esc(v.id)}">Usar este clip de 5 s</button><a class="text-button" href="/api/video/jobs/${esc(v.id)}/file" download="tailorstudio-${esc(v.model)}.mp4">Descargar MP4</a>`:`<p class="field-note">${esc(v.message || 'Generando…')}</p>`}</div>`).join('')}</div>`;
+  return `<section class="animation-box">${comparison}${scene.art?.videoJobId?'<button class="text-button" data-animation="detach">Volver a la imagen fija</button>':''}</section>`;
+}
+function refreshAnimation(sceneId) {
+  if(view!=='scenes' || inspectorTab!=='photo' || current()?.scenes[selected]?.id!==sceneId)return;
+  const box=document.querySelector('.animation-box');if(box)box.outerHTML=animationPanel(current().scenes[selected]);
+}
+async function animationAction(action) {
+  const project=current(),scene=project.scenes[selected],state=videoState(scene);
+  if(action==='detach'){delete scene.art.videoJobId;touch();render();return;}
+  if(action==='check'){state.message='Comprobando modelo…';refreshAnimation(scene.id);try{const response=await fetch('/api/video/provider');videoProvider=await response.json();if(!response.ok)throw new Error(videoProvider.error);state.message=videoProvider.message;}catch(error){state.message=error.message;}refreshAnimation(scene.id);return;}
+  if(action.startsWith('use-')){const candidate=state.job?.variants?.find(v=>`use-${v.id}`===action && v.state==='completed');if(!candidate)return;scene.art={...artSettings(scene),videoJobId:candidate.id};scene.visual={...visualSettings(scene,selected),template:'image'};scene.duration=5;position=sceneStart(project,selected)+.65;touch();render();return;}
+  if(action==='generate' || action==='compare'){
+    if(state.busy || state.job && ['queued','generating'].includes(state.job.state))return;
+    state.busy=true;state.message='Registrando animación…';stop();refreshAnimation(scene.id);
+    try{const response=await fetch(action==='compare'?'/api/video/comparison':'/api/video/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sourceImageJobId:sourceImageJob(scene),motion:state.motion,format:project.format,projectId:project.id,prompt:state.prompt,confirmCost:state.confirmed})});const data=await response.json();if(!response.ok)throw new Error(data.error);state.job=data.job;state.confirmed=false;if(!scene.art)scene.art=artSettings(scene);scene.art.videoTaskId=data.job.id;project.updatedAt=new Date().toISOString();save();pollVideo(scene,state);}
+    catch(error){state.message=error.message;}finally{state.busy=false;refreshAnimation(scene.id);}return;
+  }
+  if(action==='apply' && state.job?.state==='completed'){scene.art={...artSettings(scene),videoJobId:state.job.id};scene.visual={...visualSettings(scene,selected),template:'image'};scene.duration=3;position=sceneStart(project,selected)+.65;touch();render();notify('Clip aplicado. Pulsa reproducir para ver el movimiento de las personas.');}
+}
+async function pollVideo(scene,state) {
+  const id=scene.art.videoTaskId;if(videoPolls.has(id))return;videoPolls.set(id,true);
+  try{const response=await fetch(`/api/video/jobs/${id}`);const data=await response.json();if(!response.ok)throw new Error(data.error);const changed=JSON.stringify(state.job)!==JSON.stringify(data.job);state.job=data.job;if(changed)refreshAnimation(scene.id);if(['queued','generating'].includes(data.job.state)){setTimeout(()=>{videoPolls.delete(id);pollVideo(scene,state);},2500);return;}}
+  catch(error){state.message=error.message;refreshAnimation(scene.id);}videoPolls.delete(id);
+}
+function generationPanel(scene) {
+  const a=artSettings(scene),state=shotState(scene),provider=imageProviders?.[a.provider],job=state.job;
+  const active=state.submitting || job && ['queued','generating'].includes(job.state);
+  return `<section class="generation-box"><div class="section-title"><h4>Generar imagen en tAilorStudio</h4><span class="connection-dot ${provider?.ready?'connected':''}">${provider?.ready?'Conectado':'Sin conectar'}</span></div><label>Motor de imagen<select data-art-field="provider"><option value="api" ${a.provider==='api'?'selected':''}>API · OpenAI Images</option><option value="gemini" ${a.provider==='gemini'?'selected':''}>API · Gemini Images</option></select></label><p class="field-note">${esc(provider?.message || 'Comprueba los motores disponibles antes de generar.')}</p><p class="field-note">Ollama ayuda a preparar la dirección visual. OpenAI o Gemini generan la imagen.</p>${a.provider==='local' && provider?.models?.length?`<label>Checkpoint instalado<select data-checkpoint>${provider.models.map(m=>`<option value="${esc(m)}" ${state.checkpoint===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label>`:''}${a.provider!=='local'?`<label class="paid-consent"><input type="checkbox" data-paid-consent ${state.approvePaid?'checked':''}> Autorizo enviar este prompt a ${a.provider==='gemini'?'Google Gemini':'OpenAI'} para generar una imagen. Reserva de presupuesto: 0,50 USD por intento; no es una tarifa exacta.</label><p class="field-note">Una imagen por solicitud, sin reintentos. OpenAI: calidad baja; Gemini: 1K. Límite acumulado de imágenes: ${((imageProviders?.budget?.limitCents || 0)/100).toFixed(2)} USD. Los intentos fallidos mantienen su reserva hasta verificar el cargo.</p>`:'<p class="field-note">La generación local utiliza la memoria y GPU de este Mac; no envía el prompt a una API de pago.</p>'}<div class="assistant-actions"><button class="secondary" data-art-action="check-providers" ${active?'disabled':''}>Comprobar conexiones</button><button class="primary" data-art-action="generate-image" ${active || !provider?.ready || (a.provider!=='local' && !state.approvePaid)?'disabled':''}>${active?'Generando imagen…':'✦ Generar imagen'}</button></div><p class="generation-message" role="status">${esc(job?.message || state.generationMessage || '')}</p>${job?.reservedCents?`<p class="field-note">Reservado en imágenes: ${(job.totalReservedCents/100).toFixed(2)} USD.</p>`:''}${job?`<small class="job-reference">Trabajo ${esc(job.id)}</small>`:''}${job?.state==='completed'?`<div class="generated-candidate"><img src="/api/image/jobs/${esc(job.id)}/file" alt="Imagen generada pendiente de revisión"><p class="field-note">Revisa la imagen antes de sustituir la actual.</p><button class="primary" data-art-action="use-image">Usar en esta escena</button><a class="text-button" href="/api/image/jobs/${esc(job.id)}/file" download="tailorstudio-scene.png">Descargar PNG</a></div>`:''}</section>`;
+}
+async function generationAction(action,project,scene,state) {
+  if(action==='check-providers'){
+    state.generationMessage='Comprobando motores…';refreshShot(scene.id);
+    try{const response=await fetch('/api/image/providers');const data=await response.json();if(!response.ok)throw new Error(data.error);imageProviders=data;state.checkpoint=data.local.models.includes(state.checkpoint)?state.checkpoint:(data.local.models[0] || '');state.generationMessage='Estado de conexiones actualizado.';}
+    catch(error){state.generationMessage=error.message;}refreshShot(scene.id);return;
+  }
+  if(action==='generate-image'){
+    if(state.submitting || state.job && ['queued','generating'].includes(state.job.state))return;
+    if(!scene.art)scene.art=artSettings(scene);
+    const a=artSettings(scene),prompt=a.prompt || imagePrompt(imageInput(scene,project));
+    if(!imageProviders?.[a.provider]?.ready){state.generationMessage='Conecta primero un motor de imagen.';refreshShot(scene.id);return;}
+    state.submitting=true;state.generationMessage='Enviando una solicitud…';stop();refreshShot(scene.id);
+    try{const response=await fetch('/api/image/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:a.provider,prompt,avoid:a.avoid,format:project.format,checkpoint:state.checkpoint || imageProviders.local.models[0] || '',approvePaid:state.approvePaid===true})});const data=await response.json();if(!response.ok)throw new Error(data.error);state.job=data.job;scene.art.jobId=data.job.id;project.updatedAt=new Date().toISOString();save();pollImageJob(project,scene,state);}
+    catch(error){state.generationMessage=`${error.message} No se repetirá la solicitud automáticamente.`;}finally{state.submitting=false;state.approvePaid=false;refreshShot(scene.id);}return;
+  }
+  if(action==='use-image' && state.job?.state==='completed'){
+    try{const response=await fetch(`/api/image/jobs/${state.job.id}/file`);if(!response.ok)throw new Error('No se pudo recuperar el archivo generado.');const file=new File([await response.blob()],`scene-${state.job.id}.png`,{type:'image/png'});const asset=await saveImage(file);imageUrls.set(asset.id,URL.createObjectURL(file));scene.art={...artSettings(scene),assetId:asset.id,fileName:file.name};delete scene.art.videoJobId;scene.visual={...visualSettings(scene,project.scenes.indexOf(scene)),template:'image'};project.updatedAt=new Date().toISOString();save();state.generationMessage='Imagen aplicada a la escena.';refreshShot(scene.id);}
+    catch(error){state.generationMessage=error.message;refreshShot(scene.id);}
+  }
+}
+async function pollImageJob(project,scene,state) {
+  const id=scene.art.jobId;if(imagePolls.has(id))return;imagePolls.set(id,true);
+  try{
+    const response=await fetch(`/api/image/jobs/${id}`);const data=await response.json();if(!response.ok)throw new Error(data.error);const changed=JSON.stringify(state.job)!==JSON.stringify(data.job);state.job=data.job;if(changed)refreshShot(scene.id);
+    if(['queued','generating'].includes(data.job.state)){setTimeout(()=>{imagePolls.delete(id);pollImageJob(project,scene,state);},1800);return;}
+  }catch(error){state.generationMessage=`No se pudo consultar el trabajo: ${error.message}`;refreshShot(scene.id);}imagePolls.delete(id);
+}
+function refreshShot(id) {if(view==='scenes' && inspectorTab==='photo' && current()?.scenes[selected]?.id===id){stop();const scroll=document.querySelector('.inspector-content')?.scrollTop || 0;render();document.querySelector('.inspector-content').scrollTop=scroll;}}
+async function artAction(action) {
+  const project=current(),scene=project.scenes[selected],state=shotState(scene),id=scene.id;
+  if(!scene.art)scene.art=artSettings(scene);state.error='';
+  if(['check-providers','generate-image','use-image'].includes(action)){await generationAction(action,project,scene,state);return;}
+  if(action==='compose'){scene.art.prompt=imagePrompt(imageInput(scene,project));touch();render();return;}
+  if(action==='apply' && state.proposal){scene.art.prompt=state.proposal.prompt;scene.art.avoid=state.proposal.avoid;state.proposal=null;touch();render();return;}
+  if(action==='discard'){state.proposal=null;render();return;}
+  if(action==='detach'){scene.art.assetId='';scene.art.fileName='';touch();render();return;}
+  if(action==='download') {
+    const request={schemaVersion:'image-request/1',sceneId:scene.id,provider:scene.art.provider,prompt:scene.art.prompt || imagePrompt(imageInput(scene,project)),avoid:scene.art.avoid,aspectRatio:project.format,direction:imageInput(scene,project),status:'not-submitted'};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(request,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='tailorstudio-image-request.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+  }
+  if(state.busy)return;state.busy=true;stop();refreshShot(id);
+  try {
+    if(action==='connect'){const response=await fetch('/api/llm/models');const data=await response.json();if(!response.ok)throw new Error(data.error);state.models=data.models;state.model=state.models.includes(state.model)?state.model:(state.models[0] || '');if(!state.model)throw new Error('No hay modelos locales descargados.');}
+    if(action==='refine'){if(!state.model)throw new Error('Conecta un modelo de Ollama.');const response=await fetch('/api/image-direction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:imageInput(scene,project),model:state.model}),signal:AbortSignal.timeout(125000)});const data=await response.json();if(!response.ok)throw new Error(data.error);state.proposal=validateImageDirection(data.proposal);}
+  }catch(error){state.error=error.name==='TimeoutError'?'La dirección visual tardó demasiado. Comprueba Ollama.':error.message;}finally{state.busy=false;refreshShot(id);}
+}
+async function hydrateImages() {
+  const ids=[...new Set(projects.flatMap(p=>p.scenes.map(s=>s.art?.assetId)).filter(Boolean))];
+  for(const id of ids){try{const file=await readImage(id);if(file)imageUrls.set(id,URL.createObjectURL(file));}catch{notify('No se pudo recuperar una imagen de la biblioteca local.');}}
+  if(document.querySelector('#stage'))draw();
+}
+function assistantInput() {const a=assistant(),p=current();return {idea:a.idea,audience:a.audience,tone:a.tone,duration:Number(a.duration),format:p.format,locale:p.locale};}
+function assistantPanel() {
+  const a=assistant();
+  return `<section class="panel assistant-panel"><div class="section-title"><div><p class="eyebrow">DE LA IDEA AL STORYBOARD</p><h2>¿Lo pensamos juntos?</h2></div><div>${a.previous?'<button class="text-button" data-action="undo-brief">Deshacer aplicación</button>':''}<span class="tag-inline">Ollama · Modelo local</span></div></div><p class="muted">Cuenta tu idea. El asistente propondrá el briefing y las escenas con sujeto, acción, estilo, encuadre y luz. Tú revisas y decides.</p><label>La idea que quieres contar<textarea data-assistant="idea" maxlength="3000" rows="3" placeholder="Quiero presentar mi estudio creativo en un vídeo breve…">${esc(a.idea)}</textarea></label><div class="two-col"><label>Público<textarea rows="2" maxlength="1000" data-assistant="audience">${esc(a.audience)}</textarea></label><label>Tono<input data-assistant="tone" maxlength="200" value="${esc(a.tone)}"></label></div><div class="two-col"><label>Duración total (5–120 segundos)<input type="number" min="5" max="120" step="1" data-assistant="duration" value="${a.duration}"></label><label>Modelo instalado<select data-assistant="model"><option value="">Selecciona un modelo</option>${a.models.map(m=>`<option value="${esc(m)}" ${m===a.model?'selected':''}>${esc(m)}</option>`).join('')}</select></label></div><div class="assistant-actions"><button class="secondary" data-action="connect-llm" ${a.busy?'disabled':''}>Conectar con Ollama</button><button class="primary" data-action="generate-brief" ${a.busy || !a.model?'disabled':''}>${a.busy?'Preparando propuesta…':'✦ Proponer briefing y escenas'}</button><span class="muted">${esc(a.status)}</span></div><p class="field-note">Se envían solo estos campos, el formato y el idioma a Ollama en este Mac. No se envían archivos ni claves. OpenAI y Claude se podrán añadir como proveedores.</p><p class="assistant-error" role="status">${esc(a.error)}</p><details><summary>Usar otro asistente manualmente</summary><p class="field-note">Descarga las instrucciones y pégalas en Claude, ChatGPT u otro LLM. Después pega su respuesta JSON para revisarla aquí.</p><button class="secondary" data-action="download-prompt">↓ Descargar instrucciones</button><label>Respuesta JSON<textarea rows="5" maxlength="30000" data-assistant="importText">${esc(a.importText)}</textarea></label><button class="secondary" data-action="review-json">Revisar respuesta</button></details>${a.proposal?proposalPanel(a.proposal):''}</section>`;
+}
+function proposalPanel(p) {
+  return `<section class="proposal"><p class="eyebrow">PROPUESTA · PENDIENTE DE TU REVISIÓN</p><h3>${esc(p.name)}</h3><p>${esc(p.objective)}</p><p><strong>Público:</strong> ${esc(p.audience)}</p>${p.scenes.map((s,i)=>`<article><h4>${i+1}. ${esc(s.title)} <small>${s.duration} s</small></h4><p>${esc(s.narration)}</p><dl>${[['subject','Sujeto'],['action','Acción'],['style','Estilo'],['camera','Encuadre'],['light','Luz']].map(([key,label])=>`<dt>${label}</dt><dd>${esc(s[key])}</dd>`).join('')}</dl></article>`).join('')}<p><strong>Dirección musical:</strong> ${esc(p.musicPrompt)}</p>${p.assumptions.length?`<h4>Supuestos para revisar</h4><ul>${p.assumptions.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}${p.questions.length?`<h4>Preguntas abiertas</h4><ul>${p.questions.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:''}<p class="field-note">Aplicar sustituye el briefing y las escenas actuales. Puedes deshacer esta aplicación mientras mantengas abierta la página. Después podrás editar cada campo.</p><div class="assistant-actions"><button class="primary" data-action="apply-brief">Aplicar propuesta</button><button class="secondary" data-action="discard-brief">Descartar propuesta</button></div></section>`;
+}
+function refreshAssistant(id) {if(currentId===id && view==='brief')render();}
+async function assistantAction(action) {
+  const a=assistant(),id=currentId;
+  const input=assistantInput();a.error='';
+  if(action==='undo-brief' && a.previous) {Object.assign(current(),a.previous);a.previous=null;touch();render();notify('Se ha restaurado el proyecto anterior.');return;}
+  if(action==='apply-brief' && a.proposal) {
+    a.previous=structuredClone(current());const proposal=a.proposal;
+    Object.assign(current(),{name:proposal.name,objective:proposal.objective,audience:proposal.audience,scenes:proposal.scenes.map(s=>({...s,id:crypto.randomUUID()}))});
+    current().audio={...settings(),prompt:proposal.musicPrompt};a.proposal=null;selected=0;touch();render();notify('Propuesta aplicada. Puedes editarla o deshacer la aplicación.');return;
+  }
+  if(action==='discard-brief'){a.proposal=null;render();return;}
+  if(action==='connect-llm') {
+    if(a.busy)return;a.busy=true;a.status='Buscando modelos locales…';refreshAssistant(id);
+    try {const response=await fetch('/api/llm/models');const data=await response.json();if(!response.ok)throw new Error(data.error);a.models=data.models;a.model=a.models.includes(a.model)?a.model:(a.models[0] || '');a.status=a.models.length?'Conectado a Ollama':'No hay modelos locales descargados.';}
+    catch(error){a.status='Sin conectar';a.error=error.message;}finally{a.busy=false;refreshAssistant(id);}return;
+  }
+  if(!validBriefInput(input)){a.error='Escribe una idea de al menos 10 caracteres y una duración entera de 5 a 120 segundos.';render();return;}
+  if(action==='download-prompt') {
+    const url=URL.createObjectURL(new Blob([briefingPrompt(input)],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='tailorstudio-briefing-prompt.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+  }
+  if(action==='review-json'){try{a.proposal=validateProposal(JSON.parse(a.importText),input.duration);}catch(error){a.error=error instanceof SyntaxError?'Pega únicamente el objeto JSON de la respuesta, sin bloques Markdown.':error.message;}render();return;}
+  if(action==='generate-brief') {
+    if(a.busy || !a.model)return;a.busy=true;a.status='Ollama está redactando…';refreshAssistant(id);
+    try {const response=await fetch('/api/briefing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input,model:a.model}),signal:AbortSignal.timeout(125000)});const data=await response.json();if(!response.ok)throw new Error(data.error);a.proposal=validateProposal(data.proposal,input.duration);a.status='Propuesta lista para revisar';}
+    catch(error){a.error=error.name==='TimeoutError'?'La generación tardó demasiado. Comprueba Ollama antes de repetir.':error.message;a.status='No se generó una propuesta válida';}finally{a.busy=false;refreshAssistant(id);}
+  }
+}
+function audioPanel(p) {
+  const a=settings();
+  const trackPanel=(kind,label)=>{
+    const track=mixer.get(p.id,kind), volume=kind==='music'?'musicVolume':'voiceVolume';
+    return `<article class="audio-track"><div class="section-title"><h3>${label}</h3>${track?`<button class="text-button" data-audio-remove="${kind}">Quitar</button>`:''}</div><p class="audio-filename">${track ? `${esc(track.name)} · ${track.duration.toFixed(1)} s` : 'Sin archivo seleccionado'}</p><label class="upload-label">${track?'Cambiar archivo':'＋ Seleccionar audio'}<input type="file" data-audio-file="${kind}" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm"></label><label>Volumen <output id="${volume}-value">${Math.round(a[volume]*100)} %</output><input type="range" min="0" max="1" step="0.01" data-audio-setting="${volume}" value="${a[volume]}"></label></article>`;
+  };
+  return `<section class="panel audio-panel"><div class="section-title"><div><p class="eyebrow">BANDA SONORA</p><h2>Voz y música, a tu ritmo.</h2></div><a class="secondary" href="https://suno.com/create" target="_blank" rel="noopener noreferrer">Abrir Suno ↗</a></div><p class="muted">Crea tu música en Suno u otro servicio, descarga el audio e impórtalo aquí. También puedes cargar una locución.</p><div class="two-col">${trackPanel('voice','Locución')}${trackPanel('music','Música de fondo')}</div><div class="audio-options"><label><input type="checkbox" data-audio-setting="loop" ${a.loop?'checked':''}> Repetir música hasta el final</label><label><input type="checkbox" data-audio-setting="duck" ${a.duck?'checked':''}> Bajar música durante la locución</label><label>Fundido de entrada y salida<select data-audio-setting="fade">${[0,0.5,1,2,3,5].map(n=>`<option value="${n}" ${a.fade===n?'selected':''}>${n} s</option>`).join('')}</select></label></div><details><summary>Preparar la música</summary><label>Procedencia<select data-audio-setting="source">${['Suno','Otra herramienta','Biblioteca musical','Música propia'].map(v=>`<option ${a.source===v?'selected':''}>${v}</option>`).join('')}</select></label><label>Descripción para crear la música<textarea rows="3" maxlength="3000" data-audio-setting="prompt">${esc(a.prompt)}</textarea></label><p class="field-note">La descripción se guarda con el proyecto. Puedes copiarla en tu herramienta de música.</p></details><p class="field-note">Los archivos permanecen solo durante esta sesión de la página: vuelve a seleccionarlos al recargar. Los ajustes sí se guardan. No se suben archivos ni se generan canciones desde aquí. La descarga JSON no incluye el audio.</p></section>`;
+}
+function formatTime(seconds) { return `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`; }
+function draw() {
+  const p=current(),state=sceneAt(p,position),stage=document.querySelector('#stage');if(!stage)return;
+  paintScene(stage,p,state.index,state.progress,matchMedia('(prefers-reduced-motion: reduce)').matches,imageUrls.get(p.scenes[state.index].art?.assetId) || '',playing);
+  document.querySelector('#clock').textContent=formatTime(position);
+  document.querySelector('#scrubber').value=position;
+  const cursor=document.querySelector('.timeline-playhead');if(cursor)cursor.style.left=`${position/totalDuration(p)*100}%`;
+  document.querySelectorAll('[data-timeline-scene]').forEach((node,i)=>node.classList.toggle('is-playing',i===state.index));
+  document.querySelector('#playing-label').textContent=`Escena ${String(state.index+1).padStart(2,'0')} · ${TEMPLATES.find(t=>t.id===visualSettings(p.scenes[state.index],state.index).template).name}`;
+  const master=document.querySelector('.master-progress');if(master)master.style.width=`${position/totalDuration(p)*100}%`;
+}
+function tick(now) {
+  if (!playing) return;
+  position = Math.min(totalDuration(current()), position + (now-lastTime)/1000); lastTime = now; draw(); syncAudio();
+  if (position >= totalDuration(current())) { stop(); updatePlay(); } else frame = requestAnimationFrame(tick);
+}
+function updatePlay() { const b=document.querySelector('#play-button'); b.textContent=playing?'Ⅱ':'▶'; b.setAttribute('aria-label',playing?'Pausar':'Reproducir'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if(b.dataset.animation){animationAction(b.dataset.animation);return;}
+  if(b.dataset.inspector){stop();inspectorTab=b.dataset.inspector;render();return;}
+  if(b.dataset.artAction){artAction(b.dataset.artAction);return;}
+  if (b.dataset.audioRemove) { stop(); mixer.remove(current().id,b.dataset.audioRemove); render(); return; }
+  if (b.dataset.view) return go(b.dataset.view);
+  if (b.dataset.open) { currentId=b.dataset.open; selected=0; return go('brief'); }
+  if (b.dataset.select !== undefined) { stop();selected=Number(b.dataset.select);position=sceneStart(current(),selected)+.65;return render(); }
+  if(b.dataset.timelineScene!==undefined){stop();const index=Number(b.dataset.timelineScene);position=sceneStart(current(),index)+.01;if(view==='scenes'){selected=index;render();}else{draw();updatePlay();}syncAudio(true);return;}
+  if(b.dataset.template || b.dataset.palette){stop();const scene=current().scenes[selected];scene.visual=visualSettings(scene,selected);if(b.dataset.template)scene.visual.template=b.dataset.template;if(b.dataset.palette)scene.visual.palette=b.dataset.palette;position=sceneStart(current(),selected)+Math.min(1.2,scene.duration*.5);touch();render();return;}
+  const action=b.dataset.action;
+  if(['connect-llm','generate-brief','apply-brief','discard-brief','download-prompt','review-json','undo-brief'].includes(action)) {assistantAction(action);return;}
+  if (action==='create') { const p=createProject(); projects.unshift(p); currentId=p.id; selected=0; save(); go('brief'); }
+  if (action==='continue') go('brief');
+  if (action==='scenes' || action==='preview') go(action);
+  if(action==='move-left' || action==='move-right'){const next=selected+(action==='move-left'?-1:1);if(next>=0 && next<current().scenes.length){stop();const scenes=current().scenes;[scenes[selected],scenes[next]]=[scenes[next],scenes[selected]];selected=next;position=sceneStart(current(),selected)+.65;touch();render();}return;}
+  if (action==='add' && current().scenes.length<50) { current().scenes.push(newScene()); selected=current().scenes.length-1;position=sceneStart(current(),selected)+.65;stop(); touch(); render(); }
+  if (action==='remove' && current().scenes.length>1) { current().scenes.splice(selected,1); selected=Math.max(0,selected-1);position=sceneStart(current(),selected)+.65;stop(); touch(); render(); }
+  if (action==='play') { if (playing) stop(); else { if(position>=totalDuration(current())) position=0; playing=true; lastTime=performance.now(); syncAudio(true); frame=requestAnimationFrame(tick); } updatePlay(); }
+  if (action==='restart') { stop(); position=0; syncAudio(true); draw(); updatePlay(); }
+  if (action==='download') {
+    const blob=new Blob([JSON.stringify({schemaVersion:'studio-project/1',project:current()},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download='tailorstudio-project.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); notify('Proyecto descargado.');
+  }
+});
+document.addEventListener('input', e => {
+  const el=e.target;
+  if(el.hasAttribute('data-animation-prompt')){videoState(current().scenes[selected]).prompt=el.value;return;}
+  if(el.hasAttribute('data-animation-confirm')){videoState(current().scenes[selected]).confirmed=el.checked;refreshAnimation(current().scenes[selected].id);return;}
+  if(el.hasAttribute('data-animation-motion')){videoState(current().scenes[selected]).motion=el.value;return;}
+  if(el.hasAttribute('data-checkpoint')){shotState(current().scenes[selected]).checkpoint=el.value;return;}
+  if(el.hasAttribute('data-paid-consent')){shotState(current().scenes[selected]).approvePaid=el.checked;render();return;}
+  if(el.hasAttribute('data-shot-model')){shotState(current().scenes[selected]).model=el.value;return;}
+  if(el.dataset.artField){const scene=current().scenes[selected];if(!scene.art)scene.art=artSettings(scene);scene.art[el.dataset.artField]=['positionX','positionY'].includes(el.dataset.artField)?Number(el.value):el.value;const output=el.closest('label')?.querySelector('output');if(output)output.textContent=`${el.value} %`;touch();draw();return;}
+  if(el.dataset.visualItem!==undefined){const scene=current().scenes[selected];scene.visual=visualSettings(scene,selected);scene.visual.items[Number(el.dataset.visualItem)]=el.value;touch();draw();return;}
+  if(el.dataset.assistant){assistant()[el.dataset.assistant]=el.value;return;}
+  if (el.id==='scrubber') { stop(); position=Number(el.value); syncAudio(true); draw(); updatePlay(); return; }
+  if (el.dataset.audioSetting) { const key=el.dataset.audioSetting; if(!current().audio)current().audio=defaultAudio(); current().audio[key]=el.type==='checkbox'?el.checked:['musicVolume','voiceVolume','fade'].includes(key)?Number(el.value):el.value; const output=document.getElementById(`${key}-value`); if(output)output.textContent=`${Math.round(Number(el.value)*100)} %`; touch();syncAudio();return; }
+  const key=el.dataset.key; if (!key || !current()) return;
+  const target=el.dataset.scene==='true'?current().scenes[selected]:current();
+  if (key==='duration') { if(!el.validity.valid || el.value==='') return; target[key]=Number(el.value); }
+  else target[key]=el.value;
+  touch();
+  if(view==='scenes' && key!=='duration')draw();
+});
+document.addEventListener('change', e => { if(e.target.dataset.key==='duration') { stop();e.target.value=current().scenes[selected].duration;position=sceneStart(current(),selected)+Math.min(.65,current().scenes[selected].duration*.5);render(); } });
+document.querySelector('.brand').addEventListener('click', e => {e.preventDefault();go('projects');});
+render();
+
+document.addEventListener('change', async e => {
+  const kind=e.target.dataset.audioFile;
+  if(!kind || !e.target.files[0])return;
+  const id=current().id, file=e.target.files[0];stop();if(document.querySelector('#play-button'))updatePlay();notify('Leyendo audio…');
+  e.target.disabled=true;
+  try { await mixer.attach(id,kind,file);if(!projects.find(p=>p.id===id).audio)projects.find(p=>p.id===id).audio=defaultAudio();save();if(currentId===id && view==='preview')render();notify('Audio listo. Pulsa reproducir para escuchar la mezcla.'); }
+  catch(error) {notify(error.message);}
+  finally {e.target.disabled=false;e.target.value='';}
+});
+
+hydrateImages();
+for(const project of projects)for(const scene of project.scenes)if(scene.art?.jobId)pollImageJob(project,scene,shotState(scene));
+document.addEventListener('change',async e=>{
+  if(!e.target.hasAttribute('data-scene-image') || !e.target.files[0])return;
+  const project=current(),scene=project.scenes[selected],file=e.target.files[0];stop();if(document.querySelector('#play-button'))updatePlay();notify('Guardando imagen local…');e.target.disabled=true;
+  try{const asset=await saveImage(file);imageUrls.set(asset.id,URL.createObjectURL(file));scene.art={...artSettings(scene),assetId:asset.id,fileName:file.name};delete scene.art.videoJobId;scene.visual={...visualSettings(scene,selected),template:'image'};project.updatedAt=new Date().toISOString();save();if(currentId===project.id && view==='scenes')render();notify('Imagen guardada e incorporada a la escena.');}
+  catch(error){notify(error.message);}finally{e.target.disabled=false;e.target.value='';}
+});
+
+document.addEventListener('change',e=>{if(e.target.dataset.artField==='provider'){shotState(current().scenes[selected]).approvePaid=false;render();}});
+
+for(const project of projects)for(const scene of project.scenes)if(scene.art?.videoTaskId)pollVideo(scene,videoState(scene));

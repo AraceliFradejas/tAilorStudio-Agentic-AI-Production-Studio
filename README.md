@@ -1,2 +1,172 @@
-# tAilorStudio-Agentic-AI-Production-Studio
-An agentic AI-powered audiovisual production studio combining intelligent orchestration, programmatic animation, digital avatars, voice synthesis and automated video rendering, with built-in evaluation and AI governance.  From idea to screen. Powered by agents. Directed by humans.
+# tAilorStudio · Agentic AI Production Studio
+
+**De la idea a la pantalla. La dirección creativa sigue siendo tuya.**
+
+[English](README.en.md) · [Origen del proyecto](#por-qué-estoy-creando-tailorstudio) · [Puesta en marcha](#puesta-en-marcha) · [Autora y redes](#autora-y-redes)
+
+**Proyecto personal de Araceli Fradejas Muñoz · Prototipo funcional v0.1.0**
+
+## Por qué estoy creando tAilorStudio
+
+Después de crear vídeos con inteligencia artificial para explicar y presentar mis proyectos, empecé a encontrarme con el mismo problema: cada pieza requería pasar por varias herramientas, rehacer indicaciones, coordinar recursos y ajustar el montaje. Podía contar lo que había construido, pero quería hacerlo con un acabado más profesional y un proceso más coherente.
+
+De esa necesidad nace tAilorStudio. **Es una idea propia que estoy inventando, diseñando y construyendo a partir de mi experiencia**, para convertir una forma de explicar proyectos en una plataforma de producción audiovisual. No parte de un producto cerrado: voy definiendo qué necesita el estudio a medida que lo utilizo, pruebo resultados y decido qué merece la pena integrar.
+
+Quiero poder desarrollar una idea, redactar el briefing, dirigir la imagen, preparar las escenas y combinar voz, música y movimiento en un mismo espacio. Conservar el control creativo y saber cuánto cuesta cada prueba forman parte del producto desde el principio.
+
+El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/AraceliFradejas/Videos-con-avatares), donde exploré la producción de explicaciones audiovisuales con IA. tAilorStudio abre una nueva etapa: construir mi propio estudio, con una interfaz editable y una evolución hacia una plataforma agéntica.
+
+## Qué puedes hacer hoy
+
+| Área | Funcionalidad disponible |
+|---|---|
+| Proyectos | Crear proyectos con objetivo, público, idioma y formato horizontal o vertical. |
+| Briefing | Preparar propuestas de briefing y escenas con Ollama; revisarlas antes de aplicarlas. |
+| Escenas | Editar guion, locución, duración y dirección visual; reordenar escenas. |
+| Diseño | Usar cinco composiciones, tres paletas y una línea de tiempo con vista previa animada. |
+| Dirección de fotografía | Definir sujeto, acción, realismo, luz, encuadre, óptica de referencia y profundidad de campo. |
+| Imágenes | Generar con OpenAI o Gemini, revisar candidatos, importar recursos propios y aplicarlos a una escena. |
+| Movimiento | Comparar Gen-4 Turbo y Gen-4.5 de Runway desde una imagen generada y aplicada en la app; descargar o usar cada clip. |
+| Audio | Importar voz y música, ajustar volúmenes, aplicar fundidos y reducir la música mientras dura la locución. |
+| Guardado | Conservar proyectos en el navegador, imágenes en IndexedDB y trabajos y recursos generados en el servidor local. Descargar el proyecto como JSON. |
+| Coste | Confirmar cada generación de pago y registrar reservas de presupuesto separadas para imágenes y vídeo. |
+
+**El recorrido ya se ha probado con generación real de imágenes de OpenAI y Gemini y clips de Runway.** Los resultados se revisan antes de aplicarlos. Las pruebas de APIs en la suite automatizada usan respuestas simuladas y no consumen saldo.
+
+## Hacia dónde quiero llevarlo
+
+La visión es una plataforma que conecte briefing, guion, dirección visual, voz, música, animación y montaje, con propuestas estructuradas y decisiones creativas revisables.
+
+El nombre **Agentic AI Production Studio** expresa esa dirección. Hoy existe un estudio local con herramientas de generación y propuestas asistidas; la orquestación agéntica completa todavía está en desarrollo.
+
+Las siguientes líneas de trabajo son:
+
+- Conectar OpenAI, Gemini y Claude al flujo de briefing y revisión, además de Ollama.
+- Integrar generación de voz y evaluar VoiceStudio, identificando primero el producto y su compatibilidad.
+- Explorar música por API cuando el proveedor y sus condiciones lo permitan; actualmente se importa audio de Suno u otras fuentes.
+- Evaluar HyperFrames de HeyGen y Remotion para el render y la exportación del montaje completo.
+- Añadir subtítulos alineados, biblioteca de recursos, continuidad visual y mejores controles de evaluación y coste.
+- Evolucionar la persistencia, la autenticación y los trabajos en segundo plano antes de convertirlo en una plataforma compartida.
+
+Estas funciones son objetivos de desarrollo, no integraciones ya terminadas. El [borrador de diseño](TAILORSTUDIO_V2_DRAFT_EXPANDED.md) conserva la visión original y sus hipótesis.
+
+## Puesta en marcha
+
+### Requisitos
+
+- **Node.js 22 o superior** y npm.
+- Un navegador moderno.
+- **FFmpeg** en el PATH para importar resultados JPEG de Gemini como PNG. No es necesario para abrir el editor o ejecutar las pruebas.
+- **Ollama**, opcional, con un modelo de texto instalado para generar briefings y afinar la dirección visual.
+- Claves de API y acceso de facturación a los proveedores que quieras utilizar. No hacen falta para explorar el editor o importar recursos propios.
+
+La aplicación usa HTML, CSS y módulos JavaScript, con un servidor Node.js sin dependencias npm. No requiere `npm install`.
+
+```bash
+git clone https://github.com/AraceliFradejas/tAilorStudio-Agentic-AI-Production-Studio.git
+cd tAilorStudio-Agentic-AI-Production-Studio
+cp .env.example .env
+npm run dev
+```
+
+Abre **http://localhost:3000**. Para cambiar el puerto: `PORT=3001 npm run dev`.
+
+Guarda las claves solo en `.env`, nunca en `.env.example`. Reinicia el servidor después de cambiar la configuración. Las claves permanecen en el servidor y no se envían al navegador. El archivo `.env`, los resultados y el entorno de modelos están excluidos de Git.
+
+### Proveedores
+
+| Proveedor | Uso actual | Configuración |
+|---|---|---|
+| Ollama | Briefings y dirección visual de texto. | Servicio local en `127.0.0.1:11434`; selección de un modelo instalado. |
+| OpenAI | Imágenes; una imagen por solicitud en calidad baja. | `OPENAI_API_KEY`, `IMAGE_API_MODEL`. |
+| Gemini | Imágenes a 1K; admite PNG y JPEG. | `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`. |
+| Runway | Comparación de dos clips de 5 s con la misma imagen, acción, orientación y semilla. | `RUNWAY_API_KEY`. |
+| Claude / Anthropic | Verificación de acceso al catálogo; conexión al briefing pendiente. | `ANTHROPIC_API_KEY`. |
+
+Los identificadores iniciales de modelos están en `.env.example`. La disponibilidad depende de cada cuenta y puede cambiar. Consultar el catálogo no confirma saldo ni permiso de generación. La facturación de API se gestiona por separado de las suscripciones de las aplicaciones de chat.
+
+En **Escenas → Imagen / IA**, prepara el prompt, elige el proveedor y pulsa **Comprobar conexiones**. Autoriza la generación, revisa el resultado y decide si quieres usarlo. La animación de Runway utiliza la imagen generada que esté aplicada a la escena.
+
+### Presupuesto de las pruebas
+
+```dotenv
+IMAGE_TOTAL_LIMIT_USD=1.00
+RUNWAY_PROJECT_LIMIT_USD=1.00
+RUNWAY_TOTAL_LIMIT_USD=1.00
+```
+
+- Cada intento de imagen de pago reserva **0,50 USD** del límite compartido entre OpenAI y Gemini.
+- La comparación de Runway reserva **0,85 USD estimados**: dos clips de 5 segundos, según las tarifas consultadas el 19/12/2026.
+- Los límites son acumulados en esta instalación y no se reinician mensualmente. `0` bloquea nuevas solicitudes del flujo correspondiente.
+- Los intentos fallidos mantienen su reserva hasta comprobar el resultado y los cargos. No hay reintentos automáticos de generación.
+
+**Son controles locales de reservas, no límites de facturación de las cuentas externas.** Las reservas de imágenes no son el precio exacto; las tarifas pueden cambiar y los impuestos no están incluidos. No se controla lo que se gasta fuera de tAilorStudio. Conserva los registros de `outputs/` para mantener el seguimiento del presupuesto.
+
+Más información: [claves y presupuesto](docs/setup/PROVIDER_KEYS.md) · [comparación de vídeo](docs/setup/RUNWAY_COMPARISON.md).
+
+## Cómo está construido
+
+```mermaid
+flowchart LR
+    A[Briefing y dirección] --> B[Editor de escenas]
+    O[Ollama local] --> A
+    B --> C[Servidor Node.js]
+    C --> D[OpenAI / Gemini: imágenes]
+    D --> E[Revisión y aplicación]
+    E --> F[Runway: clips]
+    F --> G[Vista previa y montaje]
+    B --> G
+    H[Voz y música importadas] --> G
+    C --> I[Trabajos y reservas locales]
+```
+
+| Carpeta | Contenido |
+|---|---|
+| `studio/` | Interfaz, modelo de proyectos, composiciones, reproducción, audio y biblioteca del navegador. |
+| `scripts/` | Servidor local, validación, adaptadores de proveedores y gestión de trabajos. |
+| `tests/` | Pruebas de contratos, temporización, proveedores y compatibilidad de proyectos. |
+| `docs/` | Decisiones de arquitectura, configuración e historial de experimentos. |
+| `projects/first-motion/` | Briefing y manifiesto de una pieza piloto. |
+| `outputs/` | Imágenes, vídeos y registros generados; excluidos de Git. |
+
+Las decisiones de arquitectura y los experimentos tienen fecha: algunos describen etapas anteriores. SDXL y Stable Video Diffusion se evaluaron y después se desinstalaron. El flujo activo de imagen y vídeo utiliza API; Ollama se conserva para texto. El código experimental local queda desactivado y sus modelos no se distribuyen.
+
+## Validación
+
+```bash
+npm run check
+npm test
+```
+
+**38 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+
+## Límites actuales
+
+- Es un **prototipo personal local**, no un servicio multiusuario desplegado. El servidor escucha en `127.0.0.1`; no tiene autenticación para exposición pública.
+- Los proyectos dependen del navegador y del origen. Las imágenes importadas se guardan en IndexedDB. El JSON descargado no incluye los medios ni tiene todavía una interfaz de importación.
+- Los archivos de voz y música importados permanecen en memoria durante la sesión; deben seleccionarse de nuevo al recargar. Los ajustes sí se guardan. La reducción musical sigue la duración del archivo de voz, incluidos sus silencios.
+- La vista previa muestra escenas y clips; **todavía no exporta el montaje completo como vídeo**. Sí permite descargar los clips generados.
+- La generación de voz, la música por API, los avatares y la orquestación completa siguen pendientes. VoiceStudio y HyperFrames son líneas de experimentación.
+- No hay cancelación remota, conciliación automática de facturas ni garantía de coherencia de rostros entre planos. Un fallo de consulta no demuestra que la tarea remota se haya detenido.
+
+## Documentación
+
+- [Visión y borrador de diseño](TAILORSTUDIO_V2_DRAFT_EXPANDED.md).
+- [Decisión: prototipo local](docs/architecture/001-prototipo-local.md).
+- [Estudio visual](docs/architecture/002-estudio-visual.md).
+- [Dirección de fotografía](docs/architecture/003-direccion-visual.md).
+- [Generación desde la app](docs/architecture/004-generacion-en-la-app.md).
+- [Primer experimento de imagen a vídeo — histórico](docs/architecture/005-imagen-a-video.md).
+- [Experimento de voz y HyperFrames — pendiente](docs/experiments/01-voice-hyperframes.md).
+
+La documentación técnica de trabajo está principalmente en español; este README está disponible en ambos idiomas.
+
+## Autora y redes
+
+**© 2026 Araceli Fradejas Muñoz · tAilorStudio**
+
+Idea, diseño, dirección creativa y desarrollo de este proyecto personal.
+
+[GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@aracelifradejasmunoz2758)
+
+Los nombres y modelos de terceros pertenecen a sus respectivos titulares. Su integración no implica afiliación. El uso de cada API, modelo y recurso está sujeto a sus condiciones y derechos aplicables.

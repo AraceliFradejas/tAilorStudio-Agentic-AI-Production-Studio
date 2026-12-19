@@ -1,0 +1,8 @@
+{
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors",
+  "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
+  "bytes": 6938078334,
+  "verifiedAt": "2026-12-19T17:00:12.551661+00:00",
+  "comfyCommit": "3345662d7ab15b79fad722a618152b8d3d4dc7a7"
+}

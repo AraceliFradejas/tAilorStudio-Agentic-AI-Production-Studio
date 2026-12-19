@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "first-motion",
+  "locale": "es-ES",
+  "format": { "width": 1920, "height": 1080, "fps": 30 },
+  "budget": { "currency": "EUR", "maxMinorUnits": 0 },
+  "scenes": [
+    {
+      "id": "s01",
+      "durationMs": 5000,
+      "narration": "Todo empieza con una idea.",
+      "visual": { "type": "motion", "template": "idea-to-script" },
+      "avatar": false
+    },
+    {
+      "id": "s02",
+      "durationMs": 5000,
+      "narration": "En tAilorStudio unimos guion, voz y movimiento.",
+      "visual": { "type": "motion", "template": "production-cards" },
+      "avatar": false
+    },
+    {
+      "id": "s03",
+      "durationMs": 5000,
+      "narration": "Tú diriges. La inteligencia artificial ayuda a crear.",
+      "visual": { "type": "motion", "template": "studio-title" },
+      "avatar": false
+    }
+  ]
+}
