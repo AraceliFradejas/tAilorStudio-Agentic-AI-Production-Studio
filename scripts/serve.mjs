@@ -8,7 +8,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../studio/', import.meta.url);
-const files = new Set(['index.html', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
+const files = new Set(['index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
 let generating = false;
 const json = (res, status, value) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); };

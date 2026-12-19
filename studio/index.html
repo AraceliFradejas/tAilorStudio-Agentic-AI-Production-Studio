@@ -1,7 +1,32 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101513"><title>tAilorStudio · Tu estudio creativo</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="color-scheme" content="dark">
+  <title>tAilorStudio · Tu estudio creativo</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
 <body>
-<aside class="sidebar"><a href="#projects" class="brand">t<span>AI</span>lorStudio<i>PRODUCTION STUDIO</i></a><div class="workspace">A <span>El estudio de Araceli<small>Espacio personal</small></span></div><p class="nav-label">TU ESPACIO CREATIVO</p><nav><button data-view="projects">▦ <span>Proyectos</span></button><button data-view="brief">◇ <span>Briefing</span></button><button data-view="scenes">▤ <span>Escenas</span></button><button data-view="preview">▷ <span>Vista previa</span></button></nav><div class="sidebar-note"><span class="dot"></span> Laboratorio creativo<p>De la primera idea<br>a tu próxima historia.</p></div><footer><div class="avatar">AF</div><span>Araceli Fradejas<small>Autora y directora</small></span></footer></aside>
-<div class="shell"><header><span>Espacio personal <b>/</b> <span id="breadcrumb">Proyectos</span></span><span class="local-badge">● Guardado en este navegador</span></header><main id="app"></main><div id="notice" role="status" aria-live="polite"></div></div>
-</body></html>
+  <aside class="sidebar">
+    <a href="#projects" class="brand" aria-label="tAilorStudio · Proyectos"><span class="brand-mark" aria-hidden="true">t<span>AI</span></span><span class="brand-name">tAilorStudio<small>CREATIVE PRODUCTION</small></span></a>
+    <div class="workspace"><span class="workspace-icon" aria-hidden="true">A</span><span>El estudio de Araceli<small>Espacio personal</small></span><span class="workspace-chevron" aria-hidden="true">⌄</span></div>
+    <p class="nav-label">TU ESTUDIO</p>
+    <nav aria-label="Navegación principal">
+      <button data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Proyectos</span></button>
+      <button data-view="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 3h7l4 4v14H5V3h2Z"/><path d="M14 3v5h5M8 12h7M8 16h5"/></svg><span>Briefing</span></button>
+      <button data-view="scenes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4l3 5M15 4l3 5M10 12l5 3-5 3v-6Z"/></svg><span>Escenas</span></button>
+      <button data-view="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M10 8l5 3-5 3V8Z"/></svg><span>Vista previa</span></button>
+    </nav>
+    <div class="sidebar-note"><span class="dot"></span> LABORATORIO CREATIVO<p>Una idea propia.<br>Muchas historias por contar.</p><span class="studio-version">tAilorStudio <span>v0.1</span></span></div>
+    <footer><div class="avatar">AF</div><span>Araceli Fradejas<small>Autora y directora</small></span></footer>
+  </aside>
+  <div class="shell">
+    <header><span class="breadcrumb"><span class="breadcrumb-home" aria-hidden="true">◈</span> Mi estudio <b>/</b> <span id="breadcrumb">Proyectos</span></span><div class="header-actions"><label class="language-picker"><span class="sr-only">Idioma de la interfaz</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-ui-language aria-label="Idioma de la interfaz"><option value="es">Castellano</option><option value="en">English</option></select></label><span class="local-badge"><span aria-hidden="true"></span> Guardado en este navegador</span></div></header>
+    <main id="app"></main>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>

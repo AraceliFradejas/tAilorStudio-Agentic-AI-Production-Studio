@@ -20,6 +20,7 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 
 | Area | Available functionality |
 |---|---|
+| Interface | Spanish and English, dark mode and a saved browser preference; separate from the project language. |
 | Projects | Create projects with an objective, audience, language and landscape or portrait format. |
 | Briefing | Draft briefs and scenes with Ollama; review proposals before applying them. |
 | Scenes | Edit scripts, narration, duration and visual direction; reorder scenes. |
@@ -85,7 +86,7 @@ Store keys only in `.env`, never in `.env.example`. Restart the server after cha
 
 Initial model identifiers are in `.env.example`. Availability depends on each account and can change. Listing models does not confirm balance or permission to generate. API billing is managed separately from chat application subscriptions.
 
-Under **Scenes → Imagen / IA**, prepare the prompt, choose a provider and use **Comprobar conexiones**. Authorise generation, review the result and decide whether to use it. Runway animation uses the generated image currently applied to that scene. The prototype interface is currently in Spanish.
+Under **Scenes → Imagen / IA**, prepare the prompt, choose a provider and use **Comprobar conexiones**. Authorise generation, review the result and decide whether to use it. Runway animation uses the generated image currently applied to that scene. Use the header selector to switch between **Castellano / English**. It does not translate scripts or change the project language.
 
 ### Experiment budgets
 
@@ -138,7 +139,7 @@ npm run check
 npm test
 ```
 
-**38 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**42 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
@@ -153,6 +154,7 @@ npm test
 
 - [Vision and design draft](TAILORSTUDIO_V2_DRAFT_EXPANDED.md).
 - [Decision: local prototype](docs/architecture/001-prototipo-local.md).
+- [Bilingual interface](docs/architecture/006-interfaz-bilingue.md).
 - [Visual studio](docs/architecture/002-estudio-visual.md).
 - [Photography direction](docs/architecture/003-direccion-visual.md).
 - [Generation inside the app](docs/architecture/004-generacion-en-la-app.md).

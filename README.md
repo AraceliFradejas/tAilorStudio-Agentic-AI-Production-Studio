@@ -20,6 +20,7 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 
 | Área | Funcionalidad disponible |
 |---|---|
+| Interfaz | Castellano e inglés, modo oscuro y preferencia guardada en el navegador; independiente del idioma del proyecto. |
 | Proyectos | Crear proyectos con objetivo, público, idioma y formato horizontal o vertical. |
 | Briefing | Preparar propuestas de briefing y escenas con Ollama; revisarlas antes de aplicarlas. |
 | Escenas | Editar guion, locución, duración y dirección visual; reordenar escenas. |
@@ -85,6 +86,8 @@ Guarda las claves solo en `.env`, nunca en `.env.example`. Reinicia el servidor 
 
 Los identificadores iniciales de modelos están en `.env.example`. La disponibilidad depende de cada cuenta y puede cambiar. Consultar el catálogo no confirma saldo ni permiso de generación. La facturación de API se gestiona por separado de las suscripciones de las aplicaciones de chat.
 
+El selector de la cabecera cambia entre **Castellano / English**. No traduce los guiones ni cambia el idioma del proyecto.
+
 En **Escenas → Imagen / IA**, prepara el prompt, elige el proveedor y pulsa **Comprobar conexiones**. Autoriza la generación, revisa el resultado y decide si quieres usarlo. La animación de Runway utiliza la imagen generada que esté aplicada a la escena.
 
 ### Presupuesto de las pruebas
@@ -138,7 +141,7 @@ npm run check
 npm test
 ```
 
-**38 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**42 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
 
@@ -153,6 +156,7 @@ npm test
 
 - [Visión y borrador de diseño](TAILORSTUDIO_V2_DRAFT_EXPANDED.md).
 - [Decisión: prototipo local](docs/architecture/001-prototipo-local.md).
+- [Interfaz bilingüe](docs/architecture/006-interfaz-bilingue.md).
 - [Estudio visual](docs/architecture/002-estudio-visual.md).
 - [Dirección de fotografía](docs/architecture/003-direccion-visual.md).
 - [Generación desde la app](docs/architecture/004-generacion-en-la-app.md).

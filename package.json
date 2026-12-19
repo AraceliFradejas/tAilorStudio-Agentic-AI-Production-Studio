@@ -7,7 +7,7 @@
     "images": "node scripts/start-images.mjs",
     "dev": "node --env-file-if-exists=.env scripts/serve.mjs",
     "start": "node --env-file-if-exists=.env scripts/serve.mjs",
-    "check": "node --check studio/app.js && node --check studio/model.js && node --check studio/audio.js && node --check studio/briefing.js && node --check studio/motion.js && node --check scripts/briefing-api.mjs && node --check scripts/serve.mjs && node --check studio/art.js && node --check studio/assets.js && node --check scripts/art-api.mjs && node --check scripts/image-providers.mjs && node --check studio/video.js && node --check scripts/video-provider.mjs && node --check scripts/start-images.mjs && node --check scripts/media-range.mjs && node --check scripts/runway-video.mjs && node --check scripts/provider-connections.mjs",
+    "check": "node --check studio/i18n.js && node --check studio/app.js && node --check studio/model.js && node --check studio/audio.js && node --check studio/briefing.js && node --check studio/motion.js && node --check scripts/briefing-api.mjs && node --check scripts/serve.mjs && node --check studio/art.js && node --check studio/assets.js && node --check scripts/art-api.mjs && node --check scripts/image-providers.mjs && node --check studio/video.js && node --check scripts/video-provider.mjs && node --check scripts/start-images.mjs && node --check scripts/media-range.mjs && node --check scripts/runway-video.mjs && node --check scripts/provider-connections.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "engines": {
