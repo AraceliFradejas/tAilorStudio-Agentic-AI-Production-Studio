@@ -12,13 +12,13 @@ const steps={
  ['Briefing y guion','Define qué merece ser contado.','Público, objetivo, mensaje y duración. Prepara la estructura y revisa una propuesta con tu LLM local antes de aplicarla.','gemini-editorial.jpg','01 — BRIEF'],
  ['Dirección visual','Cada plano empieza con una decisión.','Sujeto, acción, estilo, encuadre y luz. Escribe una dirección concreta para dar coherencia a tus escenas.','openai-editorial.jpg','02 — DIRECT'],
  ['OpenAI / Google Gemini','Una dirección. Distintas miradas.','Genera una imagen, revisa su composición y aplícala cuando encaje con tu historia. Cada envío de pago requiere autorización.','openai-editorial.jpg','03 — CREATE'],
- ['Runway / Audio importado','Busca el movimiento que cuenta algo.','Compara Gen-4 Turbo y Gen-4.5, ajusta las duraciones e importa voz y música para revisar el ritmo en la vista previa.','openai-editorial.jpg','04 — MOTION']
+ ['Runway / Voz y música','Busca el movimiento que cuenta algo.','Compara Gen-4 Turbo y Gen-4.5, genera o importa voz y música, revisa la mezcla y exporta un borrador de tu historia.','openai-editorial.jpg','04 — MOTION']
  ],
  en:[
  ['Brief & script','Find what’s worth telling.','Audience, objective, message and duration. Shape the structure and review a proposal from your local LLM before applying it.','gemini-editorial.jpg','01 — BRIEF'],
  ['Art direction','Every shot starts with a decision.','Subject, action, style, framing and lighting. Write a clear direction to keep your scenes coherent.','openai-editorial.jpg','02 — DIRECT'],
  ['OpenAI / Google Gemini','One direction. Different perspectives.','Generate an image, review the composition and apply it when it fits your story. Each paid submission requires approval.','openai-editorial.jpg','03 — CREATE'],
- ['Runway / Imported audio','Find motion that tells a story.','Compare Gen-4 Turbo and Gen-4.5, adjust durations and import voice and music to review the rhythm in the preview.','openai-editorial.jpg','04 — MOTION']
+ ['Runway / Voice and music','Find motion that tells a story.','Compare Gen-4 Turbo and Gen-4.5, generate or import voice and music, review the mix and export a draft of your story.','openai-editorial.jpg','04 — MOTION']
  ]
 };
 let language=readLanguage(storage),activeStep=0;
@@ -52,3 +52,19 @@ toggle.addEventListener('click',async()=>{if(!film.paused)film.pause();else try{
 if(!reducedMotion.matches)film.play().catch(()=>renderFilmState());
 reducedMotion.addEventListener('change',event=>{if(event.matches)film.pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)film.pause();});
+
+const storyDialog=document.querySelector('#story-dialog'),storyFilm=document.querySelector('#story-film');
+let resumeHero=false;
+document.querySelector('#story-open').addEventListener('click',()=>{
+ resumeHero=!film.paused;film.pause();storyDialog.showModal();
+ storyFilm.src='/media/donde-nacen-las-ideas.mp4';storyFilm.currentTime=0;
+ storyFilm.play().catch(()=>{}); // Native controls remain available if playback is blocked.
+});
+document.querySelector('#story-close').addEventListener('click',()=>storyDialog.close());
+storyDialog.addEventListener('click',event=>{if(event.target===storyDialog){const r=storyDialog.getBoundingClientRect();if(event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom)storyDialog.close();}});
+storyDialog.addEventListener('close',()=>{
+ storyFilm.pause();storyFilm.removeAttribute('src');storyFilm.load();
+ if(resumeHero && !document.hidden && !reducedMotion.matches)film.play().catch(()=>{});
+ resumeHero=false;
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)storyFilm.pause();});

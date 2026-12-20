@@ -20,7 +20,7 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 
 | Area | Available functionality |
 |---|---|
-| Presentation | Bilingual cinematic home, experiment gallery and workflow introduction; provisional hero with a visible quality caveat. |
+| Presentation | Bilingual cinematic home, experiment gallery and workflow introduction; new coastal hero and a complete film with sound on demand. |
 | Interface | Spanish and English, dark mode and a saved browser preference; separate from the project language. |
 | Projects | Create projects with an objective, audience, language and landscape or portrait format. |
 | Briefing | Draft briefs and scenes with Ollama; review proposals before applying them. |
@@ -30,11 +30,20 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Images | Generate with OpenAI or Gemini, review candidates, import your own assets and apply them to scenes. |
 | Movement | Compare Runway Gen-4 Turbo and Gen-4.5 using an image generated and applied in the app; download or use either clip. |
 | Audio | Generate Eleven v4 Turbo narration and Eleven Music v2.5 music via Runway, review and apply candidates. Also import tracks and mix volumes, fades and music ducking. |
+| Narration pacing | Propose scene durations from an applied track, review, apply and undo. Approximate text-based allocation, without new generation. |
 | Export | Simplified 720p WebM draft and local H.264/AAC MP4 conversion, up to 120 seconds, with applied imported or generated audio tracks. |
-| Storage | Keep projects in the browser, images in IndexedDB and generated jobs and assets on the local server. Download project JSON. |
+| Storage | Keep projects in the browser, images in IndexedDB and generated jobs and assets on the local server. Download and import project JSON; importing creates a copy and requires the original media. |
 | Cost | Confirm each paid generation and track image reservations and a shared Runway video/audio budget, with additional audio limits. |
 
 **The workflow has been tested with real OpenAI and Gemini image generation, Runway clips, narration and instrumental music.** Results are reviewed before they are applied. Automated API tests use simulated responses and do not spend credits.
+
+## A complete film made in the studio
+
+[![Coastal shot from Where ideas are born, with dawn light and a creator facing the sea](studio/media/coastal-poster.jpg)](studio/media/donde-nacen-las-ideas.mp4)
+
+[**Watch “Donde nacen las ideas” · 15-second MP4**](studio/media/donde-nacen-las-ideas.mp4). It combines new Gemini and OpenAI images, Gen-4.5 motion, previously generated narration and music, a revised mix and a 720p export from the app. The hero uses the clean shot without sound; “Watch the film” opens the complete edit on demand. The film itself is in Spanish.
+
+Narration remains a continuous track and text is displayed per scene; this demo does not include lip sync or word-aligned subtitles. [Production process and checks (Spanish)](docs/experiments/03-cinematica-musica.md).
 
 ## Where I want to take it
 
@@ -144,12 +153,12 @@ npm run check
 npm test
 ```
 
-**61 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**71 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
 - This is a **personal local prototype**, not a deployed multiuser service. The server binds to `127.0.0.1` and has no authentication for public exposure.
-- Projects belong to a browser and origin. Imported images are stored in IndexedDB. Downloaded JSON does not contain media and there is no project import interface yet.
+- Projects belong to a browser and origin. Imported images are stored in IndexedDB. Downloaded JSON does not contain media. It can be imported as a copy from Projects, but requires the original browser or local server resources.
 - Imported voice and music files stay in memory for the page session and must be selected again after reloading. Generated and applied audio is restored from the local server using saved references. Settings persist. Music ducking follows the narration file duration, including silence.
 - Preview can **export a WebM draft of the edit**, using a simplified 720p composition, up to 120 seconds and imported or generated tracks applied to the mix. Keep the tab visible; the export does not exactly reproduce the CSS preview. Professional rendering remains planned. After recording, “Prepare MP4” converts the draft locally with duration and a playback index; FFmpeg and FFprobe are required.
 - Existing Cristina and Aaron Abad samples let you explore voices from Spain without generating new audio. Connecting these voices to synthesis remains pending; selecting Spanish does not guarantee a Peninsular accent.
@@ -157,6 +166,11 @@ npm test
 - There is no remote cancellation, automatic invoice reconciliation or guarantee of face consistency between shots. A polling failure does not prove that the remote job has stopped.
 
 ## Documentation
+
+- [First complete film: images, motion, voice, music and MP4 (Spanish)](docs/experiments/02-video-completo.md).
+- [New cinematic film and music correction (Spanish)](docs/experiments/03-cinematica-musica.md).
+
+- [Reviewable scene timing from narration (Spanish)](docs/architecture/010-ritmo-narracion.md).
 
 - [Detailed project report: motivation, architecture, results, costs and evolution (Spanish)](MEMORIA.md).
 

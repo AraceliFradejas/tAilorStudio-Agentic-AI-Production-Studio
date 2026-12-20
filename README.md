@@ -20,7 +20,7 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 
 | Área | Funcionalidad disponible |
 |---|---|
-| Presentación | Home cinematográfica bilingüe, galería de pruebas y explicación del flujo; hero provisional con calidad pendiente. |
+| Presentación | Home cinematográfica bilingüe, galería de pruebas y explicación del flujo; nuevo hero costero y película completa con sonido bajo demanda. |
 | Interfaz | Castellano e inglés, modo oscuro y preferencia guardada en el navegador; independiente del idioma del proyecto. |
 | Proyectos | Crear proyectos con objetivo, público, idioma y formato horizontal o vertical. |
 | Briefing | Preparar propuestas de briefing y escenas con Ollama; revisarlas antes de aplicarlas. |
@@ -30,11 +30,20 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 | Imágenes | Generar con OpenAI o Gemini, revisar candidatos, importar recursos propios y aplicarlos a una escena. |
 | Movimiento | Comparar Gen-4 Turbo y Gen-4.5 de Runway desde una imagen generada y aplicada en la app; descargar o usar cada clip. |
 | Audio | Generar voz Eleven v4 Turbo y música Eleven Music v2.5 vía Runway, escuchar candidatos y aplicarlos. También importar voz/música, mezclar volúmenes, fundidos y reducción musical durante la locución. |
+| Ritmo de narración | Proponer duraciones por escena desde una pista aplicada, revisar, aplicar y deshacer. Reparto aproximado por texto, sin nuevas generaciones. |
 | Exportación | Borrador WebM a 720p y conversión local a MP4 H.264/AAC, hasta 120 segundos; composición simplificada y pistas importadas o generadas aplicadas. |
-| Guardado | Conservar proyectos en el navegador, imágenes en IndexedDB y trabajos y recursos generados en el servidor local. Descargar el proyecto como JSON. |
+| Guardado | Conservar proyectos en el navegador, imágenes en IndexedDB y trabajos y recursos generados en el servidor local. Descargar e importar el proyecto como JSON; la importación crea una copia y requiere los medios originales. |
 | Coste | Confirmar cada generación de pago y registrar reservas para imágenes y un presupuesto Runway compartido entre vídeo y audio, con límites adicionales de audio. |
 
 **El recorrido ya se ha probado con generación real de imágenes de OpenAI y Gemini, clips de Runway, una locución y música instrumental.** Los resultados se revisan antes de aplicarlos. Las pruebas de APIs en la suite automatizada usan respuestas simuladas y no consumen saldo.
+
+## Una pieza completa creada en el estudio
+
+[![Plano costero de Donde nacen las ideas, con luz de amanecer y una creadora frente al mar](studio/media/coastal-poster.jpg)](studio/media/donde-nacen-las-ideas.mp4)
+
+[**Ver «Donde nacen las ideas» · MP4 de 15 segundos**](studio/media/donde-nacen-las-ideas.mp4). Combina imágenes nuevas de Gemini y OpenAI, movimiento Gen-4.5, locución y música generadas previamente, mezcla revisada y exportación desde la app a 720p. El hero utiliza el plano limpio sin sonido; «Ver película» abre el montaje completo bajo demanda.
+
+La narración sigue siendo una pista continua y los textos se presentan por escena; esta demo no incorpora sincronización labial ni subtítulos alineados por palabra. [Proceso y comprobaciones de la pieza](docs/experiments/03-cinematica-musica.md).
 
 ## Hacia dónde quiero llevarlo
 
@@ -146,12 +155,12 @@ npm run check
 npm test
 ```
 
-**61 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**71 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
 
 - Es un **prototipo personal local**, no un servicio multiusuario desplegado. El servidor escucha en `127.0.0.1`; no tiene autenticación para exposición pública.
-- Los proyectos dependen del navegador y del origen. Las imágenes importadas se guardan en IndexedDB. El JSON descargado no incluye los medios ni tiene todavía una interfaz de importación.
+- Los proyectos dependen del navegador y del origen. Las imágenes importadas se guardan en IndexedDB. El JSON descargado no incluye los medios. Se puede importar como copia desde Proyectos, pero requiere los recursos originales del navegador o servidor local.
 - Los archivos de voz y música importados permanecen en memoria durante la sesión; deben seleccionarse de nuevo al recargar. Los generados y aplicados se recuperan del servidor local mediante sus referencias. Los ajustes sí se guardan. La reducción musical sigue la duración del archivo de voz, incluidos sus silencios.
 - Vista previa permite **exportar un borrador WebM del montaje**, con composición simplificada a 720p, hasta 120 segundos y las pistas importadas o generadas que estén aplicadas a la mezcla. Requiere mantener la pestaña visible y no reproduce exactamente el diseño CSS. El render final profesional sigue pendiente. Tras la grabación, «Preparar MP4» convierte el borrador localmente y añade duración e índice de reproducción; requiere FFmpeg y FFprobe.
 - Las muestras de Cristina y Aaron Abad permiten explorar voces de España sin generar audio nuevo. Su conexión a la síntesis aún está pendiente; elegir idioma español no garantiza acento peninsular.
@@ -159,6 +168,11 @@ npm test
 - No hay cancelación remota, conciliación automática de facturas ni garantía de coherencia de rostros entre planos. Un fallo de consulta no demuestra que la tarea remota se haya detenido.
 
 ## Documentación
+
+- [Primera pieza completa: imagen, movimiento, voz, música y MP4](docs/experiments/02-video-completo.md).
+- [Nueva pieza cinematográfica y corrección de música](docs/experiments/03-cinematica-musica.md).
+
+- [Ajuste revisable de tiempos a partir de la locución](docs/architecture/010-ritmo-narracion.md).
 
 - [Memoria detallada: motivación, arquitectura, resultados, costes y evolución](MEMORIA.md).
 

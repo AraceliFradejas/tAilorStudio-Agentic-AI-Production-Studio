@@ -10,7 +10,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../studio/', import.meta.url);
-const files = new Set(['voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
+const files = new Set(['project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', mp4: 'video/mp4' };
 let generating = false;
 const json = (res, status, value) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); };

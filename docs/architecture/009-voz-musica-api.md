@@ -74,3 +74,7 @@ Estas muestras no se copian al repositorio ni se clonan; se reproducen por URL p
 No se hicieron nuevas generaciones ni se amplió el presupuesto. Priorizar una muestra nativa de España, elegida por escucha humana, antes de autorizar otra síntesis.
 
 Fuente sobre idioma/acento: https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-do-i-select-the-language-and-accent
+
+## Comprobación posterior de aplicación y exportación
+
+La pieza [Ideas que cobran vida](../experiments/02-video-completo.md) aplica los dos audios existentes, los recupera tras recargar y los incluye en una exportación completa WebM/MP4. Esta prueba amplía la verificación inicial de candidatos sin hacer nuevas generaciones.

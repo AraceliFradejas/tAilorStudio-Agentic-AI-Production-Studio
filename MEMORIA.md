@@ -63,7 +63,7 @@ Se experimentó con SDXL y Stable Video Diffusion. La calidad y fluidez obtenida
 
 OpenAI y Gemini aportaron imágenes mejor valoradas por la autora. Runway permitió comparar dos modelos sobre una misma imagen y acción. Se mantuvo la revisión de candidatos y la aplicación explícita a cada escena.
 
-El clip de demostración actual de la home procede de una prueba anterior con otra imagen de origen. Se conserva por decisión de la autora como recordatorio de la calidad pendiente; no representa la animación de las imágenes más recientes de la galería.
+El primer clip de demostración se conservó temporalmente como recordatorio de calidad pendiente. Tras producir «Donde nacen las ideas», la autora eligió el nuevo plano costero como hero: se presenta limpio y silencioso, con la película completa de 15 segundos disponible bajo demanda con voz y música. La galería conserva sus pruebas editoriales anteriores.
 
 ### 4.4 Diseño, idiomas y presentación
 
@@ -96,7 +96,7 @@ La conexión de estas voces concretas a síntesis sigue pendiente: los identific
 | Idiomas | Interfaz ES/EN con preferencia persistida; no traduce el contenido del proyecto. |
 | Costes | Consentimiento y reservas antes de enviar peticiones de generación. |
 
-La narración aplicada empieza al inicio de la pieza. No ajusta automáticamente escenas ni produce subtítulos alineados. La reducción musical sigue la duración de la pista de voz, incluidos sus silencios.
+La narración aplicada empieza al inicio de la pieza. Un panel permite proponer duraciones por escena según el texto y la duración medida del audio, revisarlas, aplicarlas y deshacerlas. Es un reparto aproximado, sin detectar palabras ni silencios; no produce subtítulos alineados. Ver [decisión 010](docs/architecture/010-ritmo-narracion.md). La reducción musical sigue la duración de la pista de voz, incluidos sus silencios.
 
 ## 6. Arquitectura implementada
 
@@ -137,7 +137,7 @@ La conversión MP4 valida contenedor, pistas, dimensiones y duración; ejecuta h
 | Exportaciones | Descarga del usuario; temporales de conversión eliminados. |
 | Claves | `.env` local, excluido del repositorio. |
 
-El JSON descargado no empaqueta los medios y aún no dispone de una interfaz de importación. No es una copia de seguridad completa. Cambiar navegador, origen o instalación puede dejar referencias sin recursos. Los registros de `outputs/` también sostienen la contabilidad local: borrarlos rompe ese seguimiento acumulado.
+El JSON descargado no empaqueta los medios. La importación desde Proyectos valida el archivo y crea una copia con identificadores nuevos; sigue necesitando los recursos originales. No es una copia de seguridad completa. Cambiar navegador, origen o instalación puede dejar referencias sin recursos. Los registros de `outputs/` también sostienen la contabilidad local: borrarlos rompe ese seguimiento acumulado.
 
 ## 8. Proveedores y decisiones de integración
 
@@ -176,7 +176,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 61 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 71 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -194,9 +194,13 @@ Estos controles verifican contratos y comportamientos concretos. No acreditan la
 | Muestras castellanas | Reproducción de muestra pública de Cristina en Chrome; muestra de Aaron disponible para elección. Sin nueva síntesis. |
 | Servidor | Rangos HTTP para medios y rechazo de solicitudes inválidas o de origen ajeno en las comprobaciones realizadas. |
 
-La exportación con mezcla se probó manualmente con audio importado de prueba. La restauración y exportación de una pista generada ya aplicada no tienen todavía una prueba manual completa registrada. La escucha creativa de pronunciación, timbre y música corresponde a la revisión humana; la comprobación de formato o reproducción no demuestra calidad perceptual.
+La exportación con mezcla se probó inicialmente con audio importado de prueba. Posteriormente se completó «Ideas que cobran vida»: tres escenas (5 + 5 + 2 s), imágenes OpenAI/Gemini, clip Runway y voz/música generadas previamente, restauradas tras recarga. Se exportó desde la app un WebM y se obtuvo MP4 de 12,033 s, H.264/AAC, 1280 × 720 y 24 fps. Ver [prueba completa](docs/experiments/02-video-completo.md). La escucha creativa de pronunciación, timbre y música corresponde a la revisión humana; la comprobación de formato o reproducción no demuestra calidad perceptual.
 
 Los detalles están en las decisiones [007](docs/architecture/007-exportacion-borrador.md), [008](docs/architecture/008-conversion-mp4.md) y [009](docs/architecture/009-voz-musica-api.md).
+
+### 10.3 Segunda pieza y corrección de música
+
+La autora pidió una propuesta más cinematográfica y autorizó hasta 2 USD adicionales reutilizando audio. Se generaron dos imágenes nuevas y dos variantes de movimiento; el montaje final usa Gen-4.5, voz al 70 % y música al 85 % sin reducción automática. «Donde nacen las ideas» dura 15,041 s y se exportó desde la app a MP4. La música se verificó contra el original en el tramo sin locución; reservas nuevas de 1,85 USD, no factura confirmada. Ver [experimento 03](docs/experiments/03-cinematica-musica.md).
 
 ## 11. Seguridad, privacidad y derechos
 
@@ -204,7 +208,7 @@ El servidor escucha en `127.0.0.1`, valida origen y utiliza una lista explícita
 
 Para generar se envían a proveedores los textos, opciones y recursos requeridos por el flujo correspondiente. Los textos y resultados pueden quedar guardados localmente. Antes de trabajar con datos sensibles o de terceros será necesario concretar consentimiento, retención y condiciones aplicables.
 
-Los cuatro recursos seleccionados de `studio/media/` tienen procedencia documentada en [HOME_VISUAL.md](docs/product/HOME_VISUAL.md). Las muestras de voces son URLs públicas del catálogo y se cargan al solicitar reproducción; no se clonan voces ni se distribuyen sus archivos en el repositorio.
+Los siete recursos seleccionados de `studio/media/` tienen procedencia documentada en [HOME_VISUAL.md](docs/product/HOME_VISUAL.md). Las muestras de voces son URLs públicas del catálogo y se cargan al solicitar reproducción; no se clonan voces ni se distribuyen sus archivos en el repositorio.
 
 Antes de comercializar se deben comprobar derechos de imagen, música, voces, distribución y condiciones de intermediación. Tener una API disponible no autoriza automáticamente a revender un servicio. Las referencias de terceros mantienen sus titulares y no implican afiliación. Esta memoria no concede una licencia general sobre el código o los recursos.
 
@@ -225,7 +229,7 @@ La estrategia inicial propuesta es una demostración pública ya renderizada y u
 - La persistencia está repartida entre navegador y disco local; falta copia de seguridad e importación completa.
 - El render WebM es simplificado, requiere tiempo real y pestaña visible; no reproduce exactamente el CSS.
 - Falta sincronización por escena, subtitulado alineado y personas hablando con labios sincronizados.
-- El hero conserva calidad pendiente y no se ha aprobado una nueva generación para sustituirlo.
+- El hero ya usa el nuevo plano costero; el render final fiel al diseño del estudio y la continuidad visual entre planos siguen necesitando mejoras.
 - Las voces castellanas elegidas tienen muestras, pero no ruta de síntesis integrada.
 - No hay cancelación remota ni conciliación automática de cargos; un fallo de consulta no detiene necesariamente el trabajo del proveedor.
 - La calidad visual no es determinista y la continuidad de personas entre planos no está garantizada.
@@ -238,11 +242,15 @@ La estrategia inicial propuesta es una demostración pública ya renderizada y u
 | 1 | Cerrar una pieza de principio a fin | Revisar, aplicar, recuperar y exportar imagen, clip, voz y música reales sin perder recursos; escuchar y ver el archivo final. |
 | 2 | Voz castellana y narración por escena | Ruta oficial compatible, voz elegida por escucha, duración medida y propuesta de ajuste temporal revisable. |
 | 3 | Subtítulos y persona hablando | Texto alineado verificable y prueba separada de sincronización labial, con consentimiento y presupuesto propios. |
-| 4 | Mejorar demo y render | Aprobar imagen/clip del hero y definir un render reproducible con composición fiel al estudio. |
+| 4 | Mejorar demo y render | Hero costero actualizado; siguiente objetivo: render reproducible con composición fiel al estudio. |
 | 5 | Base multiusuario | Identidad, permisos, almacenamiento privado, cola duradera y reservas atómicas antes de abrir acceso. |
 | 6 | Beta y monetización | Medir coste por pieza, calidad y fallos; después validar créditos, pagos y comunicaciones. |
 
 Las clases de Jobescape pueden aportar pautas para preguntas de briefing, guías y rúbricas propias. Su revisión se hará por módulos relevantes, sin dar por completadas clases no revisadas ni copiar o redistribuir material del curso.
+
+### Prioridad tras la revisión del hero
+
+El nuevo hero costero y la película con sonido bajo demanda ya están incorporados a la home. La siguiente fase propuesta es preparar el acceso privado: identidad y recuperación de contraseña, proyectos con propiedad y almacenamiento en servidor, y administración de trabajos y límites por usuario. El despliegue, las cuentas y los pagos siguen sin implementar; la beta deberá validar costes antes de abrir la contratación. La mejora del render y del ajuste audiovisual continúa como línea técnica paralela.
 
 ## 15. Aprendizajes
 

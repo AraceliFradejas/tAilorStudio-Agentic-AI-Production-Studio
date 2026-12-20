@@ -5,43 +5,44 @@ Actualización: 20 de diciembre de 2026.
 
 ## Intención
 
-Presentar tAilorStudio como un espacio de dirección creativa audiovisual. El primer diseño resultaba demasiado esquemático: se sustituye el concepto geométrico por medios reales a toda pantalla, tipografía editorial, una galería y un flujo interactivo. Runway y Kling son referencias de categoría indicadas por la autora; no se copian sus recursos ni se anuncia integración con Kling.
+Presentar tAilorStudio como un espacio de dirección creativa audiovisual: medios reales, tipografía editorial, galería y un flujo interactivo. Runway y Kling fueron referencias de categoría indicadas por la autora; no se copian sus recursos ni se anuncia integración con Kling.
 
-## Experiencia implementada
+## Experiencia actual
 
-- Hero con el clip original de Runway Gen-4.5, restaurado por petición de la autora como recordatorio de la mejora de calidad pendiente. Se indica «DEMO · CALIDAD PENDIENTE».
-- Vídeo silencioso y en bucle, automático solo sin preferencia de movimiento reducido y sujeto a las políticas del navegador. La reproducción manual sigue disponible. Se pausa al ocultar la página.
-- Galería de dos imágenes de las pruebas de desarrollo y una vista de detalle de la imagen de OpenAI, identificada como la misma imagen.
-- Integraciones actuales: OpenAI imagen, Google Gemini imagen, Runway Gen-4 Turbo / Gen-4.5 y modelos de lenguaje locales mediante Ollama. Los modelos de imagen concretos dependen de la configuración del estudio.
-- Cuatro etapas interactivas: briefing, dirección, imagen y movimiento/audio. Se mantiene una etapa seleccionada y se actualizan imagen y explicación.
-- Castellano e inglés, preferencia compartida con el estudio. Los saltos de línea originales se conservan al volver a castellano.
-- Voz y música admiten importación y generación mediante Runway/ElevenLabs. Existe exportación de borrador WebM y conversión local MP4; el render profesional, el registro y los pagos siguen pendientes.
+- Hero con el nuevo plano costero Gen-4.5 de «Donde nacen las ideas», elegido por la autora tras revisar la pieza. Se usa el clip limpio de unos cinco segundos, sin títulos incrustados ni audio, para conservar legible la tipografía de la home.
+- Vídeo en bucle y silencioso. Reproducción automática solo sin preferencia de movimiento reducido y según las políticas del navegador. Control de pausa/reproducción; se pausa al ocultar la página.
+- «Ver película · 15 s» abre la pieza completa con controles nativos, voz y música, tras pulsar el usuario. La película no se carga antes de abrirla (`preload=none`, sin `src` inicial). El hero se pausa mientras se ve la película.
+- Cierre por botón, Escape o fondo exterior del diálogo; pausa y libera el vídeo completo. El hero vuelve a reproducirse únicamente si estaba reproduciéndose y no hay preferencia de movimiento reducido. Al ocultar la pestaña se pausa también la película.
+- Home y diálogo en castellano e inglés, preferencia compartida con el estudio. Las escenas y su locución siguen en el idioma de la pieza.
+- La galería conserva las pruebas editoriales anteriores de OpenAI/Gemini y un detalle identificado de la misma imagen. La película costera usa recursos nuevos, con procedencia distinta.
+- Modelos y flujo reflejan el prototipo local. Registro, pagos, multiusuario y render profesional continúan pendientes.
 
 ## Procedencia de los recursos
 
-Los recursos de `studio/media/` son copias seleccionadas para esta presentación local. No se sirve el directorio privado `outputs/`, sus metadatos ni sus prompts. No hubo nuevas generaciones facturables para este diseño.
+`studio/media/` contiene copias seleccionadas para presentación. El servidor no expone el directorio privado `outputs/`, sus metadatos ni sus prompts. No hubo nuevas generaciones facturables para cambiar el hero: se reutilizan los recursos de la pieza ya autorizada y producida.
 
-| Archivo de presentación | Recurso original local | Preparación |
+| Archivo público | Origen local | Preparación / uso |
 | --- | --- | --- |
-| `openai-editorial.jpg` | Imagen `a0ebc7b3-6521-40ec-85a2-b150acabdbea` | Conversión PNG a JPEG para la web. |
-| `gemini-editorial.jpg` | Imagen `cbcad4cd-eafb-4f6b-b973-2720be697627` | Conversión PNG a JPEG para la web. |
-| `runway-motion.mp4` | Vídeo Gen-4.5 `4583b8a4-5a96-4a15-9c1d-f83649b65ad4` | Copia del flujo de vídeo, sin audio, MP4 con faststart. |
-| `runway-poster.jpg` | Primer fotograma del vídeo anterior | Póster JPEG. |
+| `coastal-hero.mp4` | Gen-4.5 `6ca06d5b-501c-48ce-8b60-c6334f823b96` | Copia del flujo de vídeo, sin audio, MP4 con faststart. Hero actual. |
+| `coastal-poster.jpg` | Fotograma al segundo 1 del clip anterior | Póster JPEG del hero y del reproductor completo. |
+| `donde-nacen-las-ideas.mp4` | Exportación final `outputs/exports/donde-nacen-las-ideas.mp4` | Copia de la pieza completa de 15,041 s, H.264/AAC, con voz y música. |
+| `openai-editorial.jpg` | Imagen `a0ebc7b3-6521-40ec-85a2-b150acabdbea` | Conversión PNG a JPEG para la galería. |
+| `gemini-editorial.jpg` | Imagen `cbcad4cd-eafb-4f6b-b973-2720be697627` | Conversión PNG a JPEG para la galería. |
+| `runway-motion.mp4` | Gen-4.5 `4583b8a4-5a96-4a15-9c1d-f83649b65ad4` | Demo anterior, conservada; ya no se usa en el hero. |
+| `runway-poster.jpg` | Primer fotograma del vídeo anterior | Póster anterior conservado. |
 
-El vídeo de Runway pertenece a una prueba anterior con otra imagen de origen. No se presenta como animación de las imágenes de OpenAI o Gemini expuestas a su lado. Las muestras no son un montaje final exportado por el estudio.
+La película nueva usa la imagen Gemini `b1d60e14-217a-4041-a788-81490c6c6f1d`, su animación Gen-4.5 y el detalle OpenAI `23290bf9-a07c-4588-be64-6f24e3ce90c7`, además de los audios anteriores. Ver [experimento 03](../experiments/03-cinematica-musica.md). No se presenta la galería editorial anterior como origen de esa animación.
 
-El servidor admite únicamente estos cuatro archivos de medios mediante una lista explícita y sirve rangos HTTP para el MP4. Antes de un lanzamiento público, revisar derechos y condiciones de publicación de los recursos y proveedores dentro de la preparación comercial.
+El servidor admite los siete medios mediante una lista explícita y rangos HTTP para MP4. Antes de un lanzamiento público, revisar derechos y condiciones de publicación de recursos y proveedores dentro de la preparación comercial.
+
+## Historial de decisiones
+
+1. La primera home resultó demasiado esquemática; se sustituyeron las tarjetas abstractas por una presentación cinematográfica.
+2. El clip inicial procedía de una imagen con calidad insuficiente. Se probó temporalmente una imagen fija OpenAI y se restauró el vídeo anterior por petición de la autora para recordar la mejora pendiente.
+3. Se produjo «Donde nacen las ideas» con presupuesto nuevo autorizado. La autora valoró mejor el resultado y propuso usarlo en el hero. Esta revisión sustituye aquella demo e incorpora la película completa bajo demanda.
+
+El render del montaje sigue siendo simplificado y la continuidad generativa no es perfecta. Sustituir el hero no resuelve esos límites del estudio.
 
 ## Validación
 
-Comprobación manual en Chrome de hero en reproducción, pausa, navegación al flujo, cambio de etapa y cambio ES/EN/ES. Comprobación HTTP de home, estudio, JS y tres JPEG, respuesta parcial 206 de 128 bytes para vídeo, y 404 para `.env` y metadatos de `outputs/`. Sintaxis correcta y 42 pruebas existentes aprobadas. CSS adaptable incluido; no se ha completado una prueba manual en dispositivos móviles físicos.
-
-## Corrección de calidad del hero
-
-Tras la revisión de la autora, se retira de la home el vídeo antiguo y su fotograma: la calidad de origen no es suficiente para mostrarlos a gran tamaño. La galería y el flujo dejan de utilizarlos. Las copias y los originales se conservan para el historial de pruebas.
-
-La imagen de OpenAI sustituye temporalmente al vídeo en el hero. El movimiento de encuadre es una animación de presentación, no una nueva generación de vídeo ni una solución a la animación de personas. Para recuperar un hero con personas en movimiento hará falta aprobar una imagen de origen de alta calidad y generar/revisar un clip nuevo con presupuesto autorizado. No se realizaron nuevas llamadas facturables. Verificados en Chrome el encuadre, la identificación de imagen fija y el control de pausa; sintaxis JS correcta.
-
-### Decisión posterior de la autora
-
-Se restaura el clip anterior en el hero, sin dar por resuelto el defecto de calidad, para mantener visible la tarea pendiente. La galería conserva las imágenes de mayor calidad. Prioridad futura: aprobar imagen y movimiento nuevos antes de sustituirlo. No generar ni facturar de nuevo hasta autorizar el presupuesto.
+La revisión inicial de la home comprobó reproducción, pausa, flujo interactivo, ES/EN/ES, rutas HTTP y exclusión de archivos privados. Tras sustituir el hero: comprobación de sintaxis y suite de 71 pruebas. La película completa ya se verificó mediante decodificación y comparación de señal musical en el experimento 03. En Chrome se verificaron reproducción del nuevo hero, apertura del diálogo con la película en reproducción, cierre con Escape, reanudación del hero cuando estaba activo y conservación de pausa cuando se había pausado manualmente. Se comprobaron portada y diálogo en inglés y castellano. No se repitió una prueba manual en dispositivos móviles físicos ni se alteraron las preferencias de movimiento del sistema.

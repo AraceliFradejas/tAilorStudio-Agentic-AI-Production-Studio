@@ -1,3 +1,4 @@
+import {importProject} from './project-import.js';
 import {AudioStudio} from './audio-ui.js';
 import {recordDraft} from './export.js';
 import {setupLanguage,localize,translateText} from './i18n.js';
@@ -29,7 +30,7 @@ function save() {
 }
 function touch() { current().updatedAt = new Date().toISOString(); save(); }
 const mixer = new AudioMixer(message => notify(message));
-const audioStudio = new AudioStudio({current,mixer,save,stop,notify,t:translateText,refresh:()=>{if(view==='preview'){stop();render();}}});
+const audioStudio = new AudioStudio({current,mixer,save,stop,notify,changed:()=>{position=0;touch();},t:translateText,refresh:()=>{if(view==='preview'){stop();render();}}});
 const settings = () => current().audio || defaultAudio();
 function syncAudio(seek=false) { mixer.sync(current().id,position,totalDuration(current()),settings(),playing,seek); }
 function stop() { playing = false; cancelAnimationFrame(frame); mixer.pause(); document.querySelectorAll('#stage video').forEach(video=>video.pause()); }
@@ -40,7 +41,7 @@ function field(label, key, value, options = {}) {
 }
 function heading(eyebrow, title, description, button = '') { return `<div class="page-heading"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="muted">${description}</p></div>${button}</div>`; }
 function projectImage(project) {
-  const scene=project.scenes.find(s=>s.art?.assetId && (imageUrls.has(s.art.assetId) || sourceImageJob(s)));
+  const scene=project.scenes.find(s=>imageUrls.has(s.art?.assetId) || sourceImageJob(s));
   if(!scene)return '';
   return imageUrls.get(scene.art.assetId) || `/api/image/jobs/${sourceImageJob(scene)}/file`;
 }
@@ -67,6 +68,7 @@ function render() {
   const p = current();
   if (view === 'projects') {
     app.innerHTML = projectsPage(p);
+    app.insertAdjacentHTML('afterbegin','<div class="import-project"><label class="secondary">Importar proyecto JSON<input type="file" accept="application/json,.json" data-project-import hidden></label><p class="field-note">Se crea una copia. Las referencias a medios necesitan los archivos originales en esta instalación.</p></div>');
   } else if (view === 'brief') {
     app.innerHTML = heading('01 / DEFINE TU HISTORIA', 'Dale intención a tu idea.', 'Un buen vídeo empieza por saber qué quieres contar.') + `<div class="editor-layout"><section class="panel form-panel"><h2>Briefing del proyecto</h2>${field('Nombre del proyecto','name',p.name)}${field('¿Qué quieres comunicar?','objective',p.objective,{area:true})}${field('¿A quién te diriges?','audience',p.audience,{area:true})}<div class="two-col"><label>Formato<select data-key="format"><option ${p.format==='16:9'?'selected':''}>16:9</option><option ${p.format==='9:16'?'selected':''}>9:16</option></select></label><label>Idioma del proyecto<select data-key="locale"><option value="es-ES" ${p.locale==='es-ES'?'selected':''}>Español</option><option value="en-US" ${p.locale==='en-US'?'selected':''}>English</option></select></label></div><button class="primary" data-action="scenes">Diseñar las escenas →</button></section><aside class="tip-panel"><span>◇</span><h2>Empieza por el propósito.</h2><p>Piensa en una sola idea que tu audiencia deba recordar al terminar el vídeo.</p><hr><p><strong>Tu proyecto</strong><br>${p.scenes.length} escenas · ${totalDuration(p)} segundos<br>${p.format === '16:9' ? 'Horizontal' : 'Vertical'} · ${esc(p.locale)}</p><small>Puedes cambiar estos detalles durante la producción.</small></aside></div>`;
     document.querySelector('.editor-layout').insertAdjacentHTML('beforebegin', assistantPanel());
@@ -235,7 +237,7 @@ function audioPanel(p) {
 function formatTime(seconds) { return `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`; }
 function draw() {
   const p=current(),state=sceneAt(p,position),stage=document.querySelector('#stage');if(!stage)return;
-  paintScene(stage,p,state.index,state.progress,matchMedia('(prefers-reduced-motion: reduce)').matches,imageUrls.get(p.scenes[state.index].art?.assetId) || '',playing);
+  paintScene(stage,p,state.index,state.progress,matchMedia('(prefers-reduced-motion: reduce)').matches,imageUrls.get(p.scenes[state.index].art?.assetId) || (sourceImageJob(p.scenes[state.index])?`/api/image/jobs/${sourceImageJob(p.scenes[state.index])}/file`:''),playing);
   document.querySelector('#clock').textContent=formatTime(position);
   document.querySelector('#scrubber').value=position;
   const cursor=document.querySelector('.timeline-playhead');if(cursor)cursor.style.left=`${position/totalDuration(p)*100}%`;
@@ -361,3 +363,9 @@ async function exportDraft(){
  }catch(error){status.textContent=translateText(error.name==='AbortError'?'Exportación cancelada.':error.message);}
  finally{exporting=false;cancel.textContent=translateText('Cerrar');}
 }
+
+document.addEventListener('change',async event=>{
+ if(!event.target.hasAttribute('data-project-import'))return;const file=event.target.files?.[0];if(!file)return;
+ try{if(file.size>250000)throw new Error('El proyecto JSON supera el límite de 250 KB.');const p=importProject(await file.text());stop();projects.unshift(p);currentId=p.id;selected=0;save();go('preview');await hydrateImages();await audioStudio.hydrate([p]);notify('Proyecto importado como copia. Revisa los medios antes de exportar.');}
+ catch(error){notify(error.message);}
+});
