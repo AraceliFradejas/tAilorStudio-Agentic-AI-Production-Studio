@@ -1,0 +1,274 @@
+# tAilorStudio · Memoria del proyecto
+
+**De la idea a la pantalla. La dirección creativa sigue siendo tuya.**
+
+| Campo | Descripción |
+| --- | --- |
+| Autora y responsable | Araceli Fradejas Muñoz |
+| Naturaleza | Proyecto personal de producción audiovisual con inteligencia artificial |
+| Estado documentado | Prototipo local funcional v0.1.0, 20 de diciembre de 2026 |
+| Repositorio | [tAilorStudio — Agentic AI Production Studio](https://github.com/AraceliFradejas/tAilorStudio-Agentic-AI-Production-Studio) |
+| Antecedente independiente | [Vídeos con avatares](https://github.com/AraceliFradejas/Videos-con-avatares) |
+| Tecnología actual | HTML, CSS, JavaScript modular, Node.js 22, APIs de generación y FFmpeg |
+| Idiomas de interfaz | Castellano e inglés |
+| Publicación | Código en GitHub; aplicación de uso local, sin servicio público multiusuario |
+
+Esta memoria reúne la motivación, las decisiones y las evidencias del prototipo. Las funcionalidades futuras se identifican como propuestas. Los documentos técnicos enlazados conservan los detalles y el contexto de cada experimento.
+
+## 1. Origen y motivación
+
+Al crear vídeos con IA para explicar mis proyectos, empecé a encontrar una dificultad recurrente: la idea podía estar clara, pero convertirla en una pieza audiovisual exigía recorrer herramientas distintas, volver a escribir instrucciones, descargar archivos y coordinar imagen, voz, música y montaje.
+
+Quería mejorar tanto el acabado como el proceso. De ahí nace tAilorStudio: una idea propia que estoy definiendo desde mi experiencia como creadora y autora de proyectos. Mi objetivo es construir una plataforma en la que pueda desarrollar una explicación, dirigir su estética y revisar cada resultado sin perder el contexto de la pieza.
+
+El proyecto anterior, Vídeos con avatares, sirve como antecedente de experimentación. tAilorStudio tiene repositorio y evolución independientes. Su propósito amplía la creación de vídeos aislados hacia un estudio editable y, progresivamente, una plataforma de producción.
+
+## 2. Problema y propuesta de valor
+
+Los generadores resuelven tareas concretas: producir una imagen, animar un plano o sintetizar una locución. La dificultad que quiero abordar está en conectar esas tareas con una intención narrativa y un resultado coherente.
+
+La propuesta es conservar en un mismo proyecto el briefing, el público, el guion, las escenas, la dirección visual, los recursos, la mezcla y las decisiones de coste. El usuario revisa las propuestas antes de aplicarlas y autoriza cada generación facturable.
+
+La diferenciación que se plantea es acompañar la producción completa: ayudar a transformar una idea en escenas, mantener criterios visuales y narrativos y hacer comprensibles las decisiones. Reunir varias APIs, por sí solo, no constituye una ventaja suficiente.
+
+Los primeros públicos posibles son personas que explican proyectos técnicos, elaboran portfolios o preparan contenidos formativos. Son hipótesis iniciales; todavía no hay validación de mercado, métricas de adquisición ni estudio de disposición a pagar.
+
+## 3. Objetivos y alcance
+
+Los objetivos del prototipo son:
+
+- Convertir una idea en un proyecto estructurado, editable y comprensible.
+- Experimentar con propuestas de briefing y dirección visual mediante un LLM local.
+- Comparar resultados reales de proveedores sin automatizar decisiones creativas irreversibles.
+- Integrar imagen, movimiento, voz y música con revisión previa.
+- Obtener un borrador audiovisual descargable y conocer sus límites técnicos.
+- Diseñar controles de presupuesto desde las primeras pruebas.
+- Documentar una evolución viable hacia un producto compartido.
+
+El nombre «Agentic AI Production Studio» expresa una aspiración. La versión actual combina propuestas estructuradas y herramientas de generación; no implementa una orquestación autónoma completa ni garantiza continuidad narrativa o visual entre generaciones.
+
+## 4. Evolución del proyecto
+
+### 4.1 Del documento de visión al editor
+
+El [borrador original](TAILORSTUDIO_V2_DRAFT_EXPANDED.md) recoge la visión extensa. El primer desarrollo la convierte en proyectos y escenas editables, composiciones de motion graphics, paletas, temporización y reproducción. Permite construir y revisar una pieza antes de depender de servicios externos.
+
+### 4.2 Dirección visual y pruebas locales
+
+Se incorporan campos para sujeto, acción, realismo, luz, encuadre, óptica de referencia y profundidad de campo. Ollama ayuda a redactar propuestas de texto; no genera imágenes en el flujo actual.
+
+Se experimentó con SDXL y Stable Video Diffusion. La calidad y fluidez obtenidas no cumplían la aspiración del producto. Sus pesos se retiraron para recuperar aproximadamente 16,5 GB; el código experimental permanece desactivado. Esta decisión no demuestra que toda generación local sea inadecuada: describe la evaluación de esta instalación y estas pruebas.
+
+### 4.3 Generación mediante APIs
+
+OpenAI y Gemini aportaron imágenes mejor valoradas por la autora. Runway permitió comparar dos modelos sobre una misma imagen y acción. Se mantuvo la revisión de candidatos y la aplicación explícita a cada escena.
+
+El clip de demostración actual de la home procede de una prueba anterior con otra imagen de origen. Se conserva por decisión de la autora como recordatorio de la calidad pendiente; no representa la animación de las imágenes más recientes de la galería.
+
+### 4.4 Diseño, idiomas y presentación
+
+El estudio evoluciona hacia una interfaz oscura en grafito y lavanda, con castellano e inglés. La home incorpora hero cinematográfico, galería, presentación de integraciones, recorrido interactivo y guías introductorias. No simula registro, suscripciones ni un servicio público disponible.
+
+### 4.5 Primer archivo audiovisual completo
+
+Se añade una exportación de borrador WebM y una conversión local a MP4. Esto permite comprobar el montaje fuera del editor. La composición exportada es una interpretación simplificada de la vista previa, no un render idéntico ni el acabado profesional definitivo.
+
+### 4.6 Voz, música y acento
+
+Se integra voz y música de ElevenLabs mediante Runway desde la propia aplicación. Una prueba autorizada produjo una locución y un instrumental de 15 segundos. Tras pedir una voz más castellana, se añadieron muestras existentes de Cristina y Aaron Abad para su escucha, sin otra generación facturable.
+
+La conexión de estas voces concretas a síntesis sigue pendiente: los identificadores de biblioteca no se han incorporado como si fueran presets compatibles con la API directa. Seleccionar español no fija por sí solo el acento de España.
+
+## 5. Funcionalidades disponibles
+
+| Área | Comportamiento actual |
+| --- | --- |
+| Proyecto | Objetivo, público, idioma, formato horizontal o vertical y descarga JSON. |
+| Briefing | Propuestas con Ollama, revisión, aplicación y posibilidad de deshacer. |
+| Escenas | Edición de textos, narración, duración, orden y dirección visual. |
+| Presentación | Cinco composiciones, tres paletas y línea temporal con vista previa animada. |
+| Imagen | Importación propia o generación OpenAI/Gemini, candidato y aplicación a escena. |
+| Movimiento | Comparación Gen-4 Turbo/Gen-4.5 desde una imagen generada aplicada. |
+| Voz | Guion revisable, presets, idioma es/en y velocidad; candidato descargable y aplicable. |
+| Música | Dirección textual, duración e instrumental solicitado; candidato descargable y aplicable. |
+| Mezcla | Volumen, fundidos, repetición musical y reducción de música durante la pista de voz. |
+| Exportación | WebM a 720p, máximo 120 s; conversión local MP4 H.264/AAC. |
+| Idiomas | Interfaz ES/EN con preferencia persistida; no traduce el contenido del proyecto. |
+| Costes | Consentimiento y reservas antes de enviar peticiones de generación. |
+
+La narración aplicada empieza al inicio de la pieza. No ajusta automáticamente escenas ni produce subtítulos alineados. La reducción musical sigue la duración de la pista de voz, incluidos sus silencios.
+
+## 6. Arquitectura implementada
+
+```mermaid
+flowchart TD
+    H[Home ES / EN] --> U[Estudio en el navegador]
+    U --> P[Proyecto y escenas]
+    P --> L[localStorage / IndexedDB]
+    U --> S[Servidor local Node.js]
+    S --> O[Ollama: texto]
+    S --> I[OpenAI / Gemini: imagen]
+    S --> R[Runway: vídeo, voz y música]
+    S --> D[outputs: trabajos, medios y reservas]
+    P --> V[Vista previa y mezcla]
+    V --> W[Canvas / Web Audio / MediaRecorder]
+    W --> E[Borrador WebM]
+    E --> F[FFprobe / FFmpeg locales]
+    F --> M[MP4 H.264 / AAC]
+```
+
+El cliente usa módulos JavaScript sin framework. El servidor utiliza las capacidades integradas de Node.js y no requiere dependencias npm. La ruta `/` presenta la home y `/studio` abre el editor.
+
+Las claves de API permanecen en el servidor. Los adaptadores validan entradas, reservan presupuesto, envían la solicitud y conservan su estado. Los trabajos se consultan desde el cliente y los resultados se revisan antes de aplicarlos.
+
+Los trabajos pendientes viven en este proceso Node y guardan metadatos en disco. Tras un reinicio se marcan como interrumpidos y no se vuelve a enviar automáticamente una generación. No existe todavía una cola distribuida con recuperación garantizada.
+
+La conversión MP4 valida contenedor, pistas, dimensiones y duración; ejecuta herramientas con argumentos fijos, sin shell, con límites de tiempo y tamaño. Emplea archivos temporales y los limpia al terminar. Este diseño es local: no constituye un servicio público de conversión aislado para terceros.
+
+## 7. Datos, persistencia y recuperación
+
+| Dato | Ubicación y alcance |
+| --- | --- |
+| Proyectos y preferencias | localStorage del navegador y origen actuales. |
+| Imágenes importadas | IndexedDB del navegador. |
+| Imágenes, vídeos y audios generados | Disco del servidor local, dentro de `outputs/`. |
+| Candidatos y audios generados aplicados | Referencias a trabajos guardadas en el proyecto. |
+| Audio importado manualmente | Memoria de la sesión; debe seleccionarse tras recargar. |
+| Exportaciones | Descarga del usuario; temporales de conversión eliminados. |
+| Claves | `.env` local, excluido del repositorio. |
+
+El JSON descargado no empaqueta los medios y aún no dispone de una interfaz de importación. No es una copia de seguridad completa. Cambiar navegador, origen o instalación puede dejar referencias sin recursos. Los registros de `outputs/` también sostienen la contabilidad local: borrarlos rompe ese seguimiento acumulado.
+
+## 8. Proveedores y decisiones de integración
+
+| Proveedor | Uso implementado | Pendiente o condición |
+| --- | --- | --- |
+| Ollama | Briefing y dirección visual textual. | Rendimiento y calidad dependen del modelo local. |
+| OpenAI | Generación de imagen. | Briefing y revisión mediante API aún pendientes. |
+| Gemini | Generación de imagen y normalización de PNG/JPEG. | Disponibilidad dependiente de cuenta/modelo. |
+| Runway | Comparación de vídeo y generación de audio ElevenLabs. | Sin cancelación remota ni sincronización labial integrada. |
+| Anthropic | Comprobación de acceso al catálogo. | No conectado todavía al briefing. |
+| Suno | Importación manual de música producida fuera del estudio. | Sin backend Suno integrado. |
+
+VoiceStudio, HeyGen HyperFrames y Remotion son líneas de evaluación, no integraciones terminadas. La selección final debe considerar calidad, coste, licencia, facilidad de revisión y capacidad de render.
+
+## 9. Presupuesto y control del gasto
+
+La prioridad es obtener calidad con un coste controlado. Se separan tres conceptos: presupuesto autorizado, reserva local y cargo real del proveedor. Una reserva conservadora no equivale a una factura.
+
+- Imagen: cada intento reserva 0,50 USD del límite compartido de OpenAI y Gemini.
+- Comparación de vídeo: reserva estimada de 0,85 USD para dos clips de cinco segundos, según las tarifas consultadas para la prueba.
+- Audio: estimación por caracteres o duración más 0,02 USD de margen por trabajo.
+- Voz y música deben caber tanto en sus límites específicos como en el presupuesto compartido de Runway.
+- Una cola protege reservas concurrentes dentro del proceso local; no es un sistema contable distribuido.
+- Los fallos conservan su reserva hasta comprobar resultados y posibles cargos. No hay reintentos automáticos de generación.
+
+En la prueba de audio se autorizó un máximo adicional de 0,10 USD. La voz reservó 0,03 USD y la música 0,07 USD. La estimación por tarifas sumó 0,06 USD; no se presenta como cargo facturado confirmado. El acumulado reservado de Runway quedó en 0,95 de 1 USD.
+
+En `.env.example`, los límites de audio quedan a cero. Las pruebas automatizadas no llaman a servicios de pago. Los controles de esta aplicación no restringen gastos hechos directamente en las cuentas externas ni sustituyen sus herramientas de facturación.
+
+## 10. Evidencias y validación
+
+### 10.1 Comprobaciones automatizadas
+
+```bash
+npm run check
+npm test
+```
+
+La revisión de esta versión comprende 61 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+
+Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
+
+### 10.2 Pruebas manuales registradas
+
+| Prueba | Evidencia y límite |
+| --- | --- |
+| Imágenes | Generaciones reales OpenAI y Gemini revisadas en la app; la autora valoró la mejora frente al experimento local. |
+| Movimiento | Dos clips Runway de aproximadamente 5,04 s, 1280 × 720 y 24 fps; la fluidez y el origen visual siguen condicionando el resultado. |
+| WebM | Exportación real de escenas y mezcla; cancelación y mantenimiento de la pestaña visible. |
+| MP4 | Archivo vertical de 720 × 1280, H.264/AAC, 24 fps y 8,022 s; comprobación de cambio de fotogramas y dos pistas mezcladas mediante tonos de prueba. |
+| Voz | MP3 mono, 44,1 kHz, 11,44 s; candidato conservado sin aplicación automática. |
+| Música | MP3 estéreo, 44,1 kHz, 15,0465 s; candidato conservado sin aplicación automática. |
+| Recuperación | Candidatos de audio y sus textos restaurados tras recarga; cambio ES/EN/ES sin perder contenido. |
+| Muestras castellanas | Reproducción de muestra pública de Cristina en Chrome; muestra de Aaron disponible para elección. Sin nueva síntesis. |
+| Servidor | Rangos HTTP para medios y rechazo de solicitudes inválidas o de origen ajeno en las comprobaciones realizadas. |
+
+La exportación con mezcla se probó manualmente con audio importado de prueba. La restauración y exportación de una pista generada ya aplicada no tienen todavía una prueba manual completa registrada. La escucha creativa de pronunciación, timbre y música corresponde a la revisión humana; la comprobación de formato o reproducción no demuestra calidad perceptual.
+
+Los detalles están en las decisiones [007](docs/architecture/007-exportacion-borrador.md), [008](docs/architecture/008-conversion-mp4.md) y [009](docs/architecture/009-voz-musica-api.md).
+
+## 11. Seguridad, privacidad y derechos
+
+El servidor escucha en `127.0.0.1`, valida origen y utiliza una lista explícita de archivos públicos. `.env`, `outputs/`, entornos y registros privados quedan excluidos de Git. Las claves no se entregan al navegador. Estas medidas no sustituyen autenticación, permisos por usuario ni aislamiento de trabajos para un despliegue público.
+
+Para generar se envían a proveedores los textos, opciones y recursos requeridos por el flujo correspondiente. Los textos y resultados pueden quedar guardados localmente. Antes de trabajar con datos sensibles o de terceros será necesario concretar consentimiento, retención y condiciones aplicables.
+
+Los cuatro recursos seleccionados de `studio/media/` tienen procedencia documentada en [HOME_VISUAL.md](docs/product/HOME_VISUAL.md). Las muestras de voces son URLs públicas del catálogo y se cargan al solicitar reproducción; no se clonan voces ni se distribuyen sus archivos en el repositorio.
+
+Antes de comercializar se deben comprobar derechos de imagen, música, voces, distribución y condiciones de intermediación. Tener una API disponible no autoriza automáticamente a revender un servicio. Las referencias de terceros mantienen sus titulares y no implican afiliación. Esta memoria no concede una licencia general sobre el código o los recursos.
+
+## 12. Plataforma futura y modelo de producto
+
+El [plan de plataforma](docs/product/PLATAFORMA.md) propone una home pública y un estudio privado. Next.js/Vercel, MongoDB Atlas, autenticación gestionada, almacenamiento privado y trabajos duraderos son candidatos de arquitectura, no infraestructura ya construida.
+
+El sistema deberá contemplar registro, verificación de correo, recuperación de contraseña, propiedad de proyectos y roles. La administración necesitará consultar usuarios, peticiones, errores, consumo y auditoría, con controles de acceso en el servidor.
+
+Los correos previstos incluyen registro, bienvenida, seguridad, trabajo listo, pagos, fallos de cobro, saldo, cancelación y eliminación de cuenta. Deben distinguirse baja de suscripción y borrado de cuenta, separar marketing de comunicaciones transaccionales y evitar duplicidades con proveedores de identidad o pagos.
+
+La estrategia inicial propuesta es una demostración pública ya renderizada y una beta privada con invitaciones y límites pequeños. Los créditos prepago se evaluarían después de medir costes reales. No se ha implementado cobro ni se ha prometido un vídeo gratuito por registro.
+
+## 13. Limitaciones actuales
+
+- No hay usuarios, autenticación, MongoDB, administración, pagos ni correos transaccionales implementados.
+- No existe despliegue multiusuario preparado para exponer claves propias a peticiones públicas.
+- La persistencia está repartida entre navegador y disco local; falta copia de seguridad e importación completa.
+- El render WebM es simplificado, requiere tiempo real y pestaña visible; no reproduce exactamente el CSS.
+- Falta sincronización por escena, subtitulado alineado y personas hablando con labios sincronizados.
+- El hero conserva calidad pendiente y no se ha aprobado una nueva generación para sustituirlo.
+- Las voces castellanas elegidas tienen muestras, pero no ruta de síntesis integrada.
+- No hay cancelación remota ni conciliación automática de cargos; un fallo de consulta no detiene necesariamente el trabajo del proveedor.
+- La calidad visual no es determinista y la continuidad de personas entre planos no está garantizada.
+- La evaluación móvil física, accesibilidad completa y rendimiento entre equipos todavía necesitan trabajo específico.
+
+## 14. Próximos hitos y criterios de aceptación
+
+| Prioridad | Trabajo | Resultado que permitiría darlo por completado |
+| --- | --- | --- |
+| 1 | Cerrar una pieza de principio a fin | Revisar, aplicar, recuperar y exportar imagen, clip, voz y música reales sin perder recursos; escuchar y ver el archivo final. |
+| 2 | Voz castellana y narración por escena | Ruta oficial compatible, voz elegida por escucha, duración medida y propuesta de ajuste temporal revisable. |
+| 3 | Subtítulos y persona hablando | Texto alineado verificable y prueba separada de sincronización labial, con consentimiento y presupuesto propios. |
+| 4 | Mejorar demo y render | Aprobar imagen/clip del hero y definir un render reproducible con composición fiel al estudio. |
+| 5 | Base multiusuario | Identidad, permisos, almacenamiento privado, cola duradera y reservas atómicas antes de abrir acceso. |
+| 6 | Beta y monetización | Medir coste por pieza, calidad y fallos; después validar créditos, pagos y comunicaciones. |
+
+Las clases de Jobescape pueden aportar pautas para preguntas de briefing, guías y rúbricas propias. Su revisión se hará por módulos relevantes, sin dar por completadas clases no revisadas ni copiar o redistribuir material del curso.
+
+## 15. Aprendizajes
+
+La calidad del recurso de origen condiciona el movimiento: animar una imagen insuficiente no resuelve sus defectos. También resulta necesario distinguir una animación de encuadre de una persona con movimiento generado y natural.
+
+El desarrollo ha mostrado la importancia de conservar contexto entre pasos, separar candidato de recurso aplicado y verificar una pieza exportada además de la vista previa. La disponibilidad técnica de un proveedor no garantiza acento, licencia comercial, coste final o calidad narrativa.
+
+La siguiente etapa debe consolidar un recorrido completo antes de ampliar el número de proveedores o abrir el acceso. El valor del estudio dependerá de que ayude a producir piezas mejores con decisiones claras y costes previsibles.
+
+## 16. Documentación y referencias
+
+- [README en castellano](README.md) y [README in English](README.en.md): instalación y resumen funcional.
+- [Visión inicial](TAILORSTUDIO_V2_DRAFT_EXPANDED.md) y [plan de plataforma](docs/product/PLATAFORMA.md).
+- [Claves y presupuestos](docs/setup/PROVIDER_KEYS.md).
+- [Home y recursos](docs/product/HOME_VISUAL.md).
+- [Exportación WebM](docs/architecture/007-exportacion-borrador.md), [MP4](docs/architecture/008-conversion-mp4.md) y [audio](docs/architecture/009-voz-musica-api.md).
+- [Narración y sincronización labial previstas](docs/product/VOZ_SINCRONIZADA.md).
+- [Documentación oficial Runway](https://docs.dev.runwayml.com/api.md) y [tarifas de referencia](https://docs.dev.runwayml.com/guides/pricing/).
+- [Idioma y acento en ElevenLabs](https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-do-i-select-the-language-and-accent) y [condiciones de Eleven Music](https://elevenlabs.io/music-terms).
+
+Las referencias técnicas corresponden a las consultas registradas durante el desarrollo. Los modelos, precios y condiciones pueden cambiar; se deben volver a verificar antes de nuevas integraciones o comercialización.
+
+## 17. Autora y contacto
+
+**© 2026 Araceli Fradejas Muñoz · tAilorStudio**
+
+Idea, diseño, dirección creativa y desarrollo de este proyecto personal.
+
+[GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@aracelifradejasmunoz2758)

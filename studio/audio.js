@@ -5,7 +5,7 @@ export function musicGain(settings, time, duration, voiceActive) {
 }
 export function defaultAudio() { return { musicVolume: 0.2, voiceVolume: 1, fade: 1, loop: true, duck: true, source: 'Suno', prompt: 'Instrumental ambiental, cálido y elegante. Pulso suave, piano y texturas discretas. Sin voces, sin cambios bruscos. Pensado para acompañar una narración de presentación de un estudio creativo.' }; }
 export function validAudio(s) {
-  return s && ['musicVolume','voiceVolume'].every(k => Number.isFinite(s[k]) && s[k]>=0 && s[k]<=1) && Number.isFinite(s.fade) && s.fade>=0 && s.fade<=5 && typeof s.loop==='boolean' && typeof s.duck==='boolean' && typeof s.source==='string' && typeof s.prompt==='string';
+  return s && ['musicVolume','voiceVolume'].every(k => Number.isFinite(s[k]) && s[k]>=0 && s[k]<=1) && Number.isFinite(s.fade) && s.fade>=0 && s.fade<=5 && typeof s.loop==='boolean' && typeof s.duck==='boolean' && typeof s.source==='string' && typeof s.prompt==='string' && ['voiceJobId','musicJobId','voiceCandidateJobId','musicCandidateJobId'].every(k=>s[k]===undefined || (typeof s[k]==='string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(s[k])));
 }
 export class AudioMixer {
   constructor(onError) { this.tracks = new Map(); this.onError = onError; }

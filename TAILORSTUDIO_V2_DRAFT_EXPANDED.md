@@ -1,3 +1,5 @@
+> Evolución del producto (20/12/2026): consultar el [plan de plataforma](docs/product/PLATAFORMA.md) para usuarios, correos, costes, monetización y revisión de Jobescape. Las propuestas de este borrador no equivalen a funciones implementadas.
+
 # tAilorStudio · Agentic AI Production Studio
 
 > **From idea to screen. Powered by agents. Directed by humans.**

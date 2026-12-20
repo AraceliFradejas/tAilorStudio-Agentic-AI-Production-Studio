@@ -15,3 +15,7 @@ Referencias consultadas el 19/12/2026:
 - https://developers.openai.com/api/docs/models/gpt-image-2.5-flare
 - https://aistudio.google.com/docs/models/gemini-nano-banana-3
 - https://platform.claude.com/docs/en/build-with-claude/vision
+
+## Audio mediante Runway
+
+La clave `RUNWAY_API_KEY` también se utiliza para Eleven v4 Turbo y Eleven Music v2.5. No hace falta una clave adicional de ElevenLabs para esta ruta. Añadir `AUDIO_TOTAL_LIMIT_USD=0.00` y `AUDIO_PROJECT_LIMIT_USD=0.00` hasta autorizar un presupuesto. El total y el máximo por proyecto de Runway incluyen ahora las reservas de audio y vídeo; no se elevan automáticamente al activar audio. Cada intento reserva estimación más 0,02 USD. Ver [prueba real y estado del presupuesto](../architecture/009-voz-musica-api.md).

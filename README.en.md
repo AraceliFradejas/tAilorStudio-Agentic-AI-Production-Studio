@@ -2,7 +2,7 @@
 
 **From idea to screen. Creative direction stays in your hands.**
 
-[Español](README.md) · [Project story](#why-i-am-building-tailorstudio) · [Getting-started](#getting-started) · [Author and links](#author-and-links)
+[Español](README.md) · [Project report (Spanish)](MEMORIA.md) · [Project story](#why-i-am-building-tailorstudio) · [Getting-started](#getting-started) · [Author and links](#author-and-links)
 
 **A personal project by Araceli Fradejas Muñoz · Working prototype v0.1.0**
 
@@ -20,6 +20,7 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 
 | Area | Available functionality |
 |---|---|
+| Presentation | Bilingual cinematic home, experiment gallery and workflow introduction; provisional hero with a visible quality caveat. |
 | Interface | Spanish and English, dark mode and a saved browser preference; separate from the project language. |
 | Projects | Create projects with an objective, audience, language and landscape or portrait format. |
 | Briefing | Draft briefs and scenes with Ollama; review proposals before applying them. |
@@ -28,11 +29,12 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Photography direction | Define subject, action, realism, lighting, framing, lens reference and depth of field. |
 | Images | Generate with OpenAI or Gemini, review candidates, import your own assets and apply them to scenes. |
 | Movement | Compare Runway Gen-4 Turbo and Gen-4.5 using an image generated and applied in the app; download or use either clip. |
-| Audio | Import voice and music, adjust volumes, apply fades and lower music during the narration file. |
+| Audio | Generate Eleven v4 Turbo narration and Eleven Music v2.5 music via Runway, review and apply candidates. Also import tracks and mix volumes, fades and music ducking. |
+| Export | Simplified 720p WebM draft and local H.264/AAC MP4 conversion, up to 120 seconds, with applied imported or generated audio tracks. |
 | Storage | Keep projects in the browser, images in IndexedDB and generated jobs and assets on the local server. Download project JSON. |
-| Cost | Confirm each paid generation and track separate image and video budget reservations. |
+| Cost | Confirm each paid generation and track image reservations and a shared Runway video/audio budget, with additional audio limits. |
 
-**The workflow has been tested with real OpenAI and Gemini image generation and Runway clips.** Results are reviewed before they are applied. Automated API tests use simulated responses and do not spend credits.
+**The workflow has been tested with real OpenAI and Gemini image generation, Runway clips, narration and instrumental music.** Results are reviewed before they are applied. Automated API tests use simulated responses and do not spend credits.
 
 ## Where I want to take it
 
@@ -43,8 +45,8 @@ The name **Agentic AI Production Studio** describes that direction. Today there 
 The next areas of work are:
 
 - Connect OpenAI, Gemini and Claude to briefing and review, alongside Ollama.
-- Integrate voice generation and evaluate VoiceStudio after identifying the specific product and checking compatibility.
-- Explore music APIs where provider access and terms allow it; audio from Suno or other sources is currently imported.
+- Align narration with scenes, add timed subtitles and develop a talking-person mode with lip sync. VoiceStudio remains an alternative to evaluate.
+- Refine music direction and validate provider commercial terms; keep manual import from Suno and other sources.
 - Evaluate HeyGen HyperFrames and Remotion for rendering and exporting the complete edit.
 - Add aligned subtitles, an asset library, visual continuity and better quality and cost controls.
 - Evolve persistence, authentication and background jobs before turning the prototype into a shared platform.
@@ -57,7 +59,7 @@ These are development goals, not completed integrations. The [design draft](TAIL
 
 - **Node.js 22 or later** and npm.
 - A modern browser.
-- **FFmpeg** on PATH to import Gemini JPEG results as PNG. It is not required to open the editor or run the tests.
+- **FFmpeg and FFprobe** on PATH for MP4 conversion; FFmpeg also normalizes Gemini JPEG outputs. They are not required to open the editor or export WebM. The MP4 integration test is skipped when they are unavailable.
 - **Ollama**, optional, with a text model installed for briefing proposals and visual direction.
 - API keys and billing access for the providers you want to use. They are not required to explore the editor or import your own assets.
 
@@ -70,7 +72,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open **http://localhost:3000**. To change the port: `PORT=3001 npm run dev`.
+Open **http://localhost:3000**. The home introduces the product; the studio is at **http://localhost:3000/studio**. Access remains local, without authentication. To change the port: `PORT=3001 npm run dev`.
 
 Store keys only in `.env`, never in `.env.example`. Restart the server after changing the configuration. Keys stay on the server and are not sent to the browser. The `.env` file, generated outputs and local model environment are excluded from Git.
 
@@ -81,7 +83,7 @@ Store keys only in `.env`, never in `.env.example`. Restart the server after cha
 | Ollama | Text briefs and visual direction. | Local service at `127.0.0.1:11434`; select an installed model. |
 | OpenAI | Images; one image per request at low quality. | `OPENAI_API_KEY`, `IMAGE_API_MODEL`. |
 | Gemini | 1K images; PNG and JPEG supported. | `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`. |
-| Runway | Compare two 5-second clips with the same image, action, orientation and seed. | `RUNWAY_API_KEY`. |
+| Runway | Gen-4 video plus Eleven v4 Turbo / Eleven Music v2.5 audio. Voice and music require enabled audio budgets. | `RUNWAY_API_KEY`. |
 | Claude / Anthropic | Model-catalogue access check; briefing integration pending. | `ANTHROPIC_API_KEY`. |
 
 Initial model identifiers are in `.env.example`. Availability depends on each account and can change. Listing models does not confirm balance or permission to generate. API billing is managed separately from chat application subscriptions.
@@ -94,10 +96,13 @@ Under **Scenes → Imagen / IA**, prepare the prompt, choose a provider and use 
 IMAGE_TOTAL_LIMIT_USD=1.00
 RUNWAY_PROJECT_LIMIT_USD=1.00
 RUNWAY_TOTAL_LIMIT_USD=1.00
+AUDIO_TOTAL_LIMIT_USD=0.00
+AUDIO_PROJECT_LIMIT_USD=0.00
 ```
 
 - Each paid image attempt reserves **USD 0.50** from the shared OpenAI and Gemini limit.
 - The Runway comparison reserves an estimated **USD 0.85** for two 5-second clips, based on rates checked on December 19, 2026.
+- Audio is disabled by budget in the example. When enabled, each job reserves its estimate plus USD 0.02 and must fit both the audio and shared Runway limits.
 - Limits accumulate within this installation and do not reset monthly. `0` blocks new requests in the corresponding workflow.
 - Failed attempts keep their reservation until results and charges are checked. Generation is not retried automatically.
 
@@ -117,7 +122,7 @@ flowchart LR
     E --> F[Runway: clips]
     F --> G[Preview and editing]
     B --> G
-    H[Imported voice and music] --> G
+    H[Imported or generated voice and music] --> G
     C --> I[Local jobs and reservations]
 ```
 
@@ -139,18 +144,32 @@ npm run check
 npm test
 ```
 
-**42 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**61 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
 - This is a **personal local prototype**, not a deployed multiuser service. The server binds to `127.0.0.1` and has no authentication for public exposure.
 - Projects belong to a browser and origin. Imported images are stored in IndexedDB. Downloaded JSON does not contain media and there is no project import interface yet.
-- Imported voice and music files stay in memory for the page session and must be selected again after reloading. Settings persist. Music ducking follows the narration file duration, including silence.
-- The preview displays scenes and clips; **it does not yet export the complete edit as a video**. Individual generated clips can be downloaded.
-- Voice generation, music APIs, avatars and full orchestration are pending. VoiceStudio and HyperFrames are experimental directions.
+- Imported voice and music files stay in memory for the page session and must be selected again after reloading. Generated and applied audio is restored from the local server using saved references. Settings persist. Music ducking follows the narration file duration, including silence.
+- Preview can **export a WebM draft of the edit**, using a simplified 720p composition, up to 120 seconds and imported or generated tracks applied to the mix. Keep the tab visible; the export does not exactly reproduce the CSS preview. Professional rendering remains planned. After recording, “Prepare MP4” converts the draft locally with duration and a playback index; FFmpeg and FFprobe are required.
+- Existing Cristina and Aaron Abad samples let you explore voices from Spain without generating new audio. Connecting these voices to synthesis remains pending; selecting Spanish does not guarantee a Peninsular accent.
+- Scene-aligned narration, timed subtitles, talking people and full orchestration are pending. VoiceStudio and HyperFrames remain experimental directions.
 - There is no remote cancellation, automatic invoice reconciliation or guarantee of face consistency between shots. A polling failure does not prove that the remote job has stopped.
 
 ## Documentation
+
+- [Detailed project report: motivation, architecture, results, costs and evolution (Spanish)](MEMORIA.md).
+
+- [Voice and music APIs: integration, results and budget (Spanish)](docs/architecture/009-voz-musica-api.md).
+- [Next workflow: synchronized narration and talking people (Spanish)](docs/product/VOZ_SINCRONIZADA.md).
+
+- [Local MP4 conversion and audiovisual verification (Spanish)](docs/architecture/008-conversion-mp4.md).
+
+- [First WebM export: usage, validation and limitations (Spanish)](docs/architecture/007-exportacion-borrador.md).
+
+- [Cinematic home and media provenance (Spanish)](docs/product/HOME_VISUAL.md).
+
+- [Platform plan: accounts, email, administration and monetization (Spanish)](docs/product/PLATAFORMA.md).
 
 - [Vision and design draft](TAILORSTUDIO_V2_DRAFT_EXPANDED.md).
 - [Decision: local prototype](docs/architecture/001-prototipo-local.md).

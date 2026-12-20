@@ -1,3 +1,5 @@
+import {audioStatus,submitAudio,getAudioJob,getAudioFile,recoverAudioJobs} from './audio-provider.mjs';
+import {serveMp4} from './export-mp4.mjs';
 import {inspectConnections} from './provider-connections.mjs';
 import {mediaRange} from './media-range.mjs';
 import {inspectVideoProvider,submitComparison,submitVideoJob,getVideoJob,getVideoFile,recoverVideoJobs} from './video-provider.mjs';
@@ -8,15 +10,28 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../studio/', import.meta.url);
-const files = new Set(['index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
-const types = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
+const files = new Set(['voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', mp4: 'video/mp4' };
 let generating = false;
 const json = (res, status, value) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); };
 const server = http.createServer(async (req, res) => {
-  const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
+  const path = new URL(req.url, 'http://localhost').pathname;
+  const name = path === '/' ? 'home.html' : ['/studio','/studio/'].includes(path) ? 'index.html' : path.slice(1);
   if (name.startsWith('api/')) {
     try {
       checkOrigin(req);
+      if(name==='api/audio/provider' && req.method==='GET')return json(res,200,await audioStatus());
+      if(name==='api/audio/jobs' && req.method==='POST')return json(res,202,{job:await submitAudio(await readJson(req))});
+      const audioRoute=name.match(/^api\/audio\/jobs\/([0-9a-f-]+)(\/file)?$/);
+      if(audioRoute && req.method==='GET'){
+        if(!audioRoute[2])return json(res,200,{job:await getAudioJob(audioRoute[1])});
+        const {bytes,mime}=await getAudioFile(audioRoute[1]),range=mediaRange(req.headers.range,bytes.length);
+        if(range.status===416){res.writeHead(416,{'Content-Range':`bytes */${bytes.length}`});return res.end();}
+        const headers={'Content-Type':mime,'Content-Length':range.end-range.start+1,'Accept-Ranges':'bytes','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+        if(range.status===206)headers['Content-Range']=`bytes ${range.start}-${range.end}/${bytes.length}`;
+        res.writeHead(range.status,headers);return res.end(bytes.subarray(range.start,range.end+1));
+      }
+      if(name==='api/export/mp4' && req.method==='POST')return await serveMp4(req,res);
       if(name==='api/connections' && req.method==='GET')return json(res,200,{providers:await inspectConnections()});
       if(name==='api/video/provider' && req.method==='GET')return json(res,200,await inspectVideoProvider());
       if(name==='api/video/comparison' && req.method==='POST')return json(res,202,{job:await submitComparison(await readJson(req))});
@@ -45,10 +60,19 @@ const server = http.createServer(async (req, res) => {
   if (!files.has(name)) { res.writeHead(404); res.end('Not found'); return; }
   try {
     const data = await readFile(new URL(name, root));
-    res.writeHead(200, { 'Content-Type': `${types[name.split('.').pop()]}; charset=utf-8`, 'Cache-Control': 'no-store' });
+    if(name.endsWith('.mp4')){
+      const range=mediaRange(req.headers.range,data.length);
+      if(range.status===416){res.writeHead(416,{'Content-Range':`bytes */${data.length}`});return res.end();}
+      const headers={'Content-Type':'video/mp4','Content-Length':range.end-range.start+1,'Accept-Ranges':'bytes','Cache-Control':'no-store'};
+      if(range.status===206)headers['Content-Range']=`bytes ${range.start}-${range.end}/${data.length}`;
+      res.writeHead(range.status,headers);return res.end(data.subarray(range.start,range.end+1));
+    }
+    const type=types[name.split('.').pop()];
+    res.writeHead(200, { 'Content-Type': type.startsWith('text/')?`${type}; charset=utf-8`:type, 'Cache-Control': 'no-store' });
     res.end(data);
   } catch { res.writeHead(500); res.end('No se pudo cargar la aplicación.'); }
 });
+await recoverAudioJobs();
 await recoverImageJobs();
 await recoverVideoJobs();
 server.listen(Number(process.env.PORT || 3000), '127.0.0.1', () => console.log(`tAilorStudio · http://localhost:${server.address().port} · ${fileURLToPath(root)}`));

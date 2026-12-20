@@ -1,3 +1,4 @@
+import {withRunwayReservation,runwaySpend} from './runway-ledger.mjs';
 import {comparisonCents,videoLimits,validateComparison,runRunway} from './runway-video.mjs';
 import {randomUUID,randomInt} from 'node:crypto';
 import {readFile,mkdir,writeFile,rename,readdir} from 'node:fs/promises';
@@ -65,11 +66,7 @@ export async function submitVideoJob(body) {
 }
 export async function recoverVideoJobs(){await mkdir(videoRoot,{recursive:true});for(const file of await readdir(videoRoot)){if(!file.endsWith('.json'))continue;try{const job=JSON.parse(await readFile(new URL(file,videoRoot),'utf8'));if(['queued','generating'].includes(job.state)){job.state='interrupted';job.message='Se reinició el servidor. Comprueba ComfyUI antes de repetir.';await save(job);}}catch{}}}
 
-export async function projectVideoSpend(projectId){
- let cents=0;await mkdir(videoRoot,{recursive:true});
- for(const file of await readdir(videoRoot)){if(!file.endsWith('.json'))continue;const job=JSON.parse(await readFile(new URL(file,videoRoot),'utf8'));if(job.provider==='runway-comparison' && (projectId===undefined || job.projectId===projectId))cents+=job.reservedCents;}
- return cents;
-}
+export async function projectVideoSpend(projectId){return runwaySpend(projectId);}
 export async function submitComparison(body){
  const input=validateComparison(body);
  if(!uuid.test(body.sourceImageJobId || ''))throw new ApiError(400,'Selecciona una imagen generada.');
@@ -80,8 +77,10 @@ export async function submitComparison(body){
  let job;
  try{
   const bytes=await imageFile(body.sourceImageJobId);if(bytes.length>3*1024*1024)throw new ApiError(400,'La imagen es demasiado grande para esta comparación (máximo 3 MB).');
+  await withRunwayReservation(async()=>{
   const spent=await projectVideoSpend(input.projectId),total=await projectVideoSpend(),limits=videoLimits();if(spent+comparisonCents>limits.project || total+comparisonCents>limits.total)throw new ApiError(409,'La comparación superaría el límite de presupuesto configurado en .env. No se ha enviado ninguna solicitud.');
   job={id:randomUUID(),...input,sourceImageJobId:body.sourceImageJobId,provider:'runway-comparison',reservedCents:comparisonCents,projectReservedCents:spent+comparisonCents,seed:randomInt(0,2147483647),state:'queued',message:'Comparación registrada: 0,85 USD estimados.',createdAt:new Date().toISOString(),variants:[]};await save(job);
+  });
   (async()=>{
    try{
     job.state='generating';await save(job);

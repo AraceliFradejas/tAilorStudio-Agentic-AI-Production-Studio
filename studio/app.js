@@ -1,3 +1,5 @@
+import {AudioStudio} from './audio-ui.js';
+import {recordDraft} from './export.js';
 import {setupLanguage,localize,translateText} from './i18n.js';
 import {sourceImageJob} from './video.js';
 import { ART_OPTIONS, artSettings, imageInput, imagePrompt, validateImageDirection } from './art.js';
@@ -27,6 +29,7 @@ function save() {
 }
 function touch() { current().updatedAt = new Date().toISOString(); save(); }
 const mixer = new AudioMixer(message => notify(message));
+const audioStudio = new AudioStudio({current,mixer,save,stop,notify,t:translateText,refresh:()=>{if(view==='preview'){stop();render();}}});
 const settings = () => current().audio || defaultAudio();
 function syncAudio(seek=false) { mixer.sync(current().id,position,totalDuration(current()),settings(),playing,seek); }
 function stop() { playing = false; cancelAnimationFrame(frame); mixer.pause(); document.querySelectorAll('#stage video').forEach(video=>video.pause()); }
@@ -72,11 +75,12 @@ function render() {
     app.innerHTML=heading('ESTUDIO DE PRODUCCIÓN', 'Construye tu próxima escena.', `<span data-user-content>${esc(p.name)}</span>`, '<button class="primary" data-action="preview">Vista de producción ↗</button>')+sceneEditor(p);
     draw();
   } else {
-    app.innerHTML = heading('03 / EXPLORA EL RESULTADO', 'Dirige el ritmo de tu historia.', `<span data-user-content>${esc(p.name)}</span>`, '<button class="secondary" data-action="download">↓ Descargar proyecto JSON</button>') + `${studioPlayer(p)}<div class="production-status"><article><span class="status-dot ready"></span><div><strong>Vista previa animada</strong><p>Plantilla local · Audio importable</p></div></article><article><span class="status-dot"></span><div><strong>Voz · VoiceStudio</strong><p>Pendiente de integración</p></div></article><article><span class="status-dot"></span><div><strong>Exportación · HyperFrames</strong><p>Pendiente de integración</p></div></article></div><p class="field-note">El JSON conserva el briefing y las escenas. La exportación de vídeo aún no está disponible.</p>`;
+    app.innerHTML = heading('03 / EXPLORA EL RESULTADO', 'Dirige el ritmo de tu historia.', `<span data-user-content>${esc(p.name)}</span>`, '<div class="export-actions"><button class="secondary" data-action="download">↓ Descargar proyecto JSON</button><button class="primary" data-action="export-draft">↓ Exportar borrador WebM</button></div>') + `${studioPlayer(p)}<div class="production-status"><article><span class="status-dot ready"></span><div><strong>Vista previa animada</strong><p>Plantilla local · Audio importable</p></div></article><article><span class="status-dot"></span><div><strong>Voz y música por API</strong><p>ElevenLabs vía Runway · Revisión humana</p></div></article><article><span class="status-dot"></span><div><strong>Exportación de borrador</strong><p>WebM y MP4 local · Composición simplificada</p></div></article></div><p class="field-note">El JSON conserva el proyecto editable. El borrador WebM reúne las escenas y el audio cargado con una composición simplificada; no reproduce exactamente las plantillas de la vista previa. Hasta 120 segundos, en tiempo real y con esta pestaña visible.</p>`;
     document.querySelector('.studio-player').insertAdjacentHTML('afterend', audioPanel(p));
     draw();
   }
   localize(document);
+  audioStudio.controls();
   if (storageBlocked) notify('No se pudieron leer los datos locales. Trabajas con un ejemplo temporal; descarga tus cambios para conservarlos.');
 }
 function sceneEditor(p) {
@@ -226,7 +230,7 @@ function audioPanel(p) {
     const track=mixer.get(p.id,kind), volume=kind==='music'?'musicVolume':'voiceVolume';
     return `<article class="audio-track"><div class="section-title"><h3>${label}</h3>${track?`<button class="text-button" data-audio-remove="${kind}">Quitar</button>`:''}</div><p class="audio-filename" ${track?'data-user-content':''}>${track ? `${esc(track.name)} · ${track.duration.toFixed(1)} s` : 'Sin archivo seleccionado'}</p><label class="upload-label">${track?'Cambiar archivo':'＋ Seleccionar audio'}<input type="file" data-audio-file="${kind}" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm"></label><label>Volumen <output id="${volume}-value">${Math.round(a[volume]*100)} %</output><input type="range" min="0" max="1" step="0.01" data-audio-setting="${volume}" value="${a[volume]}"></label></article>`;
   };
-  return `<section class="panel audio-panel"><div class="section-title"><div><p class="eyebrow">BANDA SONORA</p><h2>Voz y música, a tu ritmo.</h2></div><a class="secondary" href="https://suno.com/create" target="_blank" rel="noopener noreferrer">Abrir Suno ↗</a></div><p class="muted">Crea tu música en Suno u otro servicio, descarga el audio e impórtalo aquí. También puedes cargar una locución.</p><div class="two-col">${trackPanel('voice','Locución')}${trackPanel('music','Música de fondo')}</div><div class="audio-options"><label><input type="checkbox" data-audio-setting="loop" ${a.loop?'checked':''}> Repetir música hasta el final</label><label><input type="checkbox" data-audio-setting="duck" ${a.duck?'checked':''}> Bajar música durante la locución</label><label>Fundido de entrada y salida<select data-audio-setting="fade">${[0,0.5,1,2,3,5].map(n=>`<option value="${n}" ${a.fade===n?'selected':''}>${n} s</option>`).join('')}</select></label></div><details><summary>Preparar la música</summary><label>Procedencia<select data-audio-setting="source">${['Suno','Otra herramienta','Biblioteca musical','Música propia'].map(v=>`<option ${a.source===v?'selected':''}>${v}</option>`).join('')}</select></label><label>Descripción para crear la música<textarea rows="3" maxlength="3000" data-audio-setting="prompt">${esc(a.prompt)}</textarea></label><p class="field-note">La descripción se guarda con el proyecto. Puedes copiarla en tu herramienta de música.</p></details><p class="field-note">Los archivos permanecen solo durante esta sesión de la página: vuelve a seleccionarlos al recargar. Los ajustes sí se guardan. No se suben archivos ni se generan canciones desde aquí. La descarga JSON no incluye el audio.</p></section>`;
+  return `<section class="panel audio-panel"><div class="section-title"><div><p class="eyebrow">BANDA SONORA</p><h2>Voz y música, a tu ritmo.</h2></div><a class="secondary" href="https://suno.com/create" target="_blank" rel="noopener noreferrer">Abrir Suno ↗</a></div><p class="muted">Genera voz y música por API o importa tus archivos. Escucha cada propuesta y decide qué incorporar al proyecto.</p>${audioStudio.panel(p)}<div class="two-col">${trackPanel('voice','Locución')}${trackPanel('music','Música de fondo')}</div><div class="audio-options"><label><input type="checkbox" data-audio-setting="loop" ${a.loop?'checked':''}> Repetir música hasta el final</label><label><input type="checkbox" data-audio-setting="duck" ${a.duck?'checked':''}> Bajar música durante la locución</label><label>Fundido de entrada y salida<select data-audio-setting="fade">${[0,0.5,1,2,3,5].map(n=>`<option value="${n}" ${a.fade===n?'selected':''}>${n} s</option>`).join('')}</select></label></div><details><summary>Preparar la música</summary><label>Procedencia<select data-audio-setting="source">${['Suno','Eleven Music / Runway','Otra herramienta','Biblioteca musical','Música propia'].map(v=>`<option ${a.source===v?'selected':''}>${v}</option>`).join('')}</select></label><label>Descripción para crear la música<textarea rows="3" maxlength="3000" data-audio-setting="prompt">${esc(a.prompt)}</textarea></label><p class="field-note">La descripción se guarda con el proyecto. Puedes copiarla en tu herramienta de música.</p></details><p class="field-note">Los audios importados duran durante esta sesión. Los generados y aplicados se recuperan del servidor local al volver. El JSON guarda referencias, no los archivos de audio.</p></section>`;
 }
 function formatTime(seconds) { return `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`; }
 function draw() {
@@ -250,7 +254,7 @@ document.addEventListener('click', e => {
   if(b.dataset.animation){animationAction(b.dataset.animation);return;}
   if(b.dataset.inspector){stop();inspectorTab=b.dataset.inspector;render();return;}
   if(b.dataset.artAction){artAction(b.dataset.artAction);return;}
-  if (b.dataset.audioRemove) { stop(); mixer.remove(current().id,b.dataset.audioRemove); render(); return; }
+  if (b.dataset.audioRemove) { stop(); mixer.remove(current().id,b.dataset.audioRemove);if(current().audio)delete current().audio[`${b.dataset.audioRemove}JobId`];touch();render(); return; }
   if (b.dataset.view) return go(b.dataset.view);
   if (b.dataset.open) { currentId=b.dataset.open; selected=0; return go('brief'); }
   if (b.dataset.select !== undefined) { stop();selected=Number(b.dataset.select);position=sceneStart(current(),selected)+.65;return render(); }
@@ -266,6 +270,7 @@ document.addEventListener('click', e => {
   if (action==='remove' && current().scenes.length>1) { current().scenes.splice(selected,1); selected=Math.max(0,selected-1);position=sceneStart(current(),selected)+.65;stop(); touch(); render(); }
   if (action==='play') { if (playing) stop(); else { if(position>=totalDuration(current())) position=0; playing=true; lastTime=performance.now(); syncAudio(true); frame=requestAnimationFrame(tick); } updatePlay(); }
   if (action==='restart') { stop(); position=0; syncAudio(true); draw(); updatePlay(); }
+  if (action==='export-draft') { exportDraft();return; }
   if (action==='download') {
     const blob=new Blob([JSON.stringify({schemaVersion:'studio-project/1',project:current()},null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download='tailorstudio-project.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); notify('Proyecto descargado.');
@@ -301,12 +306,13 @@ document.addEventListener('change', async e => {
   if(!kind || !e.target.files[0])return;
   const id=current().id, file=e.target.files[0];stop();if(document.querySelector('#play-button'))updatePlay();notify('Leyendo audio…');
   e.target.disabled=true;
-  try { await mixer.attach(id,kind,file);if(!projects.find(p=>p.id===id).audio)projects.find(p=>p.id===id).audio=defaultAudio();save();if(currentId===id && view==='preview')render();notify('Audio listo. Pulsa reproducir para escuchar la mezcla.'); }
+  try { await mixer.attach(id,kind,file);if(projects.find(p=>p.id===id).audio)delete projects.find(p=>p.id===id).audio[`${kind}JobId`];if(!projects.find(p=>p.id===id).audio)projects.find(p=>p.id===id).audio=defaultAudio();save();if(currentId===id && view==='preview')render();notify('Audio listo. Pulsa reproducir para escuchar la mezcla.'); }
   catch(error) {notify(error.message);}
   finally {e.target.disabled=false;e.target.value='';}
 });
 
 hydrateImages();
+audioStudio.hydrate(projects);
 for(const project of projects)for(const scene of project.scenes)if(scene.art?.jobId)pollImageJob(project,scene,shotState(scene));
 document.addEventListener('change',async e=>{
   if(!e.target.hasAttribute('data-scene-image') || !e.target.files[0])return;
@@ -318,3 +324,40 @@ document.addEventListener('change',async e=>{
 document.addEventListener('change',e=>{if(e.target.dataset.artField==='provider'){shotState(current().scenes[selected]).approvePaid=false;render();}});
 
 for(const project of projects)for(const scene of project.scenes)if(scene.art?.videoTaskId)pollVideo(scene,videoState(scene));
+
+let exporting=false;
+async function exportDraft(){
+ if(exporting)return;
+ stop();updatePlay();exporting=true;
+ const project=structuredClone(current());let controller=new AbortController(),resultUrl,mp4Url;
+ const dialog=document.createElement('dialog');dialog.className='export-dialog';dialog.setAttribute('aria-labelledby','export-title');
+ dialog.innerHTML=`<div class="export-dialog-heading"><div><p class="eyebrow">MONTAJE LOCAL</p><h2 id="export-title">Exportar borrador WebM</h2></div><button class="secondary" id="export-cancel">Cancelar</button></div><p class="field-note">Composición simplificada a 720p. Se incluyen los archivos de audio cargados; el texto de locución no se sintetiza. Mantén esta pestaña visible. No consume APIs.</p><canvas id="export-canvas" aria-label="Vista del borrador de exportación"></canvas><div class="export-progress"><progress max="1" value="0"></progress><output>0 %</output></div><p id="export-status" role="status">Preparando recursos…</p><div class="export-actions"><a id="export-download" class="secondary" hidden>Descargar vídeo WebM</a><button id="export-mp4" class="primary" hidden>Preparar MP4</button><a id="export-mp4-download" class="primary" hidden>Descargar vídeo MP4</a></div><p id="export-mp4-note" class="field-note" hidden>El MP4 conserva la composición del borrador. La conversión se procesa en este servidor local con FFmpeg, sin APIs de pago.</p>`;
+ document.body.append(dialog);localize(dialog);dialog.showModal();
+ const cancel=dialog.querySelector('#export-cancel');
+ cancel.onclick=()=>{if(exporting)controller.abort();else dialog.close();};
+ dialog.addEventListener('cancel',event=>{if(exporting){event.preventDefault();controller.abort();}});
+ dialog.addEventListener('close',()=>{if(resultUrl)URL.revokeObjectURL(resultUrl);if(mp4Url)URL.revokeObjectURL(mp4Url);dialog.remove();},{once:true});
+ const status=dialog.querySelector('#export-status');
+ try{
+  const tracks=['voice','music'].map(kind=>{const track=mixer.get(project.id,kind);return track?{kind,url:track.url}:null;});
+  const result=await recordDraft(project,{canvas:dialog.querySelector('canvas'),tracks,signal:controller.signal,onProgress:progress=>{
+   dialog.querySelector('progress').value=progress;dialog.querySelector('output').textContent=`${Math.round(progress*100)} %`;
+   if(status.dataset.recording!=='true'){status.dataset.recording='true';status.textContent=translateText('Grabando el borrador…');}
+  }});
+  resultUrl=URL.createObjectURL(result.blob);const link=dialog.querySelector('#export-download');link.href=resultUrl;link.download=`tailorstudio-${project.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,70) || 'draft'}.webm`;link.hidden=false;
+  status.textContent=translateText('Borrador listo. Descárgalo para conservarlo.');
+  const mp4Button=dialog.querySelector('#export-mp4');mp4Button.hidden=false;dialog.querySelector('#export-mp4-note').hidden=false;
+  mp4Button.onclick=async()=>{
+   if(exporting)return;controller=new AbortController();exporting=true;mp4Button.disabled=true;cancel.textContent=translateText('Cancelar');status.textContent=translateText('Convirtiendo a MP4…');dialog.querySelector('progress').removeAttribute('value');
+   try{
+    if(result.blob.size>100*1024*1024)throw new Error('El borrador debe ocupar entre 32 bytes y 100 MB.');
+    const response=await fetch('/api/export/mp4',{method:'POST',headers:{'Content-Type':'video/webm'},body:result.blob,signal:controller.signal});
+    if(!response.ok){const data=await response.json();throw new Error(data.error || 'No se pudo convertir el borrador a MP4. Conserva el WebM y revisa el archivo.');}
+    mp4Url=URL.createObjectURL(await response.blob());const mp4Link=dialog.querySelector('#export-mp4-download');mp4Link.href=mp4Url;mp4Link.download=link.download.replace(/\.webm$/,'.mp4');mp4Link.hidden=false;mp4Button.hidden=true;
+    status.textContent=translateText('MP4 listo. Descárgalo para conservarlo.');
+   }catch(error){status.textContent=translateText(error.name==='AbortError'?'Conversión cancelada.':error.message);mp4Button.disabled=false;}
+   finally{exporting=false;dialog.querySelector('progress').value=1;cancel.textContent=translateText('Cerrar');}
+  };
+ }catch(error){status.textContent=translateText(error.name==='AbortError'?'Exportación cancelada.':error.message);}
+ finally{exporting=false;cancel.textContent=translateText('Cerrar');}
+}
