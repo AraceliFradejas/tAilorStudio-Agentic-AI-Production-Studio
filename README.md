@@ -23,6 +23,7 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 | Presentación | Home cinematográfica bilingüe, galería de pruebas y explicación del flujo; nuevo hero costero y película completa con sonido bajo demanda. |
 | Interfaz | Castellano e inglés, modo oscuro y preferencia guardada en el navegador; independiente del idioma del proyecto. |
 | Proyectos | Crear proyectos con objetivo, público, idioma y formato horizontal o vertical. |
+| Preproducción agéntica | Piloto LangGraph con briefing, guion y dirección visual mediante Ollama, revisiones por etapa, checkpoints SQLite y creación de un proyecto nuevo. Solo escenarios ficticios predefinidos; sin generación de medios. |
 | Briefing | Preparar propuestas de briefing y escenas con Ollama; revisarlas antes de aplicarlas. |
 | Escenas | Editar guion, locución, duración y dirección visual; reordenar escenas. |
 | Diseño | Usar cinco composiciones, tres paletas y una línea de tiempo con vista previa animada. |
@@ -49,7 +50,7 @@ La narración sigue siendo una pista continua y los textos se presentan por esce
 
 La visión es una plataforma que conecte briefing, guion, dirección visual, voz, música, animación y montaje, con propuestas estructuradas y decisiones creativas revisables.
 
-El nombre **Agentic AI Production Studio** expresa esa dirección. Hoy existe un estudio local con herramientas de generación y propuestas asistidas; la orquestación agéntica completa todavía está en desarrollo.
+El nombre **Agentic AI Production Studio** expresa esa dirección. Hoy existe un primer recorrido agéntico textual con tres especialistas y revisión humana; la orquestación completa de medios y sus guardarraíles sigue en desarrollo.
 
 Las siguientes líneas de trabajo son:
 
@@ -72,12 +73,13 @@ Estas funciones son objetivos de desarrollo, no integraciones ya terminadas. El 
 - **Ollama**, opcional, con un modelo de texto instalado para generar briefings y afinar la dirección visual.
 - Claves de API y acceso de facturación a los proveedores que quieras utilizar. No hacen falta para explorar el editor o importar recursos propios.
 
-La aplicación usa HTML, CSS y módulos JavaScript, con un servidor Node.js sin dependencias npm. No requiere `npm install`.
+La aplicación usa HTML, CSS y módulos JavaScript con servidor Node.js. El piloto agéntico incorpora LangGraph y persistencia SQLite; instala las versiones fijadas con `npm ci`.
 
 ```bash
 git clone https://github.com/AraceliFradejas/tAilorStudio-Agentic-AI-Production-Studio.git
 cd tAilorStudio-Agentic-AI-Production-Studio
 cp .env.example .env
+npm ci
 npm run dev
 ```
 
@@ -100,6 +102,12 @@ Los identificadores iniciales de modelos están en `.env.example`. La disponibil
 El selector de la cabecera cambia entre **Castellano / English**. No traduce los guiones ni cambia el idioma del proyecto.
 
 En **Escenas → Imagen / IA**, prepara el prompt, elige el proveedor y pulsa **Comprobar conexiones**. Autoriza la generación, revisa el resultado y decide si quieres usarlo. La animación de Runway utiliza la imagen generada que esté aplicada a la escena.
+
+### Probar el recorrido agéntico local
+
+Abre un proyecto y entra en **Briefing → Preproducción agéntica**. Conecta Ollama, selecciona un modelo instalado y un escenario ficticio, e inicia el recorrido. Revisa cada propuesta y aprueba para pasar al siguiente especialista. Al terminar, «Crear proyecto con la propuesta» añade una copia editable sin medios y conserva el original.
+
+Los checkpoints están en `outputs/agentic/`, fuera de Git. No hacen falta claves de pago para este piloto. Se prueba el flujo y la recuperación; las propuestas de tu modelo local pueden necesitar corrección creativa.
 
 ### Presupuesto de las pruebas
 
@@ -137,6 +145,36 @@ flowchart LR
     C --> I[Trabajos y reservas locales]
 ```
 
+### Arquitectura agéntica que ya funciona
+
+```mermaid
+flowchart TD
+    UI["Estudio: escenario ficticio revisado"] --> P["Servidor: contratos y política del piloto"]
+    P --> O
+    subgraph LG["LangGraph · recorrido implementado"]
+        O["Orquestador: estado y transiciones"] --> B["Especialista de briefing"]
+        B --> R1{"Revisión humana"}
+        R1 -->|Aprobar| S["Especialista de guion"]
+        S --> R2{"Revisión humana"}
+        R2 -->|Aprobar| V["Especialista de dirección visual"]
+        V --> R3{"Revisión humana"}
+    end
+    O <--> DB[("SQLite: checkpoints y registro")]
+    L["Ollama: mismo modelo, tres roles"] -.-> B
+    L -.-> S
+    L -.-> V
+    R3 -->|Aprobar| N["Nuevo proyecto editable sin medios"]
+    R1 -->|Detener| C["Recorrido cancelado"]
+    R2 -->|Detener| C
+    R3 -->|Detener| C
+    classDef specialist fill:#272238,stroke:#bfa7f3,color:#f5f0ff
+    class B,S,V specialist
+```
+
+El orquestador es código de control; los tres especialistas son llamadas separadas al modelo local. Cada aprobación queda vinculada a la etapa y su versión. Las flechas hacia «Aprobar» representan revisión, no avance automático. La política del piloto restringe escenarios y herramientas; **todavía no es una revisión multimodal contra deepfakes ni controla las rutas de medios existentes**.
+
+La evolución prevista añade especialistas de producción, audio, montaje y calidad, con controles de consentimiento, presupuesto y entrega en servidor. Está representada por separado en la [arquitectura objetivo](docs/product/ARQUITECTURA_AGENTICA.md) y en la [memoria](MEMORIA.md#62-arquitectura-objetivo-pendiente).
+
 | Carpeta | Contenido |
 |---|---|
 | `studio/` | Interfaz, modelo de proyectos, composiciones, reproducción, audio y biblioteca del navegador. |
@@ -155,9 +193,11 @@ npm run check
 npm test
 ```
 
-**71 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**81 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
+
+- El piloto agéntico usa escenarios ficticios cerrados. Su validación estructural no certifica calidad creativa ni impide todos los deepfakes; las rutas de medios existentes aún no están conectadas a su política.
 
 - Es un **prototipo personal local**, no un servicio multiusuario desplegado. El servidor escucha en `127.0.0.1`; no tiene autenticación para exposición pública.
 - Los proyectos dependen del navegador y del origen. Las imágenes importadas se guardan en IndexedDB. El JSON descargado no incluye los medios. Se puede importar como copia desde Proyectos, pero requiere los recursos originales del navegador o servidor local.
@@ -168,6 +208,10 @@ npm test
 - No hay cancelación remota, conciliación automática de facturas ni garantía de coherencia de rostros entre planos. Un fallo de consulta no demuestra que la tarea remota se haya detenido.
 
 ## Documentación
+
+- [Primer piloto LangGraph: uso, persistencia, pruebas y límites](docs/architecture/012-piloto-langgraph.md).
+
+- [Arquitectura propuesta: orquestador, especialistas y guardarraíles contra suplantación](docs/product/ARQUITECTURA_AGENTICA.md).
 
 - [Primera pieza completa: imagen, movimiento, voz, música y MP4](docs/experiments/02-video-completo.md).
 - [Nueva pieza cinematográfica y corrección de música](docs/experiments/03-cinematica-musica.md).

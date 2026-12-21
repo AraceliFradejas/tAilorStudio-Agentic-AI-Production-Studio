@@ -10,9 +10,15 @@ Público inicial propuesto: personas que presentan proyectos técnicos, portfoli
 
 El diferenciador debe ser el proceso completo: transformar documentación, capturas y explicaciones en guion, storyboard y piezas coherentes, combinando demostraciones, diagramas, imágenes, voz y música. Ofrecer revisión humana, reutilización de estilo, versiones ES/EN y formatos horizontal/vertical. Conectar proveedores por sí solo no constituye una ventaja suficiente.
 
-## Estado real
+## Estado real · actualizado el 21/12/2026
 
-Existe un prototipo local con proyectos en el navegador, escenas, dirección visual, imágenes OpenAI/Gemini, comparación de vídeo Runway e importación de voz y música. No hay autenticación, base de datos multiusuario, cobros ni exportación del montaje completo. No está preparado para exposición pública con claves compartidas. Los límites actuales son locales y no sustituyen una contabilidad concurrente en servidor.
+Existe un prototipo local con proyectos en el navegador, importación JSON como copia, escenas, briefing con Ollama, dirección visual, imágenes OpenAI/Gemini, comparación de vídeo Runway y generación/importación de voz y música. Se han exportado piezas completas como borrador WebM y MP4, con composición simplificada. La home incluye el nuevo hero costero y una película con sonido bajo demanda. Hay un primer recorrido textual LangGraph con tres especialistas, revisiones y SQLite; no hay autenticación, base de datos multiusuario ni cobros. No está preparado para exposición pública con claves compartidas. Los límites actuales son locales y no sustituyen una contabilidad concurrente en servidor.
+
+## Núcleo agéntico y guardarraíles · propuesta del 21/12/2026
+
+La autora propone un orquestador que coordine especialistas por etapa y conserve la intención del proyecto. La política del servidor debe impedir suplantación y controlar herramientas, gasto y entrega, sin depender únicamente de las instrucciones del LLM. Véase [arquitectura agéntica, restricciones contra deepfakes y primera implementación](ARQUITECTURA_AGENTICA.md).
+
+El siguiente experimento técnico propuesto usa briefing, guion y dirección visual con Ollama, artefactos versionados y revisión humana; sin generar medios nuevos de pago. La preparación multiusuario sigue siendo requisito previo a una beta externa. Los avances fechados más abajo conservan el historial y pueden describir estados ya superados.
 
 ## Experiencia prevista
 
@@ -119,3 +125,7 @@ El hito de descarga funcional avanza, pero no se considera resuelto el render pr
 Implementados y probados desde la app Eleven v4 Turbo para voz y Eleven Music v2.5 para música a través de Runway. La autora autorizó una prueba de 0,10 USD; voz y música quedaron como candidatos en «Invitación al descubrimiento». Ver [integración y resultados](../architecture/009-voz-musica-api.md). El límite total de Runway sigue en 1 USD y ahora las reservas incluyen audio y vídeo.
 
 La autora pidió ambos modos: narración sincronizada con escenas/subtítulos y personas hablando con labios sincronizados. Véase [flujo y criterios de aceptación](VOZ_SINCRONIZADA.md). No están implementados aún y el presupuesto de audio no cubre vídeo de persona hablando.
+
+## Núcleo local implementado · 21/12/2026
+
+[Primer piloto LangGraph](../architecture/012-piloto-langgraph.md): tres especialistas textuales con Ollama, revisiones por etapa, checkpoints SQLite, límites y creación de un proyecto nuevo. Probados recuperación tras reinicio y tres llamadas locales reales. Escenarios ficticios cerrados, sin generación de medios, sin política anti-suplantación global y con calidad creativa por afinar. Antes de usuarios: correcciones versionadas, evaluación de calidad y política para entrada libre.

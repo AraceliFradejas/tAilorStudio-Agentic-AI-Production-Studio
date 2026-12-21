@@ -1,3 +1,4 @@
+import {AgenticStudio} from './agentic-ui.js';
 import {importProject} from './project-import.js';
 import {AudioStudio} from './audio-ui.js';
 import {recordDraft} from './export.js';
@@ -31,6 +32,7 @@ function save() {
 function touch() { current().updatedAt = new Date().toISOString(); save(); }
 const mixer = new AudioMixer(message => notify(message));
 const audioStudio = new AudioStudio({current,mixer,save,stop,notify,changed:()=>{position=0;touch();},t:translateText,refresh:()=>{if(view==='preview'){stop();render();}}});
+const agenticStudio=new AgenticStudio({current,stop,t:translateText,refresh:()=>{if(view==='brief')render();},add:p=>{projects.unshift(p);currentId=p.id;selected=0;save();go('scenes');}});
 const settings = () => current().audio || defaultAudio();
 function syncAudio(seek=false) { mixer.sync(current().id,position,totalDuration(current()),settings(),playing,seek); }
 function stop() { playing = false; cancelAnimationFrame(frame); mixer.pause(); document.querySelectorAll('#stage video').forEach(video=>video.pause()); }
@@ -71,7 +73,7 @@ function render() {
     app.insertAdjacentHTML('afterbegin','<div class="import-project"><label class="secondary">Importar proyecto JSON<input type="file" accept="application/json,.json" data-project-import hidden></label><p class="field-note">Se crea una copia. Las referencias a medios necesitan los archivos originales en esta instalación.</p></div>');
   } else if (view === 'brief') {
     app.innerHTML = heading('01 / DEFINE TU HISTORIA', 'Dale intención a tu idea.', 'Un buen vídeo empieza por saber qué quieres contar.') + `<div class="editor-layout"><section class="panel form-panel"><h2>Briefing del proyecto</h2>${field('Nombre del proyecto','name',p.name)}${field('¿Qué quieres comunicar?','objective',p.objective,{area:true})}${field('¿A quién te diriges?','audience',p.audience,{area:true})}<div class="two-col"><label>Formato<select data-key="format"><option ${p.format==='16:9'?'selected':''}>16:9</option><option ${p.format==='9:16'?'selected':''}>9:16</option></select></label><label>Idioma del proyecto<select data-key="locale"><option value="es-ES" ${p.locale==='es-ES'?'selected':''}>Español</option><option value="en-US" ${p.locale==='en-US'?'selected':''}>English</option></select></label></div><button class="primary" data-action="scenes">Diseñar las escenas →</button></section><aside class="tip-panel"><span>◇</span><h2>Empieza por el propósito.</h2><p>Piensa en una sola idea que tu audiencia deba recordar al terminar el vídeo.</p><hr><p><strong>Tu proyecto</strong><br>${p.scenes.length} escenas · ${totalDuration(p)} segundos<br>${p.format === '16:9' ? 'Horizontal' : 'Vertical'} · ${esc(p.locale)}</p><small>Puedes cambiar estos detalles durante la producción.</small></aside></div>`;
-    document.querySelector('.editor-layout').insertAdjacentHTML('beforebegin', assistantPanel());
+    document.querySelector('.editor-layout').insertAdjacentHTML('beforebegin', agenticStudio.panel(p)+assistantPanel());
   } else if (view === 'scenes') {
     selected = Math.min(selected, p.scenes.length - 1);
     app.innerHTML=heading('ESTUDIO DE PRODUCCIÓN', 'Construye tu próxima escena.', `<span data-user-content>${esc(p.name)}</span>`, '<button class="primary" data-action="preview">Vista de producción ↗</button>')+sceneEditor(p);

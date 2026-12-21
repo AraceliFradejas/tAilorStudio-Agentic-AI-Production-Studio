@@ -23,6 +23,7 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Presentation | Bilingual cinematic home, experiment gallery and workflow introduction; new coastal hero and a complete film with sound on demand. |
 | Interface | Spanish and English, dark mode and a saved browser preference; separate from the project language. |
 | Projects | Create projects with an objective, audience, language and landscape or portrait format. |
+| Agentic preproduction | LangGraph pilot for briefing, scripting and visual direction through Ollama, with stage reviews, SQLite checkpoints and a new project output. Only predefined fictional scenarios; no media generation. |
 | Briefing | Draft briefs and scenes with Ollama; review proposals before applying them. |
 | Scenes | Edit scripts, narration, duration and visual direction; reorder scenes. |
 | Design | Use five compositions, three palettes and a timeline with an animated preview. |
@@ -49,7 +50,7 @@ Narration remains a continuous track and text is displayed per scene; this demo 
 
 The vision is a platform connecting briefing, scripting, visual direction, voice, music, animation and editing, with structured proposals and creative decisions that can be reviewed.
 
-The name **Agentic AI Production Studio** describes that direction. Today there is a local studio with generation tools and assisted proposals; full agentic orchestration is still under development.
+The name **Agentic AI Production Studio** describes that direction. There is now a first text workflow with three specialists and human review; complete media orchestration and its guardrails remain under development.
 
 The next areas of work are:
 
@@ -72,12 +73,13 @@ These are development goals, not completed integrations. The [design draft](TAIL
 - **Ollama**, optional, with a text model installed for briefing proposals and visual direction.
 - API keys and billing access for the providers you want to use. They are not required to explore the editor or import your own assets.
 
-The application uses HTML, CSS and JavaScript modules, with a Node.js server and no npm dependencies. There is no `npm install` step.
+The application uses HTML, CSS and JavaScript modules with a Node.js server. The agentic pilot adds LangGraph and SQLite persistence; install pinned dependencies with `npm ci`.
 
 ```bash
 git clone https://github.com/AraceliFradejas/tAilorStudio-Agentic-AI-Production-Studio.git
 cd tAilorStudio-Agentic-AI-Production-Studio
 cp .env.example .env
+npm ci
 npm run dev
 ```
 
@@ -98,6 +100,12 @@ Store keys only in `.env`, never in `.env.example`. Restart the server after cha
 Initial model identifiers are in `.env.example`. Availability depends on each account and can change. Listing models does not confirm balance or permission to generate. API billing is managed separately from chat application subscriptions.
 
 Under **Scenes → Imagen / IA**, prepare the prompt, choose a provider and use **Comprobar conexiones**. Authorise generation, review the result and decide whether to use it. Runway animation uses the generated image currently applied to that scene. Use the header selector to switch between **Castellano / English**. It does not translate scripts or change the project language.
+
+### Try the local agentic workflow
+
+Open a project and go to **Briefing → Agentic preproduction**. Connect Ollama, select an installed model and a fictional scenario, and start the workflow. Review each proposal and approve to continue. At the end, “Create a project from the proposal” adds a new editable project without media and preserves the original.
+
+Checkpoints live under `outputs/agentic/`, excluded from Git. No paid API keys are needed for this pilot. It exercises workflow and recovery; local model proposals may need creative corrections.
 
 ### Experiment budgets
 
@@ -135,6 +143,36 @@ flowchart LR
     C --> I[Local jobs and reservations]
 ```
 
+### Agentic architecture that works today
+
+```mermaid
+flowchart TD
+    UI["Studio: reviewed fictional scenario"] --> P["Server: contracts and pilot policy"]
+    P --> O
+    subgraph LG["LangGraph · implemented workflow"]
+        O["Orchestrator: state and transitions"] --> B["Briefing specialist"]
+        B --> R1{"Human review"}
+        R1 -->|Approve| S["Scripting specialist"]
+        S --> R2{"Human review"}
+        R2 -->|Approve| V["Visual direction specialist"]
+        V --> R3{"Human review"}
+    end
+    O <--> DB[("SQLite: checkpoints and execution log")]
+    L["Ollama: one model, three roles"] -.-> B
+    L -.-> S
+    L -.-> V
+    R3 -->|Approve| N["New editable project without media"]
+    R1 -->|Stop| C["Cancelled workflow"]
+    R2 -->|Stop| C
+    R3 -->|Stop| C
+    classDef specialist fill:#272238,stroke:#bfa7f3,color:#f5f0ff
+    class B,S,V specialist
+```
+
+The orchestrator is control code; the specialists are separate calls to the local model. Each approval is bound to a stage and its version. Approval arrows mean human review, not automatic progression. The pilot policy restricts scenarios and tools; **it is not yet a multimodal deepfake review and does not govern existing media routes**.
+
+The planned architecture adds production, audio, editing and quality specialists, with server-side consent, budget and delivery controls. It is shown separately in the [target architecture (Spanish)](docs/product/ARQUITECTURA_AGENTICA.md) and [project report (Spanish)](MEMORIA.md#62-arquitectura-objetivo-pendiente).
+
 | Directory | Contents |
 |---|---|
 | `studio/` | Interface, project model, compositions, playback, audio and browser library. |
@@ -153,9 +191,11 @@ npm run check
 npm test
 ```
 
-**71 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**81 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
+
+- The agentic pilot uses closed fictional scenarios. Structural validation does not certify creative quality or prevent every deepfake; existing media routes are not yet connected to its policy.
 
 - This is a **personal local prototype**, not a deployed multiuser service. The server binds to `127.0.0.1` and has no authentication for public exposure.
 - Projects belong to a browser and origin. Imported images are stored in IndexedDB. Downloaded JSON does not contain media. It can be imported as a copy from Projects, but requires the original browser or local server resources.
@@ -166,6 +206,10 @@ npm test
 - There is no remote cancellation, automatic invoice reconciliation or guarantee of face consistency between shots. A polling failure does not prove that the remote job has stopped.
 
 ## Documentation
+
+- [First LangGraph pilot: usage, persistence, tests and limitations (Spanish)](docs/architecture/012-piloto-langgraph.md).
+
+- [Proposed architecture: orchestrator, specialists and anti-impersonation guardrails (Spanish)](docs/product/ARQUITECTURA_AGENTICA.md).
 
 - [First complete film: images, motion, voice, music and MP4 (Spanish)](docs/experiments/02-video-completo.md).
 - [New cinematic film and music correction (Spanish)](docs/experiments/03-cinematica-musica.md).

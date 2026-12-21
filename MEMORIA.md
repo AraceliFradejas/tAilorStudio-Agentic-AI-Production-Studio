@@ -117,13 +117,71 @@ flowchart TD
     F --> M[MP4 H.264 / AAC]
 ```
 
-El cliente usa módulos JavaScript sin framework. El servidor utiliza las capacidades integradas de Node.js y no requiere dependencias npm. La ruta `/` presenta la home y `/studio` abre el editor.
+El cliente usa módulos JavaScript sin framework. El servidor utiliza Node.js y ahora incorpora LangGraph y un checkpointer SQLite para el piloto agéntico; las versiones están fijadas en el lockfile. La ruta `/` presenta la home y `/studio` abre el editor.
 
 Las claves de API permanecen en el servidor. Los adaptadores validan entradas, reservan presupuesto, envían la solicitud y conservan su estado. Los trabajos se consultan desde el cliente y los resultados se revisan antes de aplicarlos.
 
 Los trabajos pendientes viven en este proceso Node y guardan metadatos en disco. Tras un reinicio se marcan como interrumpidos y no se vuelve a enviar automáticamente una generación. No existe todavía una cola distribuida con recuperación garantizada.
 
 La conversión MP4 valida contenedor, pistas, dimensiones y duración; ejecuta herramientas con argumentos fijos, sin shell, con límites de tiempo y tamaño. Emplea archivos temporales y los limpia al terminar. Este diseño es local: no constituye un servicio público de conversión aislado para terceros.
+
+### 6.1 Detalle agéntico implementado
+
+```mermaid
+flowchart TD
+    UI["Estudio: escenario ficticio revisado"] --> P["Servidor: contratos y política del piloto"]
+    P --> O
+    subgraph LG["LangGraph · recorrido implementado"]
+        O["Orquestador: estado y transiciones"] --> B["Especialista de briefing"]
+        B --> R1{"Revisión humana"}
+        R1 -->|Aprobar| S["Especialista de guion"]
+        S --> R2{"Revisión humana"}
+        R2 -->|Aprobar| V["Especialista de dirección visual"]
+        V --> R3{"Revisión humana"}
+    end
+    O <--> DB[("SQLite: checkpoints y registro")]
+    L["Ollama: mismo modelo, tres roles"] -.-> B
+    L -.-> S
+    L -.-> V
+    R3 -->|Aprobar| N["Nuevo proyecto editable sin medios"]
+    R1 -->|Detener| C["Recorrido cancelado"]
+    R2 -->|Detener| C
+    R3 -->|Detener| C
+    classDef specialist fill:#272238,stroke:#bfa7f3,color:#f5f0ff
+    class B,S,V specialist
+```
+
+El grafo coordina tres llamadas especializadas al mismo Ollama. Cada etapa tiene contrato propio y se pausa para revisión. SQLite conserva checkpoints y el registro de intentos; las aprobaciones se validan en servidor por etapa, versión de propuesta y versión del proyecto. Detener o fallar no desencadena un reintento automático. El resultado es una copia editable sin medios, que conserva el original.
+
+El bloque de política actual admite solo escenarios ficticios predefinidos y la capacidad textual local. No hay un clasificador multimodal ni una protección global contra suplantación en las APIs de medios. [Implementación y pruebas](docs/architecture/012-piloto-langgraph.md).
+
+### 6.2 Arquitectura objetivo pendiente
+
+**Este segundo diagrama es una propuesta de evolución.** Los bloques de trazo discontinuo no están conectados como especialistas del piloto actual. Las herramientas de generación y exportación ya existen por separado; falta integrarlas bajo el ejecutor y la política común.
+
+```mermaid
+flowchart TD
+    U["Usuario: objetivo, materiales y límites"] --> O["Orquestador: plan y versiones"]
+    O --> T["Briefing, guion y dirección visual"]
+    T -.-> PR["Especialista de producción: imagen y movimiento"]
+    T -.-> AU["Especialista de voz y música"]
+    PR -.-> G["Control del servidor: identidad, consentimiento y presupuesto"]
+    AU -.-> G
+    H["Revisión humana de la acción y su versión"] -.-> G
+    G -.-> X["Ejecutor autorizado de herramientas"]
+    X -.-> M["Especialista de montaje"]
+    M -.-> Q["Calidad y revisión multimodal de seguridad"]
+    Q -.-> F["Control previo a exportación y entrega privada"]
+    H -.-> F
+    D[("Estado, recursos privados y auditoría")]
+    O <--> D
+    classDef future fill:#20252d,stroke:#bfa7f3,stroke-dasharray:6 4,color:#f5f0ff
+    class PR,AU,G,X,M,Q,F,D future
+```
+
+La política de seguridad y el ejecutor son componentes de servidor, separados de los LLM. El especialista de seguridad propone señales; no concede permisos ni puede anular bloqueos. El guardarraíl se vuelve a aplicar antes de llamar herramientas y antes de entregar el resultado. La revisión de una propuesta no sustituye el consentimiento ni autoriza gastos no aprobados.
+
+El objetivo de esta separación es mantener intención, coherencia, trazabilidad y control al corregir una escena sin rehacer toda la producción. La arquitectura objetivo necesita todavía implementación y evaluación; no garantiza impedir todos los deepfakes. [Responsabilidades y criterios por especialista](docs/product/ARQUITECTURA_AGENTICA.md).
 
 ## 7. Datos, persistencia y recuperación
 
@@ -176,7 +234,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 71 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 81 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -251,6 +309,18 @@ Las clases de Jobescape pueden aportar pautas para preguntas de briefing, guías
 ### Prioridad tras la revisión del hero
 
 El nuevo hero costero y la película con sonido bajo demanda ya están incorporados a la home. La siguiente fase propuesta es preparar el acceso privado: identidad y recuperación de contraseña, proyectos con propiedad y almacenamiento en servidor, y administración de trabajos y límites por usuario. El despliegue, las cuentas y los pagos siguen sin implementar; la beta deberá validar costes antes de abrir la contratación. La mejora del render y del ajuste audiovisual continúa como línea técnica paralela.
+
+### Revisión del 21/12/2026 · Núcleo agéntico y prevención de suplantación
+
+La autora plantea especialistas por etapa coordinados por un orquestador como parte central del valor del producto. Se documentan responsabilidades, artefactos versionados, permisos mínimos, revisión humana, presupuestos y un control de políticas independiente de los modelos. Para la primera beta se propone identidad sintética ficticia y voces de catálogo, sin clonación de voces o rostros reales. La primera implementación propuesta coordina briefing, guion y dirección visual con Ollama, sin gasto nuevo de medios. Es diseño pendiente de implementación y evaluación, no protección contra deepfakes ya disponible. Ver [arquitectura agéntica](docs/product/ARQUITECTURA_AGENTICA.md).
+
+### Selección del motor · Investigación inicial
+
+Por petición de la autora se investigan Jaato y LangGraph antes de implementar el núcleo. La recomendación provisional favorece LangGraph JavaScript por integración con Node y etapas con revisión, manteniendo Jaato como candidato con runtime Python separado y cliente TypeScript. No se han instalado paquetes ni ejecutado una comparativa. Véase [evaluación y prueba de selección](docs/architecture/011-evaluacion-framework-agentico.md).
+
+### Primer piloto implementado · LangGraph y SQLite
+
+Se seleccionó LangGraph JavaScript y se implementó un recorrido local real: briefing, guion y dirección visual, con revisión entre etapas y checkpoints SQLite. Se añadieron diez pruebas y se ejecutaron tres inferencias reales con Qwen en Ollama desde la app; el guion se recuperó tras reiniciar sin regenerarlo. Se creó un nuevo borrador de tres escenas, conservando los siete proyectos anteriores. La calidad creativa del primer resultado necesita corrección: validar esquemas no acredita una buena narración o continuidad. El piloto solo admite escenarios ficticios predefinidos y no ejecuta herramientas de medios ni protección global contra suplantación. Véase [arquitectura 012](docs/architecture/012-piloto-langgraph.md).
 
 ## 15. Aprendizajes
 

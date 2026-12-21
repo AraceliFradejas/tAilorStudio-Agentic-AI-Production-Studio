@@ -1,3 +1,4 @@
+import {initializeAgentic,agenticEngine,proposalProject} from './agentic/service.mjs';
 import {audioStatus,submitAudio,getAudioJob,getAudioFile,recoverAudioJobs} from './audio-provider.mjs';
 import {serveMp4} from './export-mp4.mjs';
 import {inspectConnections} from './provider-connections.mjs';
@@ -10,7 +11,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../studio/', import.meta.url);
-const files = new Set(['project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
+const files = new Set(['agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', mp4: 'video/mp4' };
 let generating = false;
 const json = (res, status, value) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); };
@@ -20,6 +21,17 @@ const server = http.createServer(async (req, res) => {
   if (name.startsWith('api/')) {
     try {
       checkOrigin(req);
+      if(name==='api/agentic/status' && req.method==='GET')return json(res,200,agenticEngine().info());
+      if(name==='api/agentic/runs' && req.method==='GET')return json(res,200,{runs:agenticEngine().list(new URL(req.url,'http://localhost').searchParams.get('projectId') || '')});
+      if(name==='api/agentic/runs' && req.method==='POST')return json(res,202,{run:agenticEngine().create(await readJson(req))});
+      const agentRoute=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)(?:\/(approve|cancel|project))?$/);
+      if(agentRoute){const [,id,action]=agentRoute;
+       if(req.method==='GET' && !action)return json(res,200,{run:agenticEngine().get(id)});
+       if(req.method==='GET' && action==='project')return json(res,200,proposalProject(agenticEngine().get(id)));
+       if(req.method==='POST' && action==='approve')return json(res,202,{run:await agenticEngine().approve(id,await readJson(req))});
+       if(req.method==='POST' && action==='cancel'){await readJson(req);return json(res,200,{run:agenticEngine().cancel(id)});}
+      }
+
       if(name==='api/audio/provider' && req.method==='GET')return json(res,200,await audioStatus());
       if(name==='api/audio/jobs' && req.method==='POST')return json(res,202,{job:await submitAudio(await readJson(req))});
       const audioRoute=name.match(/^api\/audio\/jobs\/([0-9a-f-]+)(\/file)?$/);
@@ -72,6 +84,7 @@ const server = http.createServer(async (req, res) => {
     res.end(data);
   } catch { res.writeHead(500); res.end('No se pudo cargar la aplicación.'); }
 });
+await initializeAgentic();
 await recoverAudioJobs();
 await recoverImageJobs();
 await recoverVideoJobs();
