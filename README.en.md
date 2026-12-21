@@ -215,7 +215,7 @@ npm run check
 npm test
 ```
 
-**142 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**143 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
@@ -296,4 +296,4 @@ In **Preview → Export video**, projects with up to twelve cinematic scenes can
 
 ### Editable subtitles
 
-**Preview → Subtitles** prepares an SRT draft from each scene’s narration and duration. Edit text, start and end before downloading, without changing the project or using APIs. Check timing against the voiceover: no transcription or automatic alignment. Edits last while the dialog is open; download SRT to keep them. [Scope (Spanish)](docs/architecture/023-subtitulos-srt.md).
+**Preview → Subtitles** prepares an SRT draft from each scene’s narration and duration. Edit text, start and end before downloading, without changing the project or using APIs. If an MP4 of the same version exists, review subtitles over the video and listen from each cue. Check timing against the voiceover: no transcription or automatic alignment. Edits last while the dialog is open; download SRT to keep them. [Scope (Spanish)](docs/architecture/023-subtitulos-srt.md).

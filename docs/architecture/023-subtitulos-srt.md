@@ -18,4 +18,14 @@ Es un borrador editorial por escenas, sin reconocimiento de voz, detección de s
 
 ## Verificación
 
-Tres pruebas comprueban conservación del proyecto y huecos, precisión temporal y serialización de texto, y rechazo de intervalos inválidos y texto vacío. Total: 142 pruebas superadas y comprobación sintáctica completa. En Chrome se preparó y descargó el SRT de Donde nacen las ideas: tres entradas, 274 bytes. No se consumieron APIs. Queda pendiente evaluar su ajuste perceptual a la locución y añadir previsualización sincronizada con vídeo.
+Tres pruebas comprueban conservación del proyecto y huecos, precisión temporal y serialización de texto, y rechazo de intervalos inválidos y texto vacío. Total: 142 pruebas superadas y comprobación sintáctica completa. En Chrome se preparó y descargó el SRT de Donde nacen las ideas: tres entradas, 274 bytes. No se consumieron APIs. La revisión perceptual de los tiempos frente a la locución sigue siendo responsabilidad de la usuaria.
+
+## Revisión sobre vídeo
+
+El editor consulta los cinco renders recientes del proyecto y selecciona uno completado cuya huella de versión y duración coincidan con el proyecto capturado. Si no existe, mantiene la edición y descarga SRT y pide exportar la versión actual. No asocia automáticamente un vídeo de otra versión. La huella comprueba el JSON del proyecto, no sustituye la validación del audio importado o su correspondencia con el texto.
+
+El reproductor usa una pista local TextTrack/VTTCue, sin llamadas a proveedores ni inserción en el MP4. Previsualizar ajustes reemplaza las entradas mostradas; Escuchar desde aquí valida todas las entradas, actualiza la pista y reproduce desde ese inicio. Editar retira los subtítulos anteriores y anula la descarga preparada. Al cerrar se detienen reproducción y consulta. El vídeo nunca arranca automáticamente. Si ya contiene texto dibujado se advierte que puede verse duplicado.
+
+Se aislaron los campos del diálogo frente al listener general del editor para impedir escrituras accidentales de metadatos. Una prueba adicional rechaza renders antiguos, activos, con referencias inválidas o duración diferente: total 143 pruebas. Chrome mostró subtítulos durante la reproducción de un MP4 existente. No hay reconocimiento de voz ni garantía de sincronización automática.
+
+La comprobación final en Chrome también usó un render limpio de la copia recuperada de Donde nacen las ideas, creado localmente con sus medios existentes. Se editó una entrada, se reprodujo con subtítulo visible y se cerró y reabrió el diálogo: la huella siguió coincidiendo, comprobando que la revisión corregida no cambia el proyecto. El archivo no tiene texto incrustado y permite revisar la pista sin duplicación.

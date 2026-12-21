@@ -247,7 +247,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 142 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 143 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -431,3 +431,9 @@ Se añadió un reproductor al diálogo de exportación para revisar el archivo f
 ### Subtítulos SRT revisables
 
 Se añadió Vista previa → Subtítulos: borrador por escena con texto de locución y tiempos editables en segundos con precisión de milisegundos. Los huecos sin locución se conservan; se rechazan textos vacíos, intervalos invertidos, solapados o fuera de montaje. El SRT usa UTF-8 y tiempos estándar. Se escapan etiquetas y colapsan controles para evitar bloques ajenos al texto. El proyecto no cambia y los ajustes solo duran mientras el diálogo permanece abierto. No hay reconocimiento de voz, alineación por palabra, inserción en MP4 ni aplicación a renders históricos. Chrome: comprobada descarga SRT de Donde nacen las ideas, tres entradas y 274 bytes. Tres pruebas nuevas elevan el total a 142; sin nuevas generaciones ni cargos. [Arquitectura 023](docs/architecture/023-subtitulos-srt.md).
+
+### Previsualización de subtítulos sobre el render
+
+El diálogo de subtítulos busca un MP4 completado de la misma versión y duración; si no existe mantiene la descarga sin mezclar otro guion. Se muestran entradas mediante TextTrack/VTTCue, con actualización explícita y reproducción desde el inicio de cada entrada. Editar invalida la pista anterior y la descarga; cerrar detiene vídeo y consulta. Los renders con texto incrustado muestran un aviso de duplicación. Se corrigió una interferencia de campos que escribía metadatos del proyecto al editar el diálogo, aislándolos del guardado general. La prueba adicional de correspondencia de versiones eleva el total a 143. Chrome: comprobados subtítulos sobre vídeo y reproducción desde una entrada. Se reutilizan medios y render local, sin generación facturable.
+
+Verificación final de la revisión: render local sin títulos de la copia recuperada, subtítulos visibles en reproducción y reapertura con coincidencia de versión tras editar, sin escritura en el proyecto. Se conserva el montaje y la descarga de SRT separados.

@@ -340,6 +340,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const el=e.target;
+  if(!app.contains(el))return;
   if(el.hasAttribute('data-animation-prompt')){videoState(current().scenes[selected]).prompt=el.value;return;}
   if(el.hasAttribute('data-animation-confirm')){videoState(current().scenes[selected]).confirmed=el.checked;refreshAnimation(current().scenes[selected].id);return;}
   if(el.hasAttribute('data-animation-motion')){videoState(current().scenes[selected]).motion=el.value;return;}
