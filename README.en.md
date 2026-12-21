@@ -215,7 +215,7 @@ npm run check
 npm test
 ```
 
-**145 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**147 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
@@ -297,3 +297,5 @@ In **Preview → Export video**, projects with up to twelve cinematic scenes can
 ### Editable subtitles
 
 **Preview → Subtitles** prepares an SRT draft from each scene’s narration and duration. Edit text, start and end before downloading, without changing the project or using APIs. If an MP4 of the same version exists, review subtitles over the video and listen from each cue. Check timing against the voiceover: no transcription or automatic alignment. **Save edits** lets you resume in this browser and warns when the script, durations or generated voice have changed. Drafts are not included in project JSON; download SRT to keep an external copy. [Scope (Spanish)](docs/architecture/023-subtitulos-srt.md).
+
+In the subtitle editor, **Import SRT subtitles** accepts external files with up to 50 cues and 1 MB. Validate, apply and review before saving; import can be undone during the session.

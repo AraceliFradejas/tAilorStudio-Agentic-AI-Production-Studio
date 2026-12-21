@@ -247,7 +247,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 145 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 147 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -441,3 +441,7 @@ Verificación final de la revisión: render local sin títulos de la copia recup
 ### Borradores de subtítulos guardados en navegador
 
 Se añadió Guardar ajustes y recuperación al reabrir, separados del proyecto y del render. La base incluye guion, orden, duraciones, idioma y referencia de voz generada; si cambia se ofrece un borrador nuevo con aviso antes de sustituir el anterior. Se comprueba el registro previo para detectar conflictos habituales entre ventanas; no es una transacción entre pestañas. Se conservan datos dañados y se muestran errores de cuota con alternativa de descargar SRT. Máximo 50 proyectos y 2 MiB. No se incluyen borradores en el JSON o historial del proyecto, y sustituir voz importada exige revisión manual. Dos pruebas elevan el total a 145. Chrome: recuperado ajuste de 3,95 s al reabrir y restaurados los 4 s originales tras la prueba, manteniendo el render válido. Sin APIs ni render nuevo.
+
+### Importación SRT revisable y reversible
+
+Se incorporó importación de SRT UTF-8 local, con límite de 1 MiB, 50 entradas y tiempos dentro del montaje. El archivo se valida antes de ofrecer Aplicar SRT al editor; después se revisa, previsualiza, guarda o deshace durante la sesión. La importación no sobrescribe el borrador guardado automáticamente y admite un número de entradas distinto al de escenas. El texto multilínea se normaliza y las etiquetas se tratan como texto literal. Dos pruebas elevan el total a 147. Chrome: aplicado un archivo de dos entradas y deshecho para recuperar las tres anteriores con sus tiempos y textos. Sin guardar el archivo de prueba, sin medios nuevos ni llamadas a APIs.

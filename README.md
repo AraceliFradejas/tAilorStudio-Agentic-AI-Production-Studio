@@ -217,7 +217,7 @@ npm run check
 npm test
 ```
 
-**145 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**147 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
 
@@ -299,3 +299,5 @@ En **Vista previa → Exportar vídeo**, los montajes de hasta doce escenas cine
 ### Subtítulos editables
 
 **Vista previa → Subtítulos** prepara un borrador SRT a partir de la locución y duración de cada escena. Puedes ajustar texto, inicio y fin antes de descargarlo, sin modificar el proyecto ni consumir APIs. Si hay un MP4 de la misma versión, revisa los subtítulos sobre el vídeo y escucha desde cada entrada. Revisa los tiempos escuchando la voz: no hay transcripción o alineación automática. **Guardar ajustes** permite retomarlos en este navegador y avisa si el guion, las duraciones o la voz generada han cambiado. Los borradores no se incluyen en el JSON del proyecto; descarga el SRT para conservar una copia externa. [Alcance](docs/architecture/023-subtitulos-srt.md).
+
+En el editor de subtítulos, **Importar subtítulos SRT** permite recuperar archivos externos de hasta 50 entradas y 1 MB. Valida, aplica y revisa antes de guardar; puedes deshacer la importación durante la sesión.

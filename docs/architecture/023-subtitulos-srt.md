@@ -14,7 +14,7 @@ Es un borrador editorial por escenas, sin reconocimiento de voz, detección de s
 - Inicio y fin editables en segundos, serializados en milisegundos. Los intervalos deben ser positivos, ordenados, sin solaparse y dentro de la duración del montaje. Se admiten huecos.
 - SRT UTF-8 con BOM, numeración consecutiva, CRLF y formato HH:MM:SS,mmm. Se normalizan controles y se escapan etiquetas del texto.
 - Cada edición invalida la descarga preparada para evitar entregar una versión anterior. Los enlaces Blob se liberan al editar o cerrar.
-- No se modifica el proyecto, su audio o sus medios. Los ajustes se guardan explícitamente en este navegador y se pueden conservar fuera de él descargando el SRT. No hay importación SRT ni llamadas a proveedores.
+- No se modifica el proyecto, su audio o sus medios. Los ajustes se guardan explícitamente en este navegador y se pueden conservar fuera de él descargando el SRT. La importación SRT se revisa antes de aplicarse; no hay llamadas a proveedores.
 
 ## Verificación
 
@@ -39,3 +39,13 @@ Si la base ha cambiado, se muestra un borrador nuevo por escenas y un aviso; no 
 Se muestra guardado, recuperado o cambios sin guardar. Antes de escribir se compara el registro leído con el actual para detectar ediciones guardadas por otra ventana. Es una comprobación local previa a la escritura, sin transacción entre pestañas; no ofrece exclusión concurrente distribuida. Los datos dañados no se sobrescriben. La falta de cuota o permiso mantiene edición y descarga SRT disponibles. Límite: 50 proyectos y 2 MiB en total, sin borrado automático de otros borradores.
 
 Dos pruebas nuevas comprueban recuperación y conservación del proyecto, invalidación por guion y voz generada, conflicto con otra ventana, datos dañados y falta de cuota. Total: 145 pruebas. Chrome: guardado de fin de primera entrada a 3,95 s y recuperación al reabrir, con render todavía correspondiente a la misma versión. Tras verificar se restauraron y guardaron los 4 s originales. No se generaron medios ni renders nuevos.
+
+## Importación SRT reversible
+
+El desplegable Importar subtítulos SRT recibe un archivo de texto UTF-8 de hasta 1 MiB y 50 entradas. La lectura y validación se realizan en el navegador; el archivo no se envía al servidor ni a proveedores. Elegir un archivo válido prepara un candidato y muestra su número de entradas; Aplicar SRT al editor reemplaza las entradas en memoria y permite revisarlas antes de guardar. Deshacer importación restaura las entradas anteriores durante esa sesión. Ninguna de esas acciones cambia el borrador persistente hasta Guardar ajustes.
+
+El número de entradas puede diferir del de escenas y se conserva al guardar y recuperar. Los tiempos deben estar ordenados, sin solaparse y dentro de la duración del montaje. Se aceptan BOM, LF/CRLF, numeración positiva y milisegundos con coma o punto. Los bloques deben incluir número, intervalo y texto. No se admiten WebVTT, posiciones o estilos específicos de otros formatos. El texto multilínea se normaliza a una línea; las etiquetas se tratan como texto literal y se escapan al visualizar o exportar.
+
+Un error conserva el editor sin cambios. Al aplicar se pausa el vídeo, se retiran los subtítulos anteriores y se invalida la descarga preparada; la revisión vuelve a actualizarse explícitamente. Las lecturas que terminan tras cerrar o seleccionar otro archivo no se aplican.
+
+Dos pruebas nuevas comprueban ida y vuelta SRT con Unicode y entidades, persistencia de distinto número de entradas, y rechazo de bloques, tiempos o tamaños no válidos. Total: 147 pruebas. Chrome: importación de dos entradas sobre un borrador de tres, aplicación y deshacer con recuperación de textos y tiempos originales. No se guardó el archivo de prueba ni se consumieron APIs.
