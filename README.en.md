@@ -215,7 +215,7 @@ npm run check
 npm test
 ```
 
-**139 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**142 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
@@ -293,3 +293,7 @@ Third-party names and models belong to their respective owners. Integration does
 ### HD export without regenerating media
 
 In **Preview → Export video**, projects with up to twelve cinematic scenes can render to 1080p MP4 with optional titles and applied voice and music. Progress comes from the encoder; jobs support cancellation and later status checks. Review the finished MP4 in the app player and browse previous renders before downloading. Requires local FFmpeg/FFprobe and uses no APIs. Lower-resolution sources are upscaled without recovering detail. [Workflow and limitations (Spanish)](docs/architecture/022-render-mp4-hd.md).
+
+### Editable subtitles
+
+**Preview → Subtitles** prepares an SRT draft from each scene’s narration and duration. Edit text, start and end before downloading, without changing the project or using APIs. Check timing against the voiceover: no transcription or automatic alignment. Edits last while the dialog is open; download SRT to keep them. [Scope (Spanish)](docs/architecture/023-subtitulos-srt.md).

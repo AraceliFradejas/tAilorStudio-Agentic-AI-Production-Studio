@@ -89,3 +89,4 @@ body[data-view=brief][data-brief-mode=project] .editor-layout{grid-template-colu
 .native-render-history-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-block:.5rem; }
 .native-render-dialog .native-render-history-row a { margin:0; font-size:12px; }
 @media(max-width:580px){.native-render-history-row{flex-wrap:wrap}}
+.subtitles-dialog>[data-rows]{max-height:48svh;overflow:auto;margin-block:1rem;padding-right:.5rem}.subtitles-dialog article{border-top:1px solid var(--line);padding-block:1rem;display:grid;grid-template-columns:1fr 1fr;gap:12px}.subtitles-dialog article h3,.subtitles-dialog article label:last-child{grid-column:1/-1}.subtitles-dialog article h3{font-size:14px}.subtitles-dialog article label{margin:0}.subtitles-dialog [data-download]{display:inline-block;margin-left:1rem}.subtitles-dialog [hidden]{display:none!important}

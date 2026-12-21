@@ -247,7 +247,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 139 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 142 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -427,3 +427,7 @@ Se incorpora render 1080p/24 fps de hasta doce escenas cinematográficas, conser
 ### Revisión del MP4 en la app
 
 Se añadió un reproductor al diálogo de exportación para revisar el archivo final antes de descargarlo. Al reabrir muestra el último render completado y permite consultar los anteriores, con fecha, duración, resolución y estado de títulos. Advierte si el archivo pertenece a una versión anterior del proyecto. Sin reproducción automática; cambiar o cerrar detiene el vídeo. La ruta de previsualización mantiene rangos y descarga separada. Chrome: comprobadas reproducción y búsqueda hasta el plano final de Donde nacen las ideas reutilizando su MP4. Comprobación sintáctica y 139 pruebas correctas. Sin nuevas generaciones ni cargos.
+
+### Subtítulos SRT revisables
+
+Se añadió Vista previa → Subtítulos: borrador por escena con texto de locución y tiempos editables en segundos con precisión de milisegundos. Los huecos sin locución se conservan; se rechazan textos vacíos, intervalos invertidos, solapados o fuera de montaje. El SRT usa UTF-8 y tiempos estándar. Se escapan etiquetas y colapsan controles para evitar bloques ajenos al texto. El proyecto no cambia y los ajustes solo duran mientras el diálogo permanece abierto. No hay reconocimiento de voz, alineación por palabra, inserción en MP4 ni aplicación a renders históricos. Chrome: comprobada descarga SRT de Donde nacen las ideas, tres entradas y 274 bytes. Tres pruebas nuevas elevan el total a 142; sin nuevas generaciones ni cargos. [Arquitectura 023](docs/architecture/023-subtitulos-srt.md).

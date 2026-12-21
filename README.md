@@ -217,7 +217,7 @@ npm run check
 npm test
 ```
 
-**139 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**142 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
 
@@ -295,3 +295,7 @@ Los nombres y modelos de terceros pertenecen a sus respectivos titulares. Su int
 ### Exportación HD sin regenerar
 
 En **Vista previa → Exportar vídeo**, los montajes de hasta doce escenas cinematográficas pueden renderizarse como MP4 1080p, con títulos opcionales, voz y música aplicadas. El progreso es real y el trabajo admite cancelación y consulta posterior. Revisa el MP4 terminado en el reproductor de la app y consulta renders anteriores antes de descargar. Requiere FFmpeg/FFprobe en el servidor local; no consume APIs. Las fuentes de menor resolución se amplían, sin recuperar detalle. [Recorrido y límites](docs/architecture/022-render-mp4-hd.md).
+
+### Subtítulos editables
+
+**Vista previa → Subtítulos** prepara un borrador SRT a partir de la locución y duración de cada escena. Puedes ajustar texto, inicio y fin antes de descargarlo, sin modificar el proyecto ni consumir APIs. Revisa los tiempos escuchando la voz: no hay transcripción o alineación automática. Los ajustes duran mientras el diálogo esté abierto; descarga el SRT para conservarlos. [Alcance](docs/architecture/023-subtitulos-srt.md).

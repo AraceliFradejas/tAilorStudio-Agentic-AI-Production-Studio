@@ -7,6 +7,8 @@ export function writeLanguage(storage,value){const language=normalizeLanguage(va
 let language='es';
 export function getLanguage(){return language;}
 const EN=new Map(Object.entries({
+"Subtítulos":"Subtitles","Subtítulos del montaje":"Project subtitles","Borrador por escenas del proyecto actual. Ajusta los tiempos escuchando el vídeo: no hay reconocimiento de voz ni alineación automática. Los cambios se conservan solo mientras esta ventana esté abierta.":"Scene-based draft for the current project. Adjust timings while listening to the video: no speech recognition or automatic alignment. Changes last only while this window is open.","Preparar SRT revisado":"Prepare reviewed SRT","Descargar SRT":"Download SRT","Inicio (segundos)":"Start (seconds)","Fin (segundos)":"End (seconds)","Texto del subtítulo":"Subtitle text","SRT preparado. Descárgalo para conservar tus ajustes.":"SRT ready. Download it to keep your edits.","Revisa el proyecto: los subtítulos admiten hasta 120 segundos.":"Check the project: subtitles support up to 120 seconds.","Añade texto de locución para preparar subtítulos.":"Add narration text to prepare subtitles.","Revisa los tiempos: deben estar ordenados, sin solaparse y dentro del montaje.":"Check timings: they must be ordered, without overlaps, and within the project duration.","Cada subtítulo necesita texto, con un máximo de 6000 caracteres.":"Each subtitle needs text, up to 6000 characters.",
+
 "Revisa el vídeo terminado":"Review the finished video",
 "No se pudo reproducir el archivo. Puedes descargarlo para revisarlo.":"Could not play the file. Download it to review it.",
 "Descargar este render":"Download this render",
