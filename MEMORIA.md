@@ -247,7 +247,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 143 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 145 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -437,3 +437,7 @@ Se añadió Vista previa → Subtítulos: borrador por escena con texto de locuc
 El diálogo de subtítulos busca un MP4 completado de la misma versión y duración; si no existe mantiene la descarga sin mezclar otro guion. Se muestran entradas mediante TextTrack/VTTCue, con actualización explícita y reproducción desde el inicio de cada entrada. Editar invalida la pista anterior y la descarga; cerrar detiene vídeo y consulta. Los renders con texto incrustado muestran un aviso de duplicación. Se corrigió una interferencia de campos que escribía metadatos del proyecto al editar el diálogo, aislándolos del guardado general. La prueba adicional de correspondencia de versiones eleva el total a 143. Chrome: comprobados subtítulos sobre vídeo y reproducción desde una entrada. Se reutilizan medios y render local, sin generación facturable.
 
 Verificación final de la revisión: render local sin títulos de la copia recuperada, subtítulos visibles en reproducción y reapertura con coincidencia de versión tras editar, sin escritura en el proyecto. Se conserva el montaje y la descarga de SRT separados.
+
+### Borradores de subtítulos guardados en navegador
+
+Se añadió Guardar ajustes y recuperación al reabrir, separados del proyecto y del render. La base incluye guion, orden, duraciones, idioma y referencia de voz generada; si cambia se ofrece un borrador nuevo con aviso antes de sustituir el anterior. Se comprueba el registro previo para detectar conflictos habituales entre ventanas; no es una transacción entre pestañas. Se conservan datos dañados y se muestran errores de cuota con alternativa de descargar SRT. Máximo 50 proyectos y 2 MiB. No se incluyen borradores en el JSON o historial del proyecto, y sustituir voz importada exige revisión manual. Dos pruebas elevan el total a 145. Chrome: recuperado ajuste de 3,95 s al reabrir y restaurados los 4 s originales tras la prueba, manteniendo el render válido. Sin APIs ni render nuevo.

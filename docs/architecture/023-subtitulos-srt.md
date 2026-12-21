@@ -14,7 +14,7 @@ Es un borrador editorial por escenas, sin reconocimiento de voz, detección de s
 - Inicio y fin editables en segundos, serializados en milisegundos. Los intervalos deben ser positivos, ordenados, sin solaparse y dentro de la duración del montaje. Se admiten huecos.
 - SRT UTF-8 con BOM, numeración consecutiva, CRLF y formato HH:MM:SS,mmm. Se normalizan controles y se escapan etiquetas del texto.
 - Cada edición invalida la descarga preparada para evitar entregar una versión anterior. Los enlaces Blob se liberan al editar o cerrar.
-- No se modifica el proyecto, su audio o sus medios. Los ajustes viven solo durante el diálogo y se conservan descargando el archivo. No hay importación SRT, almacenamiento de ajustes ni llamadas a proveedores.
+- No se modifica el proyecto, su audio o sus medios. Los ajustes se guardan explícitamente en este navegador y se pueden conservar fuera de él descargando el SRT. No hay importación SRT ni llamadas a proveedores.
 
 ## Verificación
 
@@ -29,3 +29,13 @@ El reproductor usa una pista local TextTrack/VTTCue, sin llamadas a proveedores 
 Se aislaron los campos del diálogo frente al listener general del editor para impedir escrituras accidentales de metadatos. Una prueba adicional rechaza renders antiguos, activos, con referencias inválidas o duración diferente: total 143 pruebas. Chrome mostró subtítulos durante la reproducción de un MP4 existente. No hay reconocimiento de voz ni garantía de sincronización automática.
 
 La comprobación final en Chrome también usó un render limpio de la copia recuperada de Donde nacen las ideas, creado localmente con sus medios existentes. Se editó una entrada, se reprodujo con subtítulo visible y se cerró y reabrió el diálogo: la huella siguió coincidiendo, comprobando que la revisión corregida no cambia el proyecto. El archivo no tiene texto incrustado y permite revisar la pista sin duplicación.
+
+## Borradores persistentes en navegador
+
+Guardar ajustes valida y conserva las entradas en `tailorstudio.subtitle-drafts.v1`, separadas del proyecto y del render. Al reabrir se recuperan si coinciden idioma, IDs y orden de escenas, narraciones, duraciones y referencia de voz generada. Cambiar solo el título del proyecto no invalida el borrador. Una voz importada no tiene identificación persistente en este contrato: hay que revisar su correspondencia al sustituirla.
+
+Si la base ha cambiado, se muestra un borrador nuevo por escenas y un aviso; no se aplican los tiempos antiguos automáticamente. Guardar sustituye entonces los ajustes anteriores. El borrador anterior permanece almacenado hasta ese guardado explícito. No hay historial de borradores ni copia en el JSON del proyecto o su historial de servidor; importar o recuperar un proyecto con otro ID no recupera estos ajustes.
+
+Se muestra guardado, recuperado o cambios sin guardar. Antes de escribir se compara el registro leído con el actual para detectar ediciones guardadas por otra ventana. Es una comprobación local previa a la escritura, sin transacción entre pestañas; no ofrece exclusión concurrente distribuida. Los datos dañados no se sobrescriben. La falta de cuota o permiso mantiene edición y descarga SRT disponibles. Límite: 50 proyectos y 2 MiB en total, sin borrado automático de otros borradores.
+
+Dos pruebas nuevas comprueban recuperación y conservación del proyecto, invalidación por guion y voz generada, conflicto con otra ventana, datos dañados y falta de cuota. Total: 145 pruebas. Chrome: guardado de fin de primera entrada a 3,95 s y recuperación al reabrir, con render todavía correspondiente a la misma versión. Tras verificar se restauraron y guardaron los 4 s originales. No se generaron medios ni renders nuevos.

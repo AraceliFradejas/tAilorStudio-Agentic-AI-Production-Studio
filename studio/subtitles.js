@@ -17,10 +17,35 @@ export function subtitlesSrt(rows,duration){
 export function selectSubtitleRender(jobs,version,duration){
  return Array.isArray(jobs)?jobs.find(job=>job.state==='completed' && job.projectVersion===version && Math.abs(job.duration-duration)<=.15 && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(job.id)):undefined;
 }
-export function openSubtitles(project,translate=v=>v){
- const snapshot=structuredClone(project),rows=sceneSubtitles(snapshot),duration=totalDuration(snapshot),dialog=document.createElement('dialog'),controller=new AbortController();let url,closed=false,track;
+export const SUBTITLE_DRAFT_KEY='tailorstudio.subtitle-drafts.v1';
+function subtitleBasis(project){return JSON.stringify([project.locale,project.audio?.voiceJobId || '',project.scenes.map(s=>[s.id,s.narration,s.duration])]);}
+function draftMap(storage){
+ let raw;try{raw=storage.getItem(SUBTITLE_DRAFT_KEY);}catch{throw new Error('No se pudieron leer los subtítulos guardados. Descarga el SRT; no se han sobrescrito los datos.');}if(raw===null)return {schemaVersion:'subtitle-drafts/1',entries:{}};
+ try{if(raw.length>2*1024*1024)throw new Error();const data=JSON.parse(raw);if(data?.schemaVersion!=='subtitle-drafts/1' || !data.entries || typeof data.entries!=='object' || Array.isArray(data.entries) || Object.keys(data.entries).length>50)throw new Error();
+ for(const [id,entry] of Object.entries(data.entries)){if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id) || !entry || typeof entry.basis!=='string' || entry.basis.length>400000 || !Number.isSafeInteger(entry.revision) || entry.revision<1 || typeof entry.savedAt!=='string' || !Number.isFinite(Date.parse(entry.savedAt)))throw new Error();validateSubtitles(entry.rows,entry.duration);}return data;
+ }catch{throw new Error('No se pudieron leer los subtítulos guardados. Descarga el SRT; no se han sobrescrito los datos.');}
+}
+export function readSubtitleDraft(storage,project){
+ const defaults=sceneSubtitles(project),entry=draftMap(storage).entries[project.id],token=entry?JSON.stringify(entry):null;
+ if(!entry)return {state:'none',token,rows:defaults};
+ const ready=entry.basis===subtitleBasis(project) && entry.rows.length===defaults.length;
+ return {state:ready?'ready':'stale',token,savedAt:entry.savedAt,rows:ready?entry.rows.map((row,i)=>({...row,scene:defaults[i].scene})):defaults};
+}
+export function saveSubtitleDraft(storage,project,rows,expected){
+ if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(project.id))throw new Error('Revisa el proyecto: los subtítulos admiten hasta 120 segundos.');
+ validateSubtitles(rows,totalDuration(project));if(rows.length!==sceneSubtitles(project).length)throw new Error('Revisa las entradas de subtítulos antes de guardar.');
+ const data=draftMap(storage),entry=data.entries[project.id];if((entry?JSON.stringify(entry):null)!==expected)throw new Error('Los subtítulos guardados han cambiado en otra ventana. Reabre el editor antes de guardar.');
+ if(!entry && Object.keys(data.entries).length>=50)throw new Error('Se alcanzó el límite de borradores. Descarga el SRT para conservar tus ajustes.');
+ data.entries[project.id]={basis:subtitleBasis(project),duration:totalDuration(project),rows:rows.map(({start,end,text})=>({start,end,text})),revision:(entry?.revision || 0)+1,savedAt:new Date().toISOString()};
+ const raw=JSON.stringify(data);if(new TextEncoder().encode(raw).length>2*1024*1024)throw new Error('Se alcanzó el límite de borradores. Descarga el SRT para conservar tus ajustes.');
+ try{storage.setItem(SUBTITLE_DRAFT_KEY,raw);}catch{throw new Error('No se pudieron guardar los subtítulos en este navegador. Descarga el SRT para conservar tus ajustes.');}
+ return readSubtitleDraft(storage,project);
+}
+export function openSubtitles(project,translate=v=>v,storage=localStorage){
+ const snapshot=structuredClone(project);let draft,draftError;try{draft=readSubtitleDraft(storage,snapshot);}catch(error){draftError=error.message;}
+ const rows=draft?.rows || sceneSubtitles(snapshot),duration=totalDuration(snapshot),dialog=document.createElement('dialog'),controller=new AbortController();let url,closed=false,track;
  dialog.className='history-dialog subtitles-dialog';dialog.setAttribute('aria-labelledby','subtitles-title');
- dialog.innerHTML='<div class="library-heading"><h2 id="subtitles-title">Subtítulos del montaje</h2><button class="secondary" data-close>Cerrar</button></div><p class="field-note">Borrador por escenas del proyecto actual. Ajusta los tiempos escuchando el vídeo: no hay reconocimiento de voz ni alineación automática. Los cambios se conservan solo mientras esta ventana esté abierta.</p><p class="field-note" data-preview-status role="status">Buscando un render de esta versión…</p><section data-preview hidden><video controls playsinline preload="metadata"></video><p class="field-note" data-baked hidden>Este vídeo ya incluye texto dibujado. Los subtítulos de revisión se muestran encima y no modifican el MP4.</p><button class="secondary" data-refresh>Previsualizar ajustes</button></section><div data-rows></div><p role="status" data-status></p><button class="primary" data-prepare>Preparar SRT revisado</button><a class="text-link" data-download hidden>Descargar SRT</a>';
+ dialog.innerHTML='<div class="library-heading"><h2 id="subtitles-title">Subtítulos del montaje</h2><button class="secondary" data-close>Cerrar</button></div><p class="field-note">Borrador por escenas del proyecto actual. Ajusta los tiempos escuchando el vídeo: no hay reconocimiento de voz ni alineación automática. Guarda los ajustes para retomarlos en este navegador o descarga el SRT para conservar una copia.</p><p class="field-note" data-draft-status role="status"></p><p class="field-note" data-preview-status role="status">Buscando un render de esta versión…</p><section data-preview hidden><video controls playsinline preload="metadata"></video><p class="field-note" data-baked hidden>Este vídeo ya incluye texto dibujado. Los subtítulos de revisión se muestran encima y no modifican el MP4.</p><button class="secondary" data-refresh>Previsualizar ajustes</button></section><div data-rows></div><p role="status" data-status></p><button class="secondary" data-save>Guardar ajustes</button><button class="primary" data-prepare>Preparar SRT revisado</button><a class="text-link" data-download hidden>Descargar SRT</a>';
  dialog.querySelectorAll('h2,button,p,a').forEach(el=>el.textContent=translate(el.textContent));
  const container=dialog.querySelector('[data-rows]'),link=dialog.querySelector('[data-download]'),status=dialog.querySelector('[data-status]'),preview=dialog.querySelector('[data-preview]'),previewStatus=dialog.querySelector('[data-preview-status]'),player=preview.querySelector('video');player.setAttribute('aria-label',translate('Vídeo para revisar subtítulos'));
  for(const row of rows){
@@ -34,8 +59,11 @@ export function openSubtitles(project,translate=v=>v){
   validateSubtitles(edited,duration);if(!track)return;clearCues();
   for(const row of edited){const text=row.text.replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').trim();track.addCue(new VTTCue(row.start/1000,row.end/1000,text));}track.mode='showing';
  }
+ const draftStatus=dialog.querySelector('[data-draft-status]'),saveButton=dialog.querySelector('[data-save]');
+ function showDraft(){draftStatus.textContent=translate(draftError || (draft?.state==='ready'?'Ajustes recuperados de este navegador.':'none'===draft?.state?'Todavía no hay ajustes guardados.':'El guion, los tiempos o la voz generada han cambiado. Se muestra un borrador nuevo; guardar sustituirá los ajustes anteriores.'));saveButton.disabled=Boolean(draftError);}
+ showDraft();saveButton.onclick=()=>{try{const edited=readRows();draft=saveSubtitleDraft(storage,snapshot,edited,draft?.token);showDraft();draftStatus.textContent=translate('Ajustes guardados en este navegador.');}catch(error){draftStatus.textContent=translate(error.message);}};
  function invalidate(){link.hidden=true;link.removeAttribute('href');if(url){URL.revokeObjectURL(url);url=null;}}
- dialog.addEventListener('input',event=>{event.stopPropagation();invalidate();clearCues();status.textContent=track?translate('Hay cambios pendientes. Previsualiza los ajustes antes de descargarlos.'):'';});
+ dialog.addEventListener('input',event=>{event.stopPropagation();invalidate();clearCues();if(!draftError)draftStatus.textContent=translate('Cambios de subtítulos sin guardar.');status.textContent=track?translate('Hay cambios pendientes. Previsualiza los ajustes antes de descargarlos.'):'';});
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{closed=true;controller.abort();player.pause();clearCues();player.removeAttribute('src');player.load();invalidate();dialog.remove();},{once:true});
  dialog.querySelector('[data-refresh]').onclick=()=>{try{applyCues(readRows());status.textContent=translate('Subtítulos actualizados en el reproductor. Revisa la sincronización.');}catch(error){status.textContent=translate(error.message);}};
  dialog.querySelector('[data-prepare]').onclick=()=>{invalidate();try{const edited=readRows(),text=subtitlesSrt(edited,duration);applyCues(edited);url=URL.createObjectURL(new Blob(['\ufeff',text],{type:'application/x-subrip;charset=utf-8'}));link.href=url;link.download='tailorstudio-subtitulos.srt';link.hidden=false;status.textContent=translate('SRT preparado. Descárgalo para conservar tus ajustes.');}catch(error){status.textContent=translate(error.message);}};
