@@ -294,4 +294,4 @@ Los nombres y modelos de terceros pertenecen a sus respectivos titulares. Su int
 
 ### Exportación HD sin regenerar
 
-En **Vista previa → Exportar vídeo**, los montajes de hasta doce escenas cinematográficas pueden renderizarse como MP4 1080p, con títulos opcionales, voz y música aplicadas. El progreso es real y el trabajo admite cancelación y consulta posterior. Requiere FFmpeg/FFprobe en el servidor local; no consume APIs. Las fuentes de menor resolución se amplían, sin recuperar detalle. [Recorrido y límites](docs/architecture/022-render-mp4-hd.md).
+En **Vista previa → Exportar vídeo**, los montajes de hasta doce escenas cinematográficas pueden renderizarse como MP4 1080p, con títulos opcionales, voz y música aplicadas. El progreso es real y el trabajo admite cancelación y consulta posterior. Revisa el MP4 terminado en el reproductor de la app y consulta renders anteriores antes de descargar. Requiere FFmpeg/FFprobe en el servidor local; no consume APIs. Las fuentes de menor resolución se amplían, sin recuperar detalle. [Recorrido y límites](docs/architecture/022-render-mp4-hd.md).

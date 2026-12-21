@@ -82,3 +82,10 @@ body[data-view=brief][data-brief-mode=project] .editor-layout{grid-template-colu
 .native-render-dialog .export-progress { display:flex; gap:1rem; align-items:center; }
 .native-render-dialog .export-progress progress { flex:1; accent-color:var(--accent); }
 .native-render-dialog [hidden] { display:none !important; }
+.native-review { margin-top:1.5rem; border-top:1px solid var(--line); padding-top:1.25rem; }
+.native-review h3 { font-size:17px; font-weight:500; }
+.native-review video { display:block; width:100%; max-height:52svh; border-radius:8px; background:#08080b; margin-block:1rem; }
+.native-review .field-note { overflow-wrap:anywhere; }
+.native-render-history-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-block:.5rem; }
+.native-render-dialog .native-render-history-row a { margin:0; font-size:12px; }
+@media(max-width:580px){.native-render-history-row{flex-wrap:wrap}}

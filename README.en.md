@@ -292,4 +292,4 @@ Third-party names and models belong to their respective owners. Integration does
 
 ### HD export without regenerating media
 
-In **Preview → Export video**, projects with up to twelve cinematic scenes can render to 1080p MP4 with optional titles and applied voice and music. Progress comes from the encoder; jobs support cancellation and later status checks. Requires local FFmpeg/FFprobe and uses no APIs. Lower-resolution sources are upscaled without recovering detail. [Workflow and limitations (Spanish)](docs/architecture/022-render-mp4-hd.md).
+In **Preview → Export video**, projects with up to twelve cinematic scenes can render to 1080p MP4 with optional titles and applied voice and music. Progress comes from the encoder; jobs support cancellation and later status checks. Review the finished MP4 in the app player and browse previous renders before downloading. Requires local FFmpeg/FFprobe and uses no APIs. Lower-resolution sources are upscaled without recovering detail. [Workflow and limitations (Spanish)](docs/architecture/022-render-mp4-hd.md).

@@ -49,3 +49,9 @@ Sigue siendo una función privada de un servidor local, sin autenticación, aisl
 Cuatro pruebas nuevas: contrato temporal y formatos; cancelación y exclusión concurrente; recuperación tras reinicio; integración FFmpeg real con imagen, clip, títulos y dos pistas. Total: 139 pruebas superadas y comprobación sintáctica completa.
 
 En Chrome se exportó y descargó **Donde nacen las ideas** reutilizando sus recursos: tres escenas, 15,000 segundos, 360 fotogramas, H.264 1920 × 1080 y AAC, 9.404.849 bytes. Se revisó un fotograma del clip central con títulos. No hubo generaciones facturables. Esto valida ese montaje, no todos los formatos o equipos.
+
+## Revisión dentro del estudio
+
+El diálogo incluye un reproductor del archivo terminado, con controles nativos, desplazamiento temporal y pantalla completa. No se inicia automáticamente. Al reabrir muestra el último MP4 disponible y los anteriores ofrecen Ver render y descarga; se indican fecha, resolución, duración, títulos y si pertenece a una versión anterior. Cambiar de archivo pausa el anterior y cerrar libera el reproductor. Un error de reproducción conserva la descarga.
+
+La ruta GET/HEAD preview sirve el mismo MP4 con disposición inline y rangos; file mantiene la descarga como adjunto. No requiere nuevo render ni modifica el proyecto. Comprobado en Chrome: carga del montaje previo, reproducción y búsqueda hasta el plano final, sin consumo de APIs. Las 139 pruebas existentes y la comprobación sintáctica siguen pasando.
