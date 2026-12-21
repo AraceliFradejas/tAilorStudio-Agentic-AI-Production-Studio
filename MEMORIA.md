@@ -246,7 +246,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 108 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 121 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -394,3 +394,19 @@ La demostración temporal se retiró a petición de la autora. Se eliminaron sus
 ### Consolidación para GitHub · 21/12/2026
 
 Este incremento reúne corrección versionada y avisos editoriales, operaciones de producción con autorización y reserva por envío, montaje de medios aceptados, mapa del equipo basado en ejecución real y consulta automática de trabajos sin perder selecciones. La simulación temporal ha sido retirada. Se actualizan README ES/EN y diagramas. Total actual: 108 pruebas. No se realizaron generaciones facturables en este incremento; la nueva prueba audiovisual completa, alineación fina de voz, lip sync, cuentas y despliegue público siguen pendientes.
+
+### Apariencia configurable y jerarquía de proyectos
+
+Se añadieron temas claro, oscuro y según el sistema, con elección persistente y compartida entre home y estudio. El lienzo del vídeo conserva su dirección artística. La importación JSON pasa a un desplegable secundario para priorizar crear y continuar proyectos. Chrome: comprobados ambos temas, briefing y persistencia al navegar; la opción Sistema y la sincronización entre pestañas se verificaron en un entorno simulado. No se considera una evaluación con usuarios ni una auditoría completa de accesibilidad. Véase [arquitectura 016](docs/architecture/016-apariencia-usabilidad.md).
+
+### Simplificación por tarea
+
+Briefing ahora separa Mi idea de Equipo creativo · Piloto. La vista inicial contiene tres campos y una acción para continuar; formato, idioma y ayuda permanecen accesibles bajo desplegables. Los agentes muestran abierta solo la propuesta actual y conservan el mapa real. El contenido y coste de cada operación siguen visibles, con JSON técnico plegado. El montaje espera a contar con imágenes aceptadas y los controles de audio se despliegan desde la vista previa. Se comprobaron en Chrome ambas vistas de Briefing sin llamadas de pago. [Arquitectura 017](docs/architecture/017-divulgacion-progresiva.md).
+
+### Continuación contextual de proyectos
+
+Las tarjetas y la acción principal muestran el siguiente paso según el contenido del proyecto. Se abre la pantalla y, si corresponde, la escena y el inspector pendientes, en lugar de comenzar siempre por el mismo punto. La guía admite piezas gráficas y silenciosas; no regenera ni modifica contenido y no sustituye la revisión audiovisual. Chrome: verificadas las rutas a briefing incompleto y vista previa de una pieza existente. Cuatro pruebas nuevas elevan el total a 112. [Arquitectura 018](docs/architecture/018-continuacion-contextual.md).
+
+### Comprobación de exportación y validación audiovisual
+
+La exportación comprueba recursos, pistas y duración antes de grabar. Las consultas HEAD al servidor verifican metadatos y archivos sin llamar a proveedores ni leer bytes completos. Se ofrecen acciones para corregir y avisos explícitos para locución ausente, silenciada o demasiado larga. Nueve pruebas nuevas elevan el total a 121. En Chrome se reexportó Donde nacen las ideas con sus medios existentes: WebM completado y conversión MP4 completada, con enlaces de descarga disponibles en el diálogo. No se generaron recursos nuevos ni se consumieron APIs. La prueba de una nueva pieza desde el recorrido de producción supervisada sigue pendiente. [Arquitectura 019](docs/architecture/019-comprobacion-exportacion.md).

@@ -1,3 +1,4 @@
+import {inspectMediaFile} from './media-inspection.mjs';
 import {createMediaOrchestrator} from './agentic/media.mjs';
 import {initializeAgentic,agenticEngine,proposalProject} from './agentic/service.mjs';
 import {audioStatus,submitAudio,getAudioJob,getAudioFile,recoverAudioJobs} from './audio-provider.mjs';
@@ -12,7 +13,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../studio/', import.meta.url);
-const files = new Set(['agentic-flow.js', 'agentic-media.js', 'agentic-edit.js', 'agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
+const files = new Set(['export-readiness.js', 'production-readiness.js', 'theme.js', 'theme.css', 'agentic-flow.js', 'agentic-media.js', 'agentic-edit.js', 'agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', mp4: 'video/mp4' };
 const media=await createMediaOrchestrator({directory:fileURLToPath(new URL('../outputs/agentic/',import.meta.url)),getRun:id=>agenticEngine().get(id),adapters:{image:{submit:submitImageJob,get:getImageJob,file:imageFile},voice:{submit:submitAudio,get:getAudioJob,file:getAudioFile},music:{submit:submitAudio,get:getAudioJob,file:getAudioFile},video:{submit:submitComparison,get:getVideoJob,file:getVideoFile}}});
 let generating = false;
@@ -23,6 +24,8 @@ const server = http.createServer(async (req, res) => {
   if (name.startsWith('api/')) {
     try {
       checkOrigin(req);
+      const fileCheck=name.match(/^api\/(image|video|audio)\/jobs\/([0-9a-f-]+)\/file$/);
+      if(fileCheck && req.method==='HEAD'){const info=await inspectMediaFile(fileCheck[1],fileCheck[2]);res.writeHead(200,{'Content-Type':info.mime,'Content-Length':info.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end();}
       const assemblyRun=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)\/assembly$/);
       if(assemblyRun && req.method==='POST')return json(res,200,await media.assemble(assemblyRun[1],await readJson(req)));
       const mediaRun=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)\/media$/);

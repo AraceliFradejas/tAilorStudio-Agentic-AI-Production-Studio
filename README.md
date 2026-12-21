@@ -21,7 +21,7 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 | Área | Funcionalidad disponible |
 |---|---|
 | Presentación | Home cinematográfica bilingüe, galería de pruebas y explicación del flujo; nuevo hero costero y película completa con sonido bajo demanda. |
-| Interfaz | Castellano e inglés, modo oscuro y preferencia guardada en el navegador; independiente del idioma del proyecto. |
+| Interfaz | Castellano e inglés; apariencia clara, oscura o según el sistema, guardada en el navegador e independiente del idioma del proyecto. |
 | Proyectos | Crear proyectos con objetivo, público, idioma y formato horizontal o vertical. |
 | Preproducción agéntica | Piloto LangGraph con briefing, guion y dirección visual mediante Ollama, correcciones versionadas, avisos editoriales, mapa de estados reales y checkpoints SQLite y creación de un proyecto nuevo. Escenarios ficticios; producción supervisada posterior con autorización por operación. |
 | Briefing | Preparar propuestas de briefing y escenas con Ollama; revisarlas antes de aplicarlas. |
@@ -105,7 +105,7 @@ En **Escenas → Imagen / IA**, prepara el prompt, elige el proveedor y pulsa **
 
 ### Probar el recorrido agéntico local
 
-Abre un proyecto y entra en **Briefing → Preproducción agéntica**. Conecta Ollama, selecciona un modelo instalado y un escenario ficticio, e inicia el recorrido. Revisa cada propuesta y aprueba para pasar al siguiente especialista. Al terminar, «Crear proyecto con la propuesta» añade una copia editable sin medios y conserva el original.
+Abre un proyecto y entra en **Briefing → Equipo creativo · Piloto**. Conecta Ollama, selecciona un modelo instalado y un escenario ficticio, e inicia el recorrido. Revisa cada propuesta y aprueba para pasar al siguiente especialista. Al terminar, «Crear proyecto con la propuesta» añade una copia editable sin medios y conserva el original.
 
 Los checkpoints están en `outputs/agentic/`, fuera de Git. No hacen falta claves de pago para este piloto. Se prueba el flujo y la recuperación; las propuestas de tu modelo local pueden necesitar corrección creativa.
 
@@ -217,7 +217,7 @@ npm run check
 npm test
 ```
 
-**108 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**121 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
 
@@ -230,6 +230,14 @@ npm test
 - Las muestras de Cristina y Aaron Abad permiten explorar voces de España sin generar audio nuevo. Su conexión a la síntesis aún está pendiente; elegir idioma español no garantiza acento peninsular.
 - La narración por escena, los subtítulos alineados, las personas hablando y la orquestación completa siguen pendientes. VoiceStudio y HyperFrames son líneas de experimentación.
 - No hay cancelación remota, conciliación automática de facturas ni garantía de coherencia de rostros entre planos. Un fallo de consulta no demuestra que la tarea remota se haya detenido.
+
+El selector **Apariencia**, en el encabezado, permite elegir **Oscuro / Claro / Sistema**. La elección se comparte entre home y estudio; no cambia el diseño del vídeo. [Diseño y límites de la revisión de usabilidad](docs/architecture/016-apariencia-usabilidad.md).
+
+En **Briefing → Mi idea** solo se muestran los campos esenciales; la ayuda y los ajustes se despliegan a petición. **Equipo creativo · Piloto** reúne el recorrido de agentes en una vista separada. [Simplificación del recorrido](docs/architecture/017-divulgacion-progresiva.md).
+
+En Proyectos, cada tarjeta indica el siguiente paso y lo abre directamente: completar la idea, revisar una escena, añadir su imagen o revisar la pieza. Es una guía de navegación, no una certificación de calidad o disponibilidad de archivos. [Continuación contextual](docs/architecture/018-continuacion-contextual.md).
+
+Antes de grabar el borrador, la exportación comprueba recursos aplicados y pistas cargadas. Los avisos de voz ausente, silenciada o demasiado larga requieren revisión; los archivos no disponibles ofrecen volver a su escena o audio. [Comprobación de exportación](docs/architecture/019-comprobacion-exportacion.md).
 
 ## Documentación
 

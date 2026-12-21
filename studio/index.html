@@ -6,10 +6,12 @@
   <meta name="theme-color" content="#101114">
   <meta name="color-scheme" content="dark">
   <title>tAilorStudio · Tu estudio creativo</title>
-  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
+<link rel="stylesheet" href="/theme.css">
 </head>
-<body>
+<body class="studio-page">
   <aside class="sidebar">
     <a href="#projects" class="brand" aria-label="tAilorStudio · Proyectos"><span class="brand-mark" aria-hidden="true">t<span>AI</span></span><span class="brand-name">tAilorStudio<small>CREATIVE PRODUCTION</small></span></a>
     <div class="workspace"><span class="workspace-icon" aria-hidden="true">A</span><span>El estudio de Araceli<small>Espacio personal</small></span><span class="workspace-chevron" aria-hidden="true">⌄</span></div>
@@ -25,7 +27,7 @@
     <footer><div class="avatar">AF</div><span>Araceli Fradejas<small>Autora y directora</small></span></footer>
   </aside>
   <div class="shell">
-    <header><span class="breadcrumb"><span class="breadcrumb-home" aria-hidden="true">◈</span> Mi estudio <b>/</b> <span id="breadcrumb">Proyectos</span></span><div class="header-actions"><label class="language-picker"><span class="sr-only">Idioma de la interfaz</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-ui-language aria-label="Idioma de la interfaz"><option value="es">Castellano</option><option value="en">English</option></select></label><span class="local-badge"><span aria-hidden="true"></span> Guardado en este navegador</span></div></header>
+    <header><span class="breadcrumb"><span class="breadcrumb-home" aria-hidden="true">◈</span> Mi estudio <b>/</b> <span id="breadcrumb">Proyectos</span></span><div class="header-actions"><label class="theme-picker"><span aria-hidden="true">◐</span><span class="sr-only" data-en="Appearance">Apariencia</span><select data-ui-theme aria-label="Apariencia" data-en-aria="Appearance"><option value="dark" data-en="Dark">Oscuro</option><option value="light" data-en="Light">Claro</option><option value="system" data-en="System">Sistema</option></select></label><label class="language-picker"><span class="sr-only">Idioma de la interfaz</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-ui-language aria-label="Idioma de la interfaz"><option value="es">Castellano</option><option value="en">English</option></select></label><span class="local-badge"><span aria-hidden="true"></span> Guardado en este navegador</span></div></header>
     <main id="app"></main>
     <div id="notice" role="status" aria-live="polite"></div>
   </div>

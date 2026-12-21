@@ -1,3 +1,5 @@
+import {inspectExport,confirmExport} from './export-readiness.js';
+import {nextProjectTask} from './production-readiness.js';
 import {AgenticStudio} from './agentic-ui.js';
 import {importProject} from './project-import.js';
 import {AudioStudio} from './audio-ui.js';
@@ -13,7 +15,8 @@ import { STORAGE_KEY, createProject, demoProject, newScene, loadProjects, totalD
 const app = document.querySelector('#app');
 let projects = [], storageBlocked = false;
 try { projects = loadProjects(localStorage); } catch { storageBlocked = true; projects = [demoProject()]; }
-let imageProviders=null, videoProvider=null, inspectorTab='script';
+let imageProviders=null, videoProvider=null, inspectorTab='script',briefMode='project';
+const disclosureStates=new Map();
 const videoStates=new Map(),videoPolls=new Map();
 const videoState=scene=>{if(!videoStates.has(scene.id))videoStates.set(scene.id,{motion:'sutil',prompt:'The woman turns gently toward her colleague. Both smile naturally, with subtle breathing and relaxed posture. Static camera, continuous shot, consistent faces and lighting.',confirmed:false,job:null,message:'',busy:false});return videoStates.get(scene.id);};
 const imageUrls=new Map(),imageStates=new Map(),imagePolls=new Map();
@@ -32,11 +35,18 @@ function save() {
 function touch() { current().updatedAt = new Date().toISOString(); save(); }
 const mixer = new AudioMixer(message => notify(message));
 const audioStudio = new AudioStudio({current,mixer,save,stop,notify,changed:()=>{position=0;touch();},t:translateText,refresh:()=>{if(view==='preview'){stop();render();}}});
-const agenticStudio=new AgenticStudio({current,stop,t:translateText,refresh:()=>{if(view==='brief')render();},add:async(p,{preview=false}={})=>{projects.unshift(p);currentId=p.id;selected=0;position=0;save();if(preview)await audioStudio.hydrate([p]);go(preview?'preview':'scenes');}});
+const agenticStudio=new AgenticStudio({current,stop,t:translateText,refresh:()=>{if(view==='brief' && briefMode==='agents')render();},add:async(p,{preview=false}={})=>{projects.unshift(p);currentId=p.id;selected=0;position=0;save();if(preview)await audioStudio.hydrate([p]);go(preview?'preview':'scenes');}});
 const settings = () => current().audio || defaultAudio();
 function syncAudio(seek=false) { mixer.sync(current().id,position,totalDuration(current()),settings(),playing,seek); }
 function stop() { playing = false; cancelAnimationFrame(frame); mixer.pause(); document.querySelectorAll('#stage video').forEach(video=>video.pause()); }
 function go(next) { stop(); view = next; position = next==='scenes' && current() ? sceneStart(current(),selected)+.65 : 0; render(); }
+function resumeProject(){
+ const next=nextProjectTask(current());stop();
+ if(next.mode)briefMode=next.mode;
+ if(next.scene!==undefined)selected=next.scene;
+ if(next.tab)inspectorTab=next.tab;
+ go(next.view);
+}
 function field(label, key, value, options = {}) {
   const { scene = false, area = false, type = 'text' } = options;
   return `<label>${label}${area ? `<textarea rows="3" data-key="${key}" data-scene="${scene}" maxlength="3000">${esc(value)}</textarea>` : `<input type="${type}" data-key="${key}" data-scene="${scene}" value="${esc(value)}" ${type === 'number' ? 'min="1" max="60" step="1"' : 'maxlength="200"'}>`}</label>`;
@@ -48,15 +58,15 @@ function projectImage(project) {
   return imageUrls.get(scene.art.assetId) || `/api/image/jobs/${sourceImageJob(scene)}/file`;
 }
 function projectCard(project,index) {
-  const image=projectImage(project);
-  return `<button class="project-card" data-open="${esc(project.id)}"><div class="project-cover cover-${index%3} ${image?'has-cover':''}">${image?`<img src="${esc(image)}" alt="" loading="lazy">`:`<div class="cover-abstract" aria-hidden="true"><i></i><i></i><span>${String(index+1).padStart(2,'0')}</span></div>`}<span class="cover-number">PROYECTO ${String(index+1).padStart(2,'0')}</span><span class="cover-format">${project.format}</span><span class="cover-open" aria-hidden="true">↗</span></div><div class="project-info"><div class="project-title-row"><h3 data-user-content>${esc(project.name)}</h3><span class="tag">En desarrollo</span></div><p>${project.scenes.length} ${project.scenes.length===1?'escena':'escenas'}<b>·</b>${totalDuration(project)} s<b>·</b>${esc(project.locale)}</p></div></button>`;
+  const image=projectImage(project),next=nextProjectTask(project);
+  return `<button class="project-card" data-open="${esc(project.id)}"><div class="project-cover cover-${index%3} ${image?'has-cover':''}">${image?`<img src="${esc(image)}" alt="" loading="lazy">`:`<div class="cover-abstract" aria-hidden="true"><i></i><i></i><span>${String(index+1).padStart(2,'0')}</span></div>`}<span class="cover-number">PROYECTO ${String(index+1).padStart(2,'0')}</span><span class="cover-format">${project.format}</span><span class="cover-open" aria-hidden="true">↗</span></div><div class="project-info"><div class="project-title-row"><h3 data-user-content>${esc(project.name)}</h3><span class="tag">En desarrollo</span></div><p>${project.scenes.length} ${project.scenes.length===1?'escena':'escenas'}<b>·</b>${totalDuration(project)} s<b>·</b>${esc(project.locale)}</p><p class="project-next-step"><span>Siguiente:</span> <span>${esc(translateText(next.label))}</span></p></div></button>`;
 }
 function projectsPage(project) {
-  const image=project?projectImage(project):'';
+  const image=project?projectImage(project):'',next=project?nextProjectTask(project):null;
   const scenes=projects.reduce((sum,p)=>sum+p.scenes.length,0);
   return heading('TU ESPACIO DE PRODUCCIÓN','Tu estudio creativo.','El espacio donde tus ideas empiezan a tomar forma.','<button class="primary" data-action="create"><span aria-hidden="true">＋</span> Nuevo proyecto</button>')+`
   <section class="welcome">
-    <div class="welcome-copy"><span class="pill"><span></span> TU VISIÓN. TU DIRECCIÓN.</span><h2>Dirige la historia.<br><em>Cuida cada plano.</em></h2><p>Del primer briefing al último detalle.<br>Da forma a tus imágenes, encuentra el ritmo<br>y construye algo que merezca ser contado.</p><button class="light" data-action="${project?'continue':'create'}">${project?'Continuar en el estudio':'Crear mi primera historia'} <span aria-hidden="true">↗</span></button><div class="welcome-workflow"><span>01 <b>Briefing</b></span><i></i><span>02 <b>Dirección</b></span><i></i><span>03 <b>Producción</b></span></div></div>
+    <div class="welcome-copy"><span class="pill"><span></span> TU VISIÓN. TU DIRECCIÓN.</span><h2>Dirige la historia.<br><em>Cuida cada plano.</em></h2><p>Del primer briefing al último detalle.<br>Da forma a tus imágenes, encuentra el ritmo<br>y construye algo que merezca ser contado.</p><button class="light" data-action="${project?'continue':'create'}">${project?esc(translateText(next.label)):'Crear mi primera historia'} <span aria-hidden="true">↗</span></button>${next?`<p class="resume-reason">${esc(translateText(next.reason))}</p>`:''}<div class="welcome-workflow"><span>01 <b>Briefing</b></span><i></i><span>02 <b>Dirección</b></span><i></i><span>03 <b>Producción</b></span></div></div>
     <div class="hero-visual ${image?'has-image':''}" aria-hidden="true"><div class="hero-grid"></div><div class="hero-frame">${image?`<img src="${esc(image)}" alt="">`:'<div class="hero-placeholder"><span>tAI</span><small>IMAGINA EL SIGUIENTE PLANO</small></div>'}<div class="frame-corner tl"></div><div class="frame-corner tr"></div><div class="frame-corner bl"></div><div class="frame-corner br"></div><div class="hero-frame-top"><span>EN TU ESTUDIO</span><span>${esc(project?.format || '16:9')}</span></div><div class="hero-frame-bottom"><span data-user-content>${esc(project?.name || 'Tu próxima historia')}</span><span>↗</span></div></div><div class="hero-timeline"><span>01</span><i></i><i></i><i></i><b></b><span>03</span></div><span class="hero-side-label">IDEA → IMAGEN → MOVIMIENTO</span></div>
   </section>
   <div class="section-title projects-section-title"><div><p class="eyebrow">TU ARCHIVO CREATIVO</p><h2>Proyectos <span>${projects.length.toString().padStart(2,'0')}</span></h2></div><span class="muted">${scenes} escenas · guardadas en este dispositivo</span></div>
@@ -64,25 +74,33 @@ function projectsPage(project) {
 }
 function render() {
   if (!current() && view !== 'projects') view = 'projects';
-  document.body.dataset.view=view;
+  document.body.dataset.view=view;document.body.dataset.briefMode=briefMode;
   document.querySelectorAll('[data-view]').forEach(b => {b.classList.toggle('active', b.dataset.view === view);if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   document.querySelector('#breadcrumb').textContent = ({ projects:'Proyectos', brief:'Briefing', scenes:'Escenas', preview:'Vista previa' })[view];
   const p = current();
   if (view === 'projects') {
     app.innerHTML = projectsPage(p);
-    app.insertAdjacentHTML('afterbegin','<div class="import-project"><label class="secondary">Importar proyecto JSON<input type="file" accept="application/json,.json" data-project-import hidden></label><p class="field-note">Se crea una copia. Las referencias a medios necesitan los archivos originales en esta instalación.</p></div>');
+    app.insertAdjacentHTML('beforeend','<details class="import-project"><summary>Importar proyecto JSON</summary><label>Seleccionar proyecto JSON<input type="file" accept="application/json,.json" data-project-import></label><p class="field-note">Se crea una copia. Las referencias a medios necesitan los archivos originales en esta instalación.</p></details>');
   } else if (view === 'brief') {
-    app.innerHTML = heading('01 / DEFINE TU HISTORIA', 'Dale intención a tu idea.', 'Un buen vídeo empieza por saber qué quieres contar.') + `<div class="editor-layout"><section class="panel form-panel"><h2>Briefing del proyecto</h2>${field('Nombre del proyecto','name',p.name)}${field('¿Qué quieres comunicar?','objective',p.objective,{area:true})}${field('¿A quién te diriges?','audience',p.audience,{area:true})}<div class="two-col"><label>Formato<select data-key="format"><option ${p.format==='16:9'?'selected':''}>16:9</option><option ${p.format==='9:16'?'selected':''}>9:16</option></select></label><label>Idioma del proyecto<select data-key="locale"><option value="es-ES" ${p.locale==='es-ES'?'selected':''}>Español</option><option value="en-US" ${p.locale==='en-US'?'selected':''}>English</option></select></label></div><button class="primary" data-action="scenes">Diseñar las escenas →</button></section><aside class="tip-panel"><span>◇</span><h2>Empieza por el propósito.</h2><p>Piensa en una sola idea que tu audiencia deba recordar al terminar el vídeo.</p><hr><p><strong>Tu proyecto</strong><br>${p.scenes.length} escenas · ${totalDuration(p)} segundos<br>${p.format === '16:9' ? 'Horizontal' : 'Vertical'} · ${esc(p.locale)}</p><small>Puedes cambiar estos detalles durante la producción.</small></aside></div>`;
-    document.querySelector('.editor-layout').insertAdjacentHTML('beforebegin', agenticStudio.panel(p)+assistantPanel());
+    app.innerHTML = heading('01 / DEFINE TU HISTORIA', 'Dale intención a tu idea.', 'Un buen vídeo empieza por saber qué quieres contar.') + `<div class="editor-layout"><section class="panel form-panel"><h2>Briefing del proyecto</h2>${field('Nombre del proyecto','name',p.name)}${field('¿Qué quieres comunicar?','objective',p.objective,{area:true})}${field('¿A quién te diriges?','audience',p.audience,{area:true})}<details class="brief-format" data-disclosure="format"><summary>Formato e idioma</summary><div class="two-col"><label>Formato<select data-key="format"><option ${p.format==='16:9'?'selected':''}>16:9</option><option ${p.format==='9:16'?'selected':''}>9:16</option></select></label><label>Idioma del proyecto<select data-key="locale"><option value="es-ES" ${p.locale==='es-ES'?'selected':''}>Español</option><option value="en-US" ${p.locale==='en-US'?'selected':''}>English</option></select></label></div></details><button class="primary" data-action="scenes">Diseñar las escenas →</button></section><aside class="tip-panel"><span>◇</span><h2>Empieza por el propósito.</h2><p>Piensa en una sola idea que tu audiencia deba recordar al terminar el vídeo.</p><hr><p><strong>Tu proyecto</strong><br>${p.scenes.length} escenas · ${totalDuration(p)} segundos<br>${p.format === '16:9' ? 'Horizontal' : 'Vertical'} · ${esc(p.locale)}</p><small>Puedes cambiar estos detalles durante la producción.</small></aside></div>`;
+    const title=heading('01 / DEFINE TU HISTORIA', 'Dale intención a tu idea.', 'Un buen vídeo empieza por saber qué quieres contar.');
+    const modePicker=`<div class="brief-mode-picker" role="group" aria-label="Forma de preparar la historia"><button data-brief-mode="project" class="${briefMode==='project'?'active':''}" aria-pressed="${briefMode==='project'}">Mi idea</button><button data-brief-mode="agents" class="${briefMode==='agents'?'active':''}" aria-pressed="${briefMode==='agents'}">Equipo creativo · Piloto</button></div>`;
+    if(briefMode==='agents')app.innerHTML=title+modePicker+agenticStudio.panel(p);
+    else{
+     app.querySelector('.page-heading').insertAdjacentHTML('afterend',modePicker);
+     document.querySelector('.editor-layout').insertAdjacentHTML('afterend',`<details class="optional-assistant" data-disclosure="assistant" ${assistant().busy || assistant().proposal?'open':''}><summary>Ayúdame a desarrollar la idea</summary>${assistantPanel()}</details>`);
+    }
+
   } else if (view === 'scenes') {
     selected = Math.min(selected, p.scenes.length - 1);
     app.innerHTML=heading('ESTUDIO DE PRODUCCIÓN', 'Construye tu próxima escena.', `<span data-user-content>${esc(p.name)}</span>`, '<button class="primary" data-action="preview">Vista de producción ↗</button>')+sceneEditor(p);
     draw();
   } else {
     app.innerHTML = heading('03 / EXPLORA EL RESULTADO', 'Dirige el ritmo de tu historia.', `<span data-user-content>${esc(p.name)}</span>`, '<div class="export-actions"><button class="secondary" data-action="download">↓ Descargar proyecto JSON</button><button class="primary" data-action="export-draft">↓ Exportar borrador WebM</button></div>') + `${studioPlayer(p)}<div class="production-status"><article><span class="status-dot ready"></span><div><strong>Vista previa animada</strong><p>Plantilla local · Audio importable</p></div></article><article><span class="status-dot"></span><div><strong>Voz y música por API</strong><p>ElevenLabs vía Runway · Revisión humana</p></div></article><article><span class="status-dot"></span><div><strong>Exportación de borrador</strong><p>WebM y MP4 local · Composición simplificada</p></div></article></div><p class="field-note">El JSON conserva el proyecto editable. El borrador WebM reúne las escenas y el audio cargado con una composición simplificada; no reproduce exactamente las plantillas de la vista previa. Hasta 120 segundos, en tiempo real y con esta pestaña visible.</p>`;
-    document.querySelector('.studio-player').insertAdjacentHTML('afterend', audioPanel(p));
+    document.querySelector('.studio-player').insertAdjacentHTML('afterend', `<details class="optional-audio" data-disclosure="audio"><summary>Ajustar voz y música</summary>${audioPanel(p)}</details>`);
     draw();
   }
+  document.querySelectorAll('details[data-disclosure]').forEach(el=>{const key=currentId+':'+el.dataset.disclosure;if(disclosureStates.has(key))el.open=disclosureStates.get(key);});
   localize(document);
   audioStudio.controls();
   if (storageBlocked) notify('No se pudieron leer los datos locales. Trabajas con un ejemplo temporal; descarga tus cambios para conservarlos.');
@@ -201,7 +219,7 @@ function assistantPanel() {
 function proposalPanel(p) {
   return `<section class="proposal"><p class="eyebrow">PROPUESTA · PENDIENTE DE TU REVISIÓN</p><h3 data-user-content>${esc(p.name)}</h3><p data-user-content>${esc(p.objective)}</p><p><strong>Público:</strong> <span data-user-content>${esc(p.audience)}</span></p>${p.scenes.map((s,i)=>`<article><h4>${i+1}. <span data-user-content>${esc(s.title)}</span> <small>${s.duration} s</small></h4><p data-user-content>${esc(s.narration)}</p><dl>${[['subject','Sujeto'],['action','Acción'],['style','Estilo'],['camera','Encuadre'],['light','Luz']].map(([key,label])=>`<dt>${label}</dt><dd data-user-content>${esc(s[key])}</dd>`).join('')}</dl></article>`).join('')}<p><strong>Dirección musical:</strong> <span data-user-content>${esc(p.musicPrompt)}</span></p>${p.assumptions.length?`<h4>Supuestos para revisar</h4><ul>${p.assumptions.map(v=>`<li data-user-content>${esc(v)}</li>`).join('')}</ul>`:''}${p.questions.length?`<h4>Preguntas abiertas</h4><ul>${p.questions.map(v=>`<li data-user-content>${esc(v)}</li>`).join('')}</ul>`:''}<p class="field-note">Aplicar sustituye el briefing y las escenas actuales. Puedes deshacer esta aplicación mientras mantengas abierta la página. Después podrás editar cada campo.</p><div class="assistant-actions"><button class="primary" data-action="apply-brief">Aplicar propuesta</button><button class="secondary" data-action="discard-brief">Descartar propuesta</button></div></section>`;
 }
-function refreshAssistant(id) {if(currentId===id && view==='brief')render();}
+function refreshAssistant(id) {if(currentId===id && view==='brief' && briefMode==='project')render();}
 async function assistantAction(action) {
   const a=assistant(),id=currentId;
   const input=assistantInput();a.error='';
@@ -253,21 +271,23 @@ function tick(now) {
   if (position >= totalDuration(current())) { stop(); updatePlay(); } else frame = requestAnimationFrame(tick);
 }
 function updatePlay() { const b=document.querySelector('#play-button'); b.textContent=playing?'Ⅱ':'▶'; b.setAttribute('aria-label',translateText(playing?'Pausar':'Reproducir')); }
+document.addEventListener('click',event=>{const summary=event.target.closest('summary'),el=summary?.parentElement;if(el?.matches('details[data-disclosure]'))disclosureStates.set(currentId+':'+el.dataset.disclosure,!el.open);});
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if(b.dataset.briefMode){stop();briefMode=b.dataset.briefMode;render();return;}
   if(b.dataset.animation){animationAction(b.dataset.animation);return;}
   if(b.dataset.inspector){stop();inspectorTab=b.dataset.inspector;render();return;}
   if(b.dataset.artAction){artAction(b.dataset.artAction);return;}
   if (b.dataset.audioRemove) { stop(); mixer.remove(current().id,b.dataset.audioRemove);if(current().audio)delete current().audio[`${b.dataset.audioRemove}JobId`];touch();render(); return; }
   if (b.dataset.view) return go(b.dataset.view);
-  if (b.dataset.open) { currentId=b.dataset.open; selected=0; return go('brief'); }
+  if (b.dataset.open) { currentId=b.dataset.open; selected=0;return resumeProject(); }
   if (b.dataset.select !== undefined) { stop();selected=Number(b.dataset.select);position=sceneStart(current(),selected)+.65;return render(); }
   if(b.dataset.timelineScene!==undefined){stop();const index=Number(b.dataset.timelineScene);position=sceneStart(current(),index)+.01;if(view==='scenes'){selected=index;render();}else{draw();updatePlay();}syncAudio(true);return;}
   if(b.dataset.template || b.dataset.palette){stop();const scene=current().scenes[selected];scene.visual=visualSettings(scene,selected);if(b.dataset.template)scene.visual.template=b.dataset.template;if(b.dataset.palette)scene.visual.palette=b.dataset.palette;position=sceneStart(current(),selected)+Math.min(1.2,scene.duration*.5);touch();render();return;}
   const action=b.dataset.action;
   if(['connect-llm','generate-brief','apply-brief','discard-brief','download-prompt','review-json','undo-brief'].includes(action)) {assistantAction(action);return;}
   if (action==='create') { const p=createProject(); projects.unshift(p); currentId=p.id; selected=0; save(); go('brief'); }
-  if (action==='continue') go('scenes');
+  if (action==='continue') return resumeProject();
   if (action==='scenes' || action==='preview') go(action);
   if(action==='move-left' || action==='move-right'){const next=selected+(action==='move-left'?-1:1);if(next>=0 && next<current().scenes.length){stop();const scenes=current().scenes;[scenes[selected],scenes[next]]=[scenes[next],scenes[selected]];selected=next;position=sceneStart(current(),selected)+.65;touch();render();}return;}
   if (action==='add' && current().scenes.length<50) { current().scenes.push(newScene()); selected=current().scenes.length-1;position=sceneStart(current(),selected)+.65;stop(); touch(); render(); }
@@ -342,8 +362,16 @@ async function exportDraft(){
  dialog.addEventListener('cancel',event=>{if(exporting){event.preventDefault();controller.abort();}});
  dialog.addEventListener('close',()=>{if(resultUrl)URL.revokeObjectURL(resultUrl);if(mp4Url)URL.revokeObjectURL(mp4Url);dialog.remove();},{once:true});
  const status=dialog.querySelector('#export-status');
+ dialog.querySelector('canvas').hidden=true;dialog.querySelector('.export-progress').hidden=true;
  try{
   const tracks=['voice','music'].map(kind=>{const track=mixer.get(project.id,kind);return track?{kind,url:track.url}:null;});
+  const report=await inspectExport(project,{signal:controller.signal,getTrack:kind=>mixer.get(project.id,kind)});
+  status.textContent=translateText(report.blockers.length?'Revisa los recursos indicados antes de exportar.':'Revisa el resumen e inicia la exportación cuando quieras.');
+  if(!await confirmExport(report,{dialog,signal:controller.signal,translate:translateText,onFix:issue=>{
+   if(issue.fix==='audio'){disclosureStates.set(project.id+':audio',true);go('preview');audioStudio.hydrate([current()]);}
+   else{selected=issue.scene || 0;inspectorTab=issue.tab || 'photo';go('scenes');}
+  }}))return;
+  dialog.querySelector('canvas').hidden=false;dialog.querySelector('.export-progress').hidden=false;
   const result=await recordDraft(project,{canvas:dialog.querySelector('canvas'),tracks,signal:controller.signal,onProgress:progress=>{
    dialog.querySelector('progress').value=progress;dialog.querySelector('output').textContent=`${Math.round(progress*100)} %`;
    if(status.dataset.recording!=='true'){status.dataset.recording='true';status.textContent=translateText('Grabando el borrador…');}

@@ -21,7 +21,7 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Area | Available functionality |
 |---|---|
 | Presentation | Bilingual cinematic home, experiment gallery and workflow introduction; new coastal hero and a complete film with sound on demand. |
-| Interface | Spanish and English, dark mode and a saved browser preference; separate from the project language. |
+| Interface | Spanish and English; light, dark or system appearance with a saved browser preference, separate from the project language. |
 | Projects | Create projects with an objective, audience, language and landscape or portrait format. |
 | Agentic preproduction | LangGraph pilot for briefing, scripting and visual direction through Ollama, with versioned edits, editorial warnings, a live workflow map, SQLite checkpoints and a new project output. Fictional scenarios, followed by supervised media production with per-operation approval. |
 | Briefing | Draft briefs and scenes with Ollama; review proposals before applying them. |
@@ -103,7 +103,7 @@ Under **Scenes → Imagen / IA**, prepare the prompt, choose a provider and use 
 
 ### Try the local agentic workflow
 
-Open a project and go to **Briefing → Agentic preproduction**. Connect Ollama, select an installed model and a fictional scenario, and start the workflow. Review each proposal and approve to continue. At the end, “Create a project from the proposal” adds a new editable project without media and preserves the original.
+Open a project and go to **Briefing → Creative team · Pilot**. Connect Ollama, select an installed model and a fictional scenario, and start the workflow. Review each proposal and approve to continue. At the end, “Create a project from the proposal” adds a new editable project without media and preserves the original.
 
 Checkpoints live under `outputs/agentic/`, excluded from Git. No paid API keys are needed for this pilot. It exercises workflow and recovery; local model proposals may need creative corrections.
 
@@ -215,7 +215,7 @@ npm run check
 npm test
 ```
 
-**108 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**121 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
@@ -228,6 +228,14 @@ npm test
 - Existing Cristina and Aaron Abad samples let you explore voices from Spain without generating new audio. Connecting these voices to synthesis remains pending; selecting Spanish does not guarantee a Peninsular accent.
 - Scene-aligned narration, timed subtitles, talking people and full orchestration are pending. VoiceStudio and HyperFrames remain experimental directions.
 - There is no remote cancellation, automatic invoice reconciliation or guarantee of face consistency between shots. A polling failure does not prove that the remote job has stopped.
+
+Use **Appearance** in the header to choose **Dark / Light / System**. The choice is shared by the home and studio; it does not change the video design. [Design and usability review limits (Spanish)](docs/architecture/016-apariencia-usabilidad.md).
+
+Under **Briefing → My idea**, only essential fields are shown; help and settings open on demand. **Creative team · Pilot** keeps the agent workflow in a separate view. [Workflow simplification (Spanish)](docs/architecture/017-divulgacion-progresiva.md).
+
+In Projects, every card shows and opens its suggested next step: complete the idea, review a scene, add its image or review the film. This is navigation guidance, not a quality or file-availability certificate. [Contextual continuation (Spanish)](docs/architecture/018-continuacion-contextual.md).
+
+Before recording a draft, export checks applied media and loaded tracks. Missing, muted or overlong voiceover produces review notices; unavailable resources link back to the relevant scene or audio. [Export checks (Spanish)](docs/architecture/019-comprobacion-exportacion.md).
 
 ## Documentation
 

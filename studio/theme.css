@@ -1,0 +1,71 @@
+/* Shared appearance controls. The creative canvas keeps its own art direction. */
+.theme-picker{display:flex;align-items:center;gap:7px;margin:0;padding:0 10px;border:1px solid #ffffff25;border-radius:6px;background:#17181e;color:#bfb5d0;flex-shrink:0}.theme-picker>span[aria-hidden]{font-size:17px}.theme-picker select,.header-actions .theme-picker select{width:auto;min-height:36px;margin:0;padding:6px 4px;background:transparent;color:inherit;border:0;font-size:12px;line-height:1.5}.theme-picker select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.theme-picker select option{background:#17181e;color:#eeeaf4}.header-actions{flex-wrap:wrap}.studio-page header{min-height:65px;height:auto;padding-block:12px;gap:12px}.studio-page .breadcrumb{flex-shrink:0}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f4f8;--surface:#fff;--surface-raised:#eeeaf3;--ink:#252332;--muted:#656071;--gold:#65428d;--accent:#65428d;--accent-soft:#eee6f8;--line:#ded9e6;--dark:#f5f4f8;color:var(--ink);background:var(--bg)}
+[data-theme=light] body{color:var(--ink);background:var(--bg)}
+[data-theme=light] .studio-page :is(.sidebar,.shell>header,.panel,.scene-inspector,.project-card,.production-status article,.audio-track,.export-dialog){background:var(--surface);border-color:var(--line);color:var(--ink)}
+[data-theme=light] .studio-page :is(h1,.section-title h2,.form-panel h2,.project-info h3,.inspector-top h2,.visual-settings h3,.art-direction h3,.art-direction h4,.generation-box h4,.animation-box h4,.audio-track h3){color:var(--ink)}
+[data-theme=light] .studio-page :is(label,summary,.static-field,.palette-row>span,.track-name,.breadcrumb,#breadcrumb,nav button,.home-link,footer,.brand-name,.workspace>span:not(.workspace-icon):not(.workspace-chevron),.scene-rail strong){color:#484151}
+[data-theme=light] .studio-page :is(.field-note,.eyebrow,.muted,.sidebar-note,.sidebar-note p,.project-info p,.new-card small,.workspace small,.brand-name small,footer small,.preview-meta,.production-status p,.audio-track p,.job-reference,.scene-rail small,.inspector-next>span,.bottom-note,.studio-version){color:var(--muted)}
+[data-theme=light] .studio-page :is(.workspace,.tip-panel,.proposal,.generation-box,.animation-box,.art-direction,.shot-proposal,.agentic-editor,.agentic-stage,.scene-rail button,.new-card,.preview-panel,.visual-settings,.template-choice,.palette-choice,.audio-options,.api-audio-card){background:#f7f5fa;border-color:var(--line);color:var(--ink)}
+[data-theme=light] .studio-page :is(.proposal article,.inspector-content .art-direction){background:var(--surface);border-color:var(--line)}
+[data-theme=light] .studio-page :is(input:not([type=range]),select,textarea,.art-direction select,.art-direction textarea,.art-direction input:not([type=range])){background:#fff;color:#30283b;border-color:#cbc3d5}
+[data-theme=light] .studio-page :is(input,textarea)::placeholder{color:#777080}
+[data-theme=light] .studio-page :is(.secondary,.text-button,.upload-label,.tag-inline,.palette-choice,.template-choice strong){background:#f6f2fa;color:#60437f;border-color:#d6c9e6}
+[data-theme=light] .studio-page :is(.secondary,.text-button,.upload-label):hover{background:#ece3f4;color:#442960;border-color:#9271b5}
+[data-theme=light] .studio-page .primary{background:#65428d;color:#fff;box-shadow:none}[data-theme=light] .studio-page .primary:hover{background:#50316f}
+[data-theme=light] .studio-page :is(nav button.active,.scene-rail button.selected,.inspector-tabs button.active,.palette-choice.chosen,.template-choice.chosen){background:#eee5f7;color:#58327b;border-color:#b8a1cf}
+[data-theme=light] .studio-page :is(nav button:hover,.scene-rail button:hover,.new-card:hover){background:#f0eaf6;color:#4f326c}
+[data-theme=light] .studio-page :is(.local-badge,.tag,.avatar,.workspace-icon,.language-picker,.theme-picker){background:#f1edf6;border-color:var(--line);color:#5d496e}
+[data-theme=light] .studio-page .language-picker select,[data-theme=light] .studio-page .theme-picker select{background:transparent;color:#4d3e61;border:0}
+[data-theme=light] .studio-page :is(details,.image-import,.visual-settings,.inspector-tabs,footer){border-color:var(--line)}
+[data-theme=light] .studio-page .brand-mark{background:#65428d;border-color:#65428d}
+[data-theme=light] .studio-page .brand-mark span{color:#ebdfff}
+[data-theme=light] .studio-page .tip-panel :is(h2,p,small),[data-theme=light] .studio-page .agentic-quality :is(strong,small){color:#665471}
+[data-theme=light] .studio-page :is(.agentic-status,.generation-message,.agentic-scene span,.agentic-editor legend,.connection-dot){color:#65428d}
+[data-theme=light] .studio-page .agentic-stage.is-current{border-color:#a88abf}
+[data-theme=light] .studio-page .welcome{background:#eeebf4;border-color:#d8d0e3;box-shadow:0 8px 26px #49325708}
+[data-theme=light] .studio-page .welcome h2{color:#30253c}[data-theme=light] .studio-page .welcome em{color:#70508e}[data-theme=light] .studio-page .welcome p{color:#685e74}[data-theme=light] .studio-page .pill{color:#624779;background:#ffffff8c;border-color:#c9b9d8}[data-theme=light] .studio-page .welcome-workflow,[data-theme=light] .studio-page .welcome-workflow b{color:#705e7e}
+/* Agent states remain distinct in either interface theme. */
+[data-theme=light] .agent-flow{background:radial-gradient(ellipse at 5% 0%,#8d6ac80c,transparent 65%),#fff;border-color:#d8cde4}
+[data-theme=light] .agent-flow :is(.agent-orchestrator strong,.agent-flow-heading h3,.agent-flow-node h4){color:#342742}
+[data-theme=light] .agent-flow :is(.agent-flow-heading p,.agent-flow-kicker,.agent-flow-count>span,.agent-flow-node p,.agent-flow-handoff p,.agent-flow-production>p,.agent-media-chip>span){color:#6e617a}
+[data-theme=light] .agent-flow-count>b,[data-theme=light] .agent-flow-count b span{color:#684887}
+[data-theme=light] .agent-flow-node{background:#f7f5fa;border-color:#e1dae9;color:#74677f}
+[data-theme=light] .agent-flow-node:not(:last-child):after{background:#d4c6df}
+[data-theme=light] .agent-node-icon{background:#fff;border-color:#d8cde4}
+[data-theme=light] .agent-node-state{background:#eee9f3;color:#665672}
+[data-theme=light] .agent-flow-node.is-working{background:#f2eafb;border-color:#a27bc5;color:#65428d;box-shadow:0 0 25px #9662e810}
+[data-theme=light] .agent-flow-node.is-working :is(h4,.agent-node-icon,.agent-node-state){color:#603586}
+[data-theme=light] .agent-flow-node.is-review{background:#fff8e9;border-color:#c9a860}
+[data-theme=light] .agent-flow-node.is-review :is(.agent-node-icon,.agent-node-state){background:#fff0d4;color:#805d14}
+[data-theme=light] .agent-flow-node.is-approved{background:#eff8f2;border-color:#9cbeaa}
+[data-theme=light] .agent-flow-node.is-approved :is(.agent-node-icon,.agent-node-state){color:#316647;background:#e6f3eb}
+[data-theme=light] .agent-flow-node.is-stopped{border-color:#bf8b8b}[data-theme=light] .agent-flow-node.is-stopped .agent-node-state{color:#8e3939;background:#fff0f0}
+[data-theme=light] .agent-flow :is(.agent-flow-handoff,.agent-flow-production,.agent-media-chip){border-color:#e1d8e9}
+[data-theme=light] .agent-media-chip b{color:#594369}
+[data-theme=light] .agent-orchestrator-mark{color:#68418d;border-color:#bda4d4}
+/* Home: keep film, photographic overlays and the player cinematic. */
+[data-theme=light] .home-page :is(.model-ribbon,.models-section,.workflow-panel,.closing){background:#eeebf4;border-color:var(--line)}
+[data-theme=light] .home-page :is(.model-card,.workflow-copy){background:#ffffff80}
+[data-theme=light] .home-page :is(.model-symbol,.text-link){color:#65428d}
+[data-theme=light] .home-page .cinema,[data-theme=light] .home-page .navigation,[data-theme=light] .home-page .showcase-card{color:#f2f1f5}
+[data-theme=light] .home-page .cinema :is(.eyebrow,.dot,.live-dot,h1 em){--accent:#c5b7f5}
+[data-theme=light] .home-page .button{background:#65428d;color:#fff}
+[data-theme=light] .home-page .navigation .button,[data-theme=light] .home-page .cinema .button{background:#c5b7f5;color:#211a30}
+[data-theme=light] .home-page .model-symbol{color:#65428d}
+[data-theme=light] .theme-picker select option{background:#fff;color:#30283b}
+@media(max-width:760px){.studio-page header{padding:10px 20px;align-items:flex-start;flex-wrap:wrap}.header-actions{gap:7px}.theme-picker{padding-inline:6px}.theme-picker select,.header-actions .theme-picker select{font-size:11px;min-height:34px}.home-page .navigation{flex-wrap:wrap}.home-page .nav-actions{margin-left:auto;gap:6px}.home-page .nav-actions .button{font-size:10px;padding-inline:9px}}
+
+.import-project{margin-top:24px;padding-top:16px}.import-project>summary{margin-bottom:0;font-size:12px}.import-project[open]>summary{margin-bottom:18px}.import-project>label{max-width:520px}.import-project .field-note{margin-top:12px}
+
+/* Progressive disclosure keeps one task in focus. */
+.brief-mode-picker{display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);width:fit-content;margin:0 0 24px}.brief-mode-picker button{background:transparent;color:var(--muted);padding:11px 17px;border-radius:6px;font-size:13px;min-height:42px}.brief-mode-picker button.active{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px #a88abf35}
+body[data-view=brief][data-brief-mode=project] .editor-layout{grid-template-columns:1fr;max-width:760px}body[data-view=brief][data-brief-mode=project] .tip-panel{display:none}.brief-format{margin:8px 0 24px}.brief-format summary{margin-bottom:0;font-size:12px}.brief-format[open] summary{margin-bottom:20px}.optional-assistant{max-width:760px;margin-top:24px;padding-top:20px}.optional-assistant>summary,.optional-audio>summary{font-size:13px;margin:0;padding:7px 0}.optional-assistant .assistant-panel{margin-top:20px}.optional-audio{margin-block:24px}.optional-audio[open]>summary{margin-bottom:20px}
+.agentic-panel{padding:24px}.agentic-panel>.section-title{margin-top:0}.agentic-setup{margin-block:22px;border:1px solid var(--line);padding:14px 18px;border-radius:8px}.agentic-setup>summary{margin:0;font-size:12px}.agentic-setup[open]>summary{margin-bottom:22px}.agentic-stages-focused{display:flex;flex-direction:column;gap:12px}.agentic-stages-focused>.agentic-stage{width:100%}.agentic-past{padding:12px 18px}.agentic-past>summary{margin:0}.agentic-past>summary span{display:inline;font-size:11px}.agentic-past[open]>summary{margin-bottom:18px}.agentic-stage.is-current{padding:24px}.agentic-stage.is-current h4{font-size:20px}.agentic-stage.is-current p{font-size:13px}.agentic-panel .agent-flow{padding:20px;margin-block:22px}.agentic-panel .agent-node-top{margin-bottom:13px}.agentic-panel .agent-flow-node{padding:15px}.agentic-panel .agent-flow-node p{margin-bottom:12px}.agentic-panel .agent-flow-heading{margin:20px 0}.agentic-panel .agent-flow-heading h3{font-size:22px}.agentic-panel .agent-flow-handoff{margin-top:16px;padding-top:12px}.media-content{white-space:pre-wrap}
+@media(max-width:580px){.brief-mode-picker{width:100%}.brief-mode-picker button{flex:1;padding-inline:9px;font-size:12px}.agentic-panel{padding:18px}.agentic-stage.is-current{padding:18px}}
+
+.media-new-operation{margin-block:20px;padding:14px 0}.media-new-operation>summary{margin-bottom:0;font-size:13px}.media-new-operation[open]>summary{margin-bottom:20px}.assembly-waiting{padding-top:22px;border-top:1px solid var(--line);margin-top:24px}.assembly-waiting h3{font-size:15px}.assembly-waiting p{font-size:12px;color:var(--muted)}
+
+.project-info .project-next-step{margin-top:11px;color:var(--accent);font-size:11px;line-height:1.6}.project-next-step>span:first-child{color:var(--muted);margin-right:4px}.welcome .resume-reason{font-size:11px;line-height:1.7;max-width:330px;margin:12px 0 0;color:var(--muted)}
+
+.export-check{border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:20px;background:var(--surface)}.export-check h3{font-size:17px;margin-bottom:12px}.export-check p{font-size:13px;line-height:1.75}.export-check>div{border-top:1px solid var(--line);padding:12px 0}.export-check .export-warning{border-left:3px solid #b99350;padding-left:13px;color:var(--ink)}.export-check>.primary{margin-top:16px}.export-dialog canvas[hidden],.export-dialog .export-progress[hidden]{display:none}
