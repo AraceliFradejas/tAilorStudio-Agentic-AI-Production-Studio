@@ -1,0 +1,38 @@
+const esc=value=>String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={queued:'Copia pendiente',saving:'Guardando copia…',saved:'Copia actualizada',offline:'Solo en navegador',conflict:'Revisar copias',error:'Revisar copia local'};
+const ackKey='tailorstudio.history-revisions.v1';
+export class ProjectHistory{
+ constructor(hooks){this.h=hooks;this.entries=new Map();try{const value=JSON.parse(localStorage.getItem(ackKey) || '{}');this.acks=value && !Array.isArray(value) && typeof value==='object'?value:{};}catch{this.acks={};}}
+ async request(path,body){try{const response=await fetch('/api/project-history'+path,{...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(8000)});const data=await response.json();if(!response.ok){const error=new Error(data.error || 'No se pudo consultar el historial.');error.status=response.status;throw error;}return data;}catch(error){if(error.status)throw error;throw new Error('No se pudo conectar con el servidor local.');}}
+
+ entry(project){if(!this.entries.has(project.id))this.entries.set(project.id,{id:project.id,desired:JSON.stringify(project),acked:null,base:Number.isInteger(this.acks[project.id])?this.acks[project.id]:0,status:'queued',initialized:false,lastSaved:0});return this.entries.get(project.id);}
+ schedule(projects){for(const project of projects){const s=this.entry(project);s.desired=JSON.stringify(project);if(s.desired===s.acked || s.status==='conflict')continue;if(!s.active){s.status='queued';clearTimeout(s.timer);s.timer=setTimeout(()=>this.pump(s),Math.max(1500,15000-(Date.now()-s.lastSaved)));}}this.updateBadge();}
+ acknowledge(s,revision,payload){s.base=revision;s.acked=payload;s.error='';s.lastSaved=Date.now();this.acks[s.id]=revision;try{const current=JSON.parse(localStorage.getItem(ackKey) || '{}');const merged=current && typeof current==='object' && !Array.isArray(current)?current:{};merged[s.id]=revision;localStorage.setItem(ackKey,JSON.stringify(merged));this.acks=merged;}catch{}}
+ async pump(s){
+  if(s.active)return s.active;if(s.desired===s.acked){s.status='saved';this.updateBadge();return;}s.status='saving';this.updateBadge();
+  s.active=(async()=>{const payload=s.desired;
+   try{
+    if(!s.initialized){try{const latest=await this.request('/'+s.id);if(JSON.stringify(latest.project)===payload){this.acknowledge(s,latest.revision,payload);s.initialized=true;return;}if(latest.revision!==s.base){const error=new Error('Hay otra versión guardada. Revisa las copias antes de continuar.');error.status=409;throw error;}}catch(error){if(error.status!==404)throw error;s.base=0;}s.initialized=true;}
+    const result=await this.request(`/${s.id}/versions`,{baseRevision:s.base,project:JSON.parse(payload)});this.acknowledge(s,result.revision,payload);s.error='';
+   }catch(error){s.initialized=false;s.status=error.status===409?'conflict':error.status?'error':'offline';s.error=error.message;}
+   finally{s.active=null;if(s.status==='saving')s.status=s.desired===s.acked?'saved':'queued';this.updateBadge();if(s.status==='queued'){clearTimeout(s.timer);s.timer=setTimeout(()=>this.pump(s),15000);}}
+  })();return s.active;
+ }
+ updateBadge(){const badge=document.querySelector('[data-history-open]'),span=document.querySelector('[data-history-status]');if(!badge || !span)return;const s=this.entries.get(this.h.current()?.id);badge.dataset.backupState=s?.status || 'queued';span.textContent=this.h.t(labels[s?.status] || 'Copias locales');}
+ async saveNow(project){const s=this.entry(project);s.desired=JSON.stringify(project);clearTimeout(s.timer);if(!s.active){s.initialized=false;s.acked=null;}await this.pump(s);if(s.desired!==s.acked && !['conflict','offline','error'].includes(s.status)){clearTimeout(s.timer);await this.pump(s);}return s;}
+ async open(){
+  const dialog=document.createElement('dialog');dialog.className='history-dialog';dialog.setAttribute('aria-labelledby','history-title');let selected=this.h.current()?.id,closed=false;
+  dialog.innerHTML=`<div class="library-heading"><div><p class="eyebrow">COPIAS DEL PROYECTO</p><h2 id="history-title">Vuelve a una versión anterior</h2></div><button class="secondary" data-history-close>Cerrar</button></div><p class="field-note">Copias del proyecto editable en este servidor local. Los archivos de imagen, vídeo y audio no se empaquetan. Recuperar crea un proyecto nuevo.</p><div class="history-actions"><button class="secondary" data-history-save>Guardar copia actual</button>${this.h.current()?'<button class="text-button" data-action="download">Descargar proyecto JSON</button><button class="text-button" data-history-fork>Conservar mi versión como copia nueva</button>':''}</div><p data-history-message role="status"></p><label>Proyecto guardado<select data-history-select></select></label><div class="history-versions"></div>`;
+  document.body.append(dialog);this.h.localize(dialog);dialog.showModal();const message=dialog.querySelector('[data-history-message]'),picker=dialog.querySelector('[data-history-select]'),versions=dialog.querySelector('.history-versions'),saveButton=dialog.querySelector('[data-history-save]');saveButton.disabled=!this.h.current();
+  dialog.querySelector('[data-history-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{closed=true;dialog.remove();},{once:true});
+  async function showVersions(owner){const id=selected,data=await owner.request(`/${id}/versions`);if(closed || id!==selected)return;versions.innerHTML=data.versions.length?data.versions.map(v=>`<article><div><strong data-user-content>${esc(v.name)}</strong><p><span>Versión</span> ${v.revision} · <span data-user-content>${esc(new Date(v.savedAt).toLocaleString(document.documentElement.lang))}</span></p></div><button class="secondary" data-history-id="${id}" data-history-recover="${v.revision}">Recuperar como copia</button></article>`).join(''):'<p>Todavía no hay versiones guardadas.</p>';owner.h.localize(versions);}
+  const load=async()=>{try{const data=await this.request('');if(closed)return;picker.innerHTML=data.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');if(!data.projects.some(p=>p.id===selected))selected=data.projects[0]?.id;if(selected){picker.value=selected;await showVersions(this);}else versions.textContent=this.h.t('Todavía no hay versiones guardadas.');const state=this.entries.get(this.h.current()?.id);message.textContent=state?.error?this.h.t(state.error):this.h.t('Recuperar conserva el proyecto actual.');}catch(error){if(!closed)message.textContent=this.h.t(error.message);}};
+  picker.onchange=async()=>{selected=picker.value;try{await showVersions(this);}catch(error){message.textContent=this.h.t(error.message);}};
+  saveButton.onclick=async()=>{saveButton.disabled=true;message.textContent=this.h.t('Guardando copia…');try{const state=await this.saveNow(this.h.current());message.textContent=this.h.t(state.error || 'Copia actualizada');await load();}finally{if(!closed)saveButton.disabled=false;}};
+  dialog.addEventListener('click',async event=>{const b=event.target.closest('button');if(!b)return;
+   if(b.hasAttribute('data-history-fork')){try{await this.h.recover(structuredClone(this.h.current()));dialog.close();}catch(error){message.textContent=this.h.t(error.message);}return;}
+   if(b.dataset.historyRecover){b.disabled=true;try{const data=await this.request(`/${b.dataset.historyId}/versions/${b.dataset.historyRecover}`);if(closed)return;await this.h.recover(data.project);dialog.close();}catch(error){if(!closed){message.textContent=this.h.t(error.message);b.disabled=false;}}}
+  });
+  await load();return dialog;
+ }
+}

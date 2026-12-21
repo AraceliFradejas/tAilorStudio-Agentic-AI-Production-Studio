@@ -135,3 +135,7 @@ La autora pidió ambos modos: narración sincronizada con escenas/subtítulos y 
 Ya se pueden preparar y autorizar operaciones de imagen, voz, música y comparación de vídeo desde un recorrido aprobado. El controlador de medios persiste estados y reservas; no concede herramientas al LLM ni automatiza el montaje. Las rutas manuales no están cubiertas por él. Véase [arquitectura 014](../architecture/014-produccion-supervisada.md).
 
 El [montaje revisado](../architecture/015-montaje-revisado.md) ya conecta los medios aceptados con una copia del proyecto, vista previa, mezclador y exportación existente. La sincronización fina y una nueva prueba audiovisual completa siguen pendientes.
+
+## Historial de proyectos local
+
+Las [copias versionadas de proyectos](../architecture/021-historial-proyectos.md) ya se guardan en SQLite local, con recuperación como proyecto nuevo y protección de revisión entre pestañas. No incluyen archivos de medios ni constituyen persistencia multiusuario con propiedad o copia externa. La fase de identidad y almacenamiento remoto sigue pendiente.

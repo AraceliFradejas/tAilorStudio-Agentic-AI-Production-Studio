@@ -200,6 +200,7 @@ El objetivo de esta separación es mantener intención, coherencia, trazabilidad
 | Dato | Ubicación y alcance |
 | --- | --- |
 | Proyectos y preferencias | localStorage del navegador y origen actuales. |
+| Copias de proyectos | Versiones del JSON en SQLite local; no incluyen archivos de medios. |
 | Imágenes importadas | IndexedDB del navegador. |
 | Imágenes, vídeos y audios generados | Disco del servidor local, dentro de `outputs/`. |
 | Candidatos y audios generados aplicados | Referencias a trabajos guardadas en el proyecto. |
@@ -246,7 +247,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 121 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 135 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -410,3 +411,11 @@ Las tarjetas y la acción principal muestran el siguiente paso según el conteni
 ### Comprobación de exportación y validación audiovisual
 
 La exportación comprueba recursos, pistas y duración antes de grabar. Las consultas HEAD al servidor verifican metadatos y archivos sin llamar a proveedores ni leer bytes completos. Se ofrecen acciones para corregir y avisos explícitos para locución ausente, silenciada o demasiado larga. Nueve pruebas nuevas elevan el total a 121. En Chrome se reexportó Donde nacen las ideas con sus medios existentes: WebM completado y conversión MP4 completada, con enlaces de descarga disponibles en el diálogo. No se generaron recursos nuevos ni se consumieron APIs. La prueba de una nueva pieza desde el recorrido de producción supervisada sigue pendiente. [Arquitectura 019](docs/architecture/019-comprobacion-exportacion.md).
+
+### Biblioteca de recursos generados
+
+Se añadió una biblioteca contextual de imágenes, clips, locuciones y música guardados en el servidor local. Solo muestra trabajos completados con archivo disponible; conserva las referencias originales, sin regenerar ni alterar reservas. Se previsualiza antes de aplicar y se puede deshacer la última sustitución durante la sesión. La generación nueva de audio queda plegada para priorizar reutilizar e importar. Cinco pruebas nuevas elevan el total a 126. En Chrome se comprobaron las cuatro categorías y se aplicaron y deshicieron una imagen y una locución, conservando el guion y las duraciones. La exportación previa permanece disponible en otra pestaña. [Arquitectura 020](docs/architecture/020-biblioteca-local.md).
+
+### Copias locales de proyectos e historial recuperable
+
+Se añadió persistencia de versiones inmutables en SQLite local, independiente de los checkpoints agénticos. El editor conserva su guardado del navegador y agrupa copias automáticas, con revisión base para no sobrescribir otra pestaña. El encabezado muestra estado y abre el historial. Recuperar crea otra copia y vuelve a cargar referencias y pistas disponibles. Las nueve pruebas nuevas elevan el total a 135. En Chrome se copiaron los ocho proyectos y se recuperó Donde nacen las ideas como noveno proyecto, conservando el original y sus medios aplicados. No se generaron recursos nuevos. Los archivos no se empaquetan y todavía no hay cuentas, propiedad multiusuario ni copia externa. [Arquitectura 021](docs/architecture/021-historial-proyectos.md).

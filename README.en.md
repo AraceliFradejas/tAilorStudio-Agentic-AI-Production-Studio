@@ -215,14 +215,14 @@ npm run check
 npm test
 ```
 
-**121 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**135 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
 - The agentic pilot uses closed fictional scenarios. Structural validation does not certify creative quality or prevent every deepfake; earlier manual routes do not pass through the supervised production controller.
 
 - This is a **personal local prototype**, not a deployed multiuser service. The server binds to `127.0.0.1` and has no authentication for public exposure.
-- Projects belong to a browser and origin. Imported images are stored in IndexedDB. Downloaded JSON does not contain media. It can be imported as a copy from Projects, but requires the original browser or local server resources.
+- The editor uses the current browser and origin. Local history can recover projects as copies; imported images still depend on IndexedDB. Downloaded JSON does not contain media. It can be imported as a copy from Projects, but requires the original browser or local server resources.
 - Imported voice and music files stay in memory for the page session and must be selected again after reloading. Generated and applied audio is restored from the local server using saved references. Settings persist. Music ducking follows the narration file duration, including silence.
 - Preview can **export a WebM draft of the edit**, using a simplified 720p composition, up to 120 seconds and imported or generated tracks applied to the mix. Keep the tab visible; the export does not exactly reproduce the CSS preview. Professional rendering remains planned. After recording, “Prepare MP4” converts the draft locally with duration and a playback index; FFmpeg and FFprobe are required.
 - Existing Cristina and Aaron Abad samples let you explore voices from Spain without generating new audio. Connecting these voices to synthesis remains pending; selecting Spanish does not guarantee a Peninsular accent.
@@ -236,6 +236,10 @@ Under **Briefing → My idea**, only essential fields are shown; help and settin
 In Projects, every card shows and opens its suggested next step: complete the idea, review a scene, add its image or review the film. This is navigation guidance, not a quality or file-availability certificate. [Contextual continuation (Spanish)](docs/architecture/018-continuacion-contextual.md).
 
 Before recording a draft, export checks applied media and loaded tracks. Missing, muted or overlong voiceover produces review notices; unavailable resources link back to the relevant scene or audio. [Export checks (Spanish)](docs/architecture/019-comprobacion-exportacion.md).
+
+Reuse images and clips under **Scenes → Image / AI → Use a saved image or clip**, and tracks under **Preview → Adjust voice and music**. Preview and apply existing assets without API spending, with undo for the last replacement during the session. [Local library (Spanish)](docs/architecture/020-biblioteca-local.md).
+
+**Backup up to date** in the header opens local server project history. Backups run in the background; recovering a version creates a new project. Copies do not package media or replace an external backup. [History and limitations (Spanish)](docs/architecture/021-historial-proyectos.md).
 
 ## Documentation
 

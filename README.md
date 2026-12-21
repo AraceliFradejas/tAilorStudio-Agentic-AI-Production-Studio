@@ -217,14 +217,14 @@ npm run check
 npm test
 ```
 
-**121 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**135 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
 
 - El piloto agéntico usa escenarios ficticios cerrados. Su validación estructural no certifica calidad creativa ni impide todos los deepfakes; las rutas manuales anteriores no pasan por el controlador de producción supervisada.
 
 - Es un **prototipo personal local**, no un servicio multiusuario desplegado. El servidor escucha en `127.0.0.1`; no tiene autenticación para exposición pública.
-- Los proyectos dependen del navegador y del origen. Las imágenes importadas se guardan en IndexedDB. El JSON descargado no incluye los medios. Se puede importar como copia desde Proyectos, pero requiere los recursos originales del navegador o servidor local.
+- El editor trabaja con datos del navegador y origen actuales. El historial local permite recuperar proyectos como copia; las imágenes importadas siguen dependiendo de IndexedDB. El JSON descargado no incluye los medios. Se puede importar como copia desde Proyectos, pero requiere los recursos originales del navegador o servidor local.
 - Los archivos de voz y música importados permanecen en memoria durante la sesión; deben seleccionarse de nuevo al recargar. Los generados y aplicados se recuperan del servidor local mediante sus referencias. Los ajustes sí se guardan. La reducción musical sigue la duración del archivo de voz, incluidos sus silencios.
 - Vista previa permite **exportar un borrador WebM del montaje**, con composición simplificada a 720p, hasta 120 segundos y las pistas importadas o generadas que estén aplicadas a la mezcla. Requiere mantener la pestaña visible y no reproduce exactamente el diseño CSS. El render final profesional sigue pendiente. Tras la grabación, «Preparar MP4» convierte el borrador localmente y añade duración e índice de reproducción; requiere FFmpeg y FFprobe.
 - Las muestras de Cristina y Aaron Abad permiten explorar voces de España sin generar audio nuevo. Su conexión a la síntesis aún está pendiente; elegir idioma español no garantiza acento peninsular.
@@ -238,6 +238,10 @@ En **Briefing → Mi idea** solo se muestran los campos esenciales; la ayuda y l
 En Proyectos, cada tarjeta indica el siguiente paso y lo abre directamente: completar la idea, revisar una escena, añadir su imagen o revisar la pieza. Es una guía de navegación, no una certificación de calidad o disponibilidad de archivos. [Continuación contextual](docs/architecture/018-continuacion-contextual.md).
 
 Antes de grabar el borrador, la exportación comprueba recursos aplicados y pistas cargadas. Los avisos de voz ausente, silenciada o demasiado larga requieren revisión; los archivos no disponibles ofrecen volver a su escena o audio. [Comprobación de exportación](docs/architecture/019-comprobacion-exportacion.md).
+
+Puedes reutilizar imágenes y clips desde **Escenas → Imagen / IA → Usar imagen o clip guardado**, y pistas desde **Vista previa → Ajustar voz y música**. La biblioteca permite previsualizar y aplicar recursos existentes sin gasto de APIs, con deshacer de la última sustitución durante la sesión. [Biblioteca local](docs/architecture/020-biblioteca-local.md).
+
+El indicador **Copia actualizada**, en el encabezado, abre el historial de proyectos del servidor local. Las copias se guardan en segundo plano y recuperar una versión crea un proyecto nuevo. No empaquetan los medios ni sustituyen una copia externa. [Historial y límites](docs/architecture/021-historial-proyectos.md).
 
 ## Documentación
 
