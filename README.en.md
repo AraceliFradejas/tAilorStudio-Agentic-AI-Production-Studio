@@ -32,7 +32,7 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Movement | Compare Runway Gen-4 Turbo and Gen-4.5 using an image generated and applied in the app; download or use either clip. |
 | Audio | Generate Eleven v4 Turbo narration and Eleven Music v2.5 music via Runway, review and apply candidates. Also import tracks and mix volumes, fades and music ducking. |
 | Narration pacing | Propose scene durations from an applied track, review, apply and undo. Approximate text-based allocation, without new generation. |
-| Export | Simplified 720p WebM draft and local H.264/AAC MP4 conversion, up to 120 seconds, with applied imported or generated audio tracks. |
+| Export | Local 1080p MP4 for up to twelve cinematic scenes, optional titles and audio mix; 720p WebM draft for other compositions. Up to 120 seconds. |
 | Storage | Keep projects in the browser, images in IndexedDB and generated jobs and assets on the local server. Download and import project JSON; importing creates a copy and requires the original media. |
 | Cost | Confirm each paid generation and track image reservations and a shared Runway video/audio budget, with additional audio limits. |
 
@@ -215,7 +215,7 @@ npm run check
 npm test
 ```
 
-**135 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**139 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
@@ -289,3 +289,7 @@ Original idea, design, creative direction and development of this personal proje
 [GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@aracelifradejasmunoz2758)
 
 Third-party names and models belong to their respective owners. Integration does not imply affiliation. Each API, model and asset is subject to its applicable terms and rights.
+
+### HD export without regenerating media
+
+In **Preview → Export video**, projects with up to twelve cinematic scenes can render to 1080p MP4 with optional titles and applied voice and music. Progress comes from the encoder; jobs support cancellation and later status checks. Requires local FFmpeg/FFprobe and uses no APIs. Lower-resolution sources are upscaled without recovering detail. [Workflow and limitations (Spanish)](docs/architecture/022-render-mp4-hd.md).

@@ -92,7 +92,7 @@ La conexión de estas voces concretas a síntesis sigue pendiente: los identific
 | Voz | Guion revisable, presets, idioma es/en y velocidad; candidato descargable y aplicable. |
 | Música | Dirección textual, duración e instrumental solicitado; candidato descargable y aplicable. |
 | Mezcla | Volumen, fundidos, repetición musical y reducción de música durante la pista de voz. |
-| Exportación | WebM a 720p, máximo 120 s; conversión local MP4 H.264/AAC. |
+| Exportación | MP4 1080p para hasta doce escenas cinematográficas; WebM 720p para otras composiciones. Máximo 120 s. |
 | Idiomas | Interfaz ES/EN con preferencia persistida; no traduce el contenido del proyecto. |
 | Costes | Consentimiento y reservas antes de enviar peticiones de generación. |
 
@@ -205,7 +205,7 @@ El objetivo de esta separación es mantener intención, coherencia, trazabilidad
 | Imágenes, vídeos y audios generados | Disco del servidor local, dentro de `outputs/`. |
 | Candidatos y audios generados aplicados | Referencias a trabajos guardadas en el proyecto. |
 | Audio importado manualmente | Memoria de la sesión; debe seleccionarse tras recargar. |
-| Exportaciones | Descarga del usuario; temporales de conversión eliminados. |
+| Exportaciones | Descarga del usuario; renders HD y metadatos privados en outputs/renders; temporales eliminados. |
 | Claves | `.env` local, excluido del repositorio. |
 
 El JSON descargado no empaqueta los medios. La importación desde Proyectos valida el archivo y crea una copia con identificadores nuevos; sigue necesitando los recursos originales. No es una copia de seguridad completa. Cambiar navegador, origen o instalación puede dejar referencias sin recursos. Los registros de `outputs/` también sostienen la contabilidad local: borrarlos rompe ese seguimiento acumulado.
@@ -247,7 +247,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 135 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 139 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -419,3 +419,7 @@ Se añadió una biblioteca contextual de imágenes, clips, locuciones y música 
 ### Copias locales de proyectos e historial recuperable
 
 Se añadió persistencia de versiones inmutables en SQLite local, independiente de los checkpoints agénticos. El editor conserva su guardado del navegador y agrupa copias automáticas, con revisión base para no sobrescribir otra pestaña. El encabezado muestra estado y abre el historial. Recuperar crea otra copia y vuelve a cargar referencias y pistas disponibles. Las nueve pruebas nuevas elevan el total a 135. En Chrome se copiaron los ocho proyectos y se recuperó Donde nacen las ideas como noveno proyecto, conservando el original y sus medios aplicados. No se generaron recursos nuevos. Los archivos no se empaquetan y todavía no hay cuentas, propiedad multiusuario ni copia externa. [Arquitectura 021](docs/architecture/021-historial-proyectos.md).
+
+### Render MP4 HD local · 21/12/2026
+
+Se incorpora render 1080p/24 fps de hasta doce escenas cinematográficas, conservando duraciones, encuadre y mezcla, con títulos opcionales dibujados como PNG en el navegador. El servidor compone mediante FFmpeg, verifica el archivo con FFprobe y conserva estado, progreso real y descarga; permite cancelar, consultar al reabrir e identificar trabajos interrumpidos sin repetirlos. El borrador WebM continúa para composiciones gráficas. Cuatro pruebas nuevas elevan el total a 139. En Chrome se exportó y descargó Donde nacen las ideas: 15 s, 360 fotogramas, H.264 1920 × 1080, AAC, 9.404.849 bytes. Se revisó un fotograma con títulos del plano central. Sin llamadas de pago. La ampliación no mejora el detalle de las fuentes; siguen pendientes subtítulos alineados, transiciones, lip sync, cuentas y render distribuido. [Arquitectura 022](docs/architecture/022-render-mp4-hd.md).

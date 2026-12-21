@@ -32,7 +32,7 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 | Movimiento | Comparar Gen-4 Turbo y Gen-4.5 de Runway desde una imagen generada y aplicada en la app; descargar o usar cada clip. |
 | Audio | Generar voz Eleven v4 Turbo y música Eleven Music v2.5 vía Runway, escuchar candidatos y aplicarlos. También importar voz/música, mezclar volúmenes, fundidos y reducción musical durante la locución. |
 | Ritmo de narración | Proponer duraciones por escena desde una pista aplicada, revisar, aplicar y deshacer. Reparto aproximado por texto, sin nuevas generaciones. |
-| Exportación | Borrador WebM a 720p y conversión local a MP4 H.264/AAC, hasta 120 segundos; composición simplificada y pistas importadas o generadas aplicadas. |
+| Exportación | MP4 local 1080p para hasta doce escenas cinematográficas, con títulos opcionales y mezcla; borrador WebM 720p para las otras composiciones. Hasta 120 segundos. |
 | Guardado | Conservar proyectos en el navegador, imágenes en IndexedDB y trabajos y recursos generados en el servidor local. Descargar e importar el proyecto como JSON; la importación crea una copia y requiere los medios originales. |
 | Coste | Confirmar cada generación de pago y registrar reservas para imágenes y un presupuesto Runway compartido entre vídeo y audio, con límites adicionales de audio. |
 
@@ -217,7 +217,7 @@ npm run check
 npm test
 ```
 
-**135 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**139 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
 
@@ -291,3 +291,7 @@ Idea, diseño, dirección creativa y desarrollo de este proyecto personal.
 [GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@aracelifradejasmunoz2758)
 
 Los nombres y modelos de terceros pertenecen a sus respectivos titulares. Su integración no implica afiliación. El uso de cada API, modelo y recurso está sujeto a sus condiciones y derechos aplicables.
+
+### Exportación HD sin regenerar
+
+En **Vista previa → Exportar vídeo**, los montajes de hasta doce escenas cinematográficas pueden renderizarse como MP4 1080p, con títulos opcionales, voz y música aplicadas. El progreso es real y el trabajo admite cancelación y consulta posterior. Requiere FFmpeg/FFprobe en el servidor local; no consume APIs. Las fuentes de menor resolución se amplían, sin recuperar detalle. [Recorrido y límites](docs/architecture/022-render-mp4-hd.md).

@@ -1,3 +1,5 @@
+import {createNativeRenderer,readNativeForm} from './native-render.mjs';
+import {createReadStream} from 'node:fs';
 import {createProjectHistory} from './project-history.mjs';
 import {listMediaLibrary} from './media-library.mjs';
 import {inspectMediaFile} from './media-inspection.mjs';
@@ -15,10 +17,11 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../studio/', import.meta.url);
-const files = new Set(['project-history.js', 'media-library.js', 'export-readiness.js', 'production-readiness.js', 'theme.js', 'theme.css', 'agentic-flow.js', 'agentic-media.js', 'agentic-edit.js', 'agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
+const files = new Set(['native-render.js', 'native-render-plan.js', 'project-history.js', 'media-library.js', 'export-readiness.js', 'production-readiness.js', 'theme.js', 'theme.css', 'agentic-flow.js', 'agentic-media.js', 'agentic-edit.js', 'agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', mp4: 'video/mp4' };
 const media=await createMediaOrchestrator({directory:fileURLToPath(new URL('../outputs/agentic/',import.meta.url)),getRun:id=>agenticEngine().get(id),adapters:{image:{submit:submitImageJob,get:getImageJob,file:imageFile},voice:{submit:submitAudio,get:getAudioJob,file:getAudioFile},music:{submit:submitAudio,get:getAudioJob,file:getAudioFile},video:{submit:submitComparison,get:getVideoJob,file:getVideoFile}}});
 const projectHistory=await createProjectHistory({directory:fileURLToPath(new URL('../outputs/projects/',import.meta.url))});
+const nativeRenderer=await createNativeRenderer({directory:fileURLToPath(new URL('../outputs/renders/',import.meta.url))});
 let generating = false;
 const json = (res, status, value) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); };
 const server = http.createServer(async (req, res) => {
@@ -27,6 +30,14 @@ const server = http.createServer(async (req, res) => {
   if (name.startsWith('api/')) {
     try {
       checkOrigin(req);
+      if(name==='api/native-render/jobs' && req.method==='POST'){const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort();});return json(res,202,{job:await nativeRenderer.submit(await readNativeForm(req),{signal:controller.signal})});}
+      if(name==='api/native-render/jobs' && req.method==='GET')return json(res,200,{jobs:await nativeRenderer.list(new URL(req.url,'http://localhost').searchParams.get('projectId') || '')});
+      const renderRoute=name.match(/^api\/native-render\/jobs\/([0-9a-f-]+)(?:\/(cancel|file))?$/);
+      if(renderRoute){const [,id,action]=renderRoute;
+       if(!action && req.method==='GET')return json(res,200,{job:await nativeRenderer.get(id)});
+       if(action==='cancel' && req.method==='POST'){await readJson(req);return json(res,200,{job:await nativeRenderer.cancel(id)});}
+       if(action==='file' && ['GET','HEAD'].includes(req.method)){const info=await nativeRenderer.fileInfo(id),range=mediaRange(req.headers.range,info.size);if(range.status===416){res.writeHead(416,{'Content-Range':`bytes */${info.size}`});return res.end();}const headers={'Content-Type':'video/mp4','Content-Length':range.end-range.start+1,'Accept-Ranges':'bytes','Cache-Control':'no-store','Content-Disposition':`attachment; filename="tailorstudio-hd-${id}.mp4"`};if(range.status===206)headers['Content-Range']=`bytes ${range.start}-${range.end}/${info.size}`;res.writeHead(range.status,headers);if(req.method==='HEAD')return res.end();const stream=createReadStream(info.path,{start:range.start,end:range.end});stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());return stream.pipe(res);}
+      }
       if(name==='api/project-history' && req.method==='GET')return json(res,200,{projects:projectHistory.projects()});
       const historyRoute=name.match(/^api\/project-history\/([0-9a-f-]+)(?:\/(versions)(?:\/(\d+))?)?$/);
       if(historyRoute){const [,id,versions,revision]=historyRoute;
