@@ -1,0 +1,130 @@
+{
+  "version": "teaser-budget/1",
+  "createdAt": "2026-12-21T17:14:17.441Z",
+  "authorized": true,
+  "format": "9:16",
+  "timelineSeconds": 60,
+  "delivery": {
+    "width": 1080,
+    "height": 1920,
+    "note": "El vídeo de Gen-4.5 se genera a 720x1280; el máster 1080x1920 se compone y amplía localmente. No incluye upscale generativo de pago."
+  },
+  "images": {
+    "provider": "runway",
+    "model": "gpt_image_2_5_flare",
+    "quality": "high",
+    "ratio": "1440:2560",
+    "count": 9,
+    "creditsPerImage": 6,
+    "referenceImageCredits": 16,
+    "estimatedCredits": 70,
+    "estimatedUsd": 0.7,
+    "note": "Imagen maestra 6 créditos; referencia infantil de Arucci con dos referencias 8 créditos; siete fotogramas con dos referencias, 8 créditos cada uno."
+  },
+  "video": {
+    "provider": "runway",
+    "model": "gen4.5",
+    "shots": [
+      {
+        "scene": 1,
+        "duration": 8,
+        "estimatedCredits": 96
+      },
+      {
+        "scene": 2,
+        "duration": 8,
+        "estimatedCredits": 96
+      },
+      {
+        "scene": 3,
+        "duration": 8,
+        "estimatedCredits": 96
+      },
+      {
+        "scene": 4,
+        "duration": 8,
+        "estimatedCredits": 96
+      },
+      {
+        "scene": 5,
+        "duration": 8,
+        "estimatedCredits": 96
+      },
+      {
+        "scene": 6,
+        "duration": 8,
+        "estimatedCredits": 96
+      },
+      {
+        "scene": 7,
+        "duration": 6,
+        "estimatedCredits": 72
+      },
+      {
+        "scene": 8,
+        "duration": 6,
+        "estimatedCredits": 72
+      }
+    ],
+    "totalSeconds": 60,
+    "creditsPerSecond": 12,
+    "estimatedCredits": 720,
+    "estimatedUsd": 7.2
+  },
+  "music": {
+    "provider": "runway",
+    "model": "eleven_music_v2_5",
+    "duration": 60,
+    "estimatedCredits": 20,
+    "estimatedUsd": 0.2
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "profile": "Arucci / Lía — Voz Dulce Joven",
+    "model": "eleven_multilingual_v2",
+    "characters": 936,
+    "observedVoiceRate": 1,
+    "baseEstimatedCredits": 936,
+    "maximumAuthorizedCredits": 1500,
+    "note": "Las reservas originales se conservan; se concilian importes solo tras comprobar el saldo de suscripción. Texto ampliado aprobado a velocidad 1,0 y sustitución local únicamente del último párrafo.",
+    "versions": [
+      {
+        "kind": "original",
+        "characters": 681,
+        "reportedCredits": 272
+      },
+      {
+        "kind": "slower",
+        "characters": 681,
+        "reportedCredits": 272
+      },
+      {
+        "kind": "natural-approved",
+        "characters": 936,
+        "reportedCredits": 374
+      },
+      {
+        "kind": "aspirational-ending",
+        "characters": 104,
+        "reportedCredits": 42
+      }
+    ],
+    "reportedTotalCredits": 960,
+    "settledTotalCredits": 960
+  },
+  "baseRunwayEstimatedUsd": 8.1,
+  "maximumAdditionalRunwayUsd": 15,
+  "contingencyUsd": 6.9,
+  "notes": [
+    "No genera medios ni cambia límites existentes.",
+    "La disponibilidad exacta y los parámetros de cada operación se validarán antes de enviar.",
+    "No incluye compras, recargas, impuestos o cargos de tarjeta. Se utilizará saldo existente.",
+    "Las respuestas ambiguas o trabajos pendientes no se reenvían automáticamente."
+  ],
+  "sources": [
+    "https://docs.dev.runwayml.com/guides/pricing/",
+    "https://elevenlabs.io/pricing/api",
+    "https://elevenlabs.io/docs/help-center/account/general/have-characters-changed"
+  ],
+  "authorizedAt": "2026-12-21T17:18:34.131Z"
+}

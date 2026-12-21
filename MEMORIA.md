@@ -445,3 +445,20 @@ Se añadió Guardar ajustes y recuperación al reabrir, separados del proyecto y
 ### Importación SRT revisable y reversible
 
 Se incorporó importación de SRT UTF-8 local, con límite de 1 MiB, 50 entradas y tiempos dentro del montaje. El archivo se valida antes de ofrecer Aplicar SRT al editor; después se revisa, previsualiza, guarda o deshace durante la sesión. La importación no sobrescribe el borrador guardado automáticamente y admite un número de entradas distinto al de escenas. El texto multilínea se normaliza y las etiquetas se tratan como texto literal. Dos pruebas elevan el total a 147. Chrome: aplicado un archivo de dos entradas y deshecho para recuperar las tres anteriores con sus tiempos y textos. Sin guardar el archivo de prueba, sin medios nuevos ni llamadas a APIs.
+
+
+## Producción navideña · 21/12/2026
+
+Se desarrolla una pantalla específica de producción local para un cuento de un minuto, vertical 9:16, sin revelar el producto. La autora aprueba la estética de nogal, latón, azul noche y luz dorada, la música original y la protagonista ficticia Arucci como niña exploradora acompañada de un zorro de papel. La referencia de HeyGen se conserva únicamente entre los recursos privados.
+
+La producción usa un registro SQLite independiente, reservas anteriores al envío, acciones únicas, revisión de fotogramas antes de animar y hasta tres trabajos simultáneos. Los límites autorizados son 15 USD Runway y 1500 créditos ElevenLabs, sin aumentar los de otras pruebas. La conciliación de voz conserva las reservas originales y comprueba los cargos contra el saldo de suscripción.
+
+Se descarta la voz artificialmente pausada y se aprueba una narración ampliada de 162 palabras a velocidad normal, medida en 56,796 segundos. Después se prepara solo un remate aspiracional: «Porque algunos sueños solo esperan a que les abras la puerta. Que el próximo en cobrar vida sea el tuyo». Se conserva el resto de la interpretación y la partitura aprobada.
+
+El montaje específico utiliza FFmpeg local, fundidos de 0,375 segundos sin acortar la pieza, firma independiente, mezcla de voz y música y salida H.264/AAC de 1080 × 1920 a 24 fps. Las fuentes de vídeo son 720 × 1280; el aumento de resolución es local. No hay sincronización labial ni publicación automática. [Decisión técnica y límites](docs/architecture/024-produccion-navidad.md).
+
+Primer montaje completo verificado: 60,000 segundos, 1440 fotogramas, H.264/AAC, 1080 × 1920 y 87.250.979 bytes. Decodificación completa sin errores; proyecto exportable validado mediante importación como copia. Reserva Runway: 810 créditos; voces y cierre: 960 créditos ElevenLabs conciliados con la suscripción. Suite: 157 pruebas correctas, sin consumo de API en tests. La autora ha revisado la reproducción completa en Chrome y aprueba esta primera versión con el comentario «PRECIOSO!!!!!».
+
+### Cierre de la sesión y continuidad
+
+Se conserva la primera película navideña aprobada y sus medios en local, además de un archivo de respaldo privado con el montaje, proyecto compatible, imágenes, clips, pistas y una copia consistente del registro SQLite. Las claves y autorizaciones privadas no forman parte del commit ni del respaldo de medios. El siguiente paso será decidir el texto del post y la publicación, que corresponde a la autora; no se ha publicado ni desplegado en Vercel. No regenerar la voz, música o imágenes aprobadas al retomar. El SRT inicial sigue siendo un borrador anterior y necesita adaptarse si se quieren subtítulos de la película final.

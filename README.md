@@ -34,6 +34,7 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 | Ritmo de narración | Proponer duraciones por escena desde una pista aplicada, revisar, aplicar y deshacer. Reparto aproximado por texto, sin nuevas generaciones. |
 | Exportación | MP4 local 1080p para hasta doce escenas cinematográficas, con títulos opcionales y mezcla; borrador WebM 720p para las otras composiciones. Hasta 120 segundos. |
 | Guardado | Conservar proyectos en el navegador, imágenes en IndexedDB y trabajos y recursos generados en el servidor local. Descargar e importar el proyecto como JSON; la importación crea una copia y requiere los medios originales. |
+| Producción navideña local | Pantalla específica para un cuento vertical de un minuto: continuidad de personaje, ocho planos, Arucci vía ElevenLabs, partitura original, versiones de voz y montaje con fundidos. Presupuesto independiente y revisión antes de animar; medios privados. [Arquitectura](docs/architecture/024-produccion-navidad.md). |
 | Coste | Confirmar cada generación de pago y registrar reservas para imágenes y un presupuesto Runway compartido entre vídeo y audio, con límites adicionales de audio. |
 
 **El recorrido ya se ha probado con generación real de imágenes de OpenAI y Gemini, clips de Runway, una locución y música instrumental.** Los resultados se revisan antes de aplicarlos. Las pruebas de APIs en la suite automatizada usan respuestas simuladas y no consumen saldo.

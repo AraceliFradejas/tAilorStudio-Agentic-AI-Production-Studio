@@ -1,5 +1,7 @@
 const n=value=>Number(value.toFixed(8));
 export function nativeArguments(plan,sources,audio,output){
+ const transition=plan.transition || 0;
+ if(!Number.isFinite(transition) || transition<0 || transition>1 || plan.scenes.some(s=>transition>=s.duration))throw new Error('Transición incompatible con la duración de las escenas.');
  const args=['-hide_banner','-loglevel','error','-nostdin','-y','-max_alloc','67108864'],filters=[];let index=0;
  for(let i=0;i<sources.length;i++){
   const source=sources[i],entry=plan.scenes[i],input=index++;
@@ -15,7 +17,11 @@ export function nativeArguments(plan,sources,audio,output){
   filters.push(`[${input}:v]${visual},trim=end_frame=${entry.frames},setpts=PTS-STARTPTS,format=yuv420p[base${i}]`);
   if(source.overlay){const overlay=index++;args.push('-loop','1','-framerate',String(plan.fps),'-threads','1','-protocol_whitelist','file,pipe','-format_whitelist','image2,png_pipe,jpeg_pipe,webp_pipe,mov,mp3,wav,ogg,flac,matroska,webm,aac','-i',source.overlay);filters.push(`[${overlay}:v]format=rgba,trim=end_frame=${entry.frames},setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=${n(entry.duration-.25)}:d=0.25:alpha=1[overlay${i}]`);filters.push(`[base${i}][overlay${i}]overlay=shortest=1:format=auto,format=yuv420p[v${i}]`);}else filters.push(`[base${i}]null[v${i}]`);
  }
- filters.push(plan.scenes.map((_,i)=>`[v${i}]`).join('')+`concat=n=${plan.scenes.length}:v=1:a=0[video]`);
+ if(transition && sources.length>1){
+  for(let i=0;i<sources.length;i++)filters.push(`[v${i}]settb=AVTB${i<sources.length-1?`,tpad=stop_mode=clone:stop_duration=${n(transition)}`:''}[p${i}]`);
+  let elapsed=0,previous='p0';
+  for(let i=1;i<sources.length;i++){elapsed+=plan.scenes[i-1].duration;const label=i===sources.length-1?'video':`fade${i}`;filters.push(`[${previous}][p${i}]xfade=transition=fade:duration=${n(transition)}:offset=${n(elapsed)}[${label}]`);previous=label;}
+ }else filters.push(plan.scenes.map((_,i)=>`[v${i}]`).join('')+`concat=n=${plan.scenes.length}:v=1:a=0[video]`);
  const settings=plan.audio,labels=[];
  for(const kind of ['voice','music'])if(audio[kind] && settings[kind==='voice'?'voiceVolume':'musicVolume']>0){
   const source=audio[kind],input=index++;if(kind==='music' && settings.loop)args.push('-stream_loop','-1');args.push('-threads','1','-protocol_whitelist','file,pipe','-format_whitelist','image2,png_pipe,jpeg_pipe,webp_pipe,mov,mp3,wav,ogg,flac,matroska,webm,aac','-i',source.path);

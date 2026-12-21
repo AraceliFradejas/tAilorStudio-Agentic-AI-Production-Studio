@@ -1,0 +1,303 @@
+{
+  "schemaVersion": "studio-project/1",
+  "project": {
+    "id": "d7981fef-0c04-49cb-8716-aa4859b50386",
+    "name": "La máquina de los sueños · Navidad 2026",
+    "objective": "Cuento navideño cinematográfico de un minuto: la máquina de los sueños despierta una aventura de Arucci como niña exploradora y su zorro de papel luminoso. Mantener sus rizos rubios y gafas rojas; voz de Arucci y partitura orquestal original. Sin revelar el proyecto, su nombre o funciones. Firma final de Araceli Fradejas Muñoz.",
+    "audience": "Comunidad y contactos de las redes sociales de Araceli Fradejas Muñoz",
+    "locale": "es-ES",
+    "format": "9:16",
+    "updatedAt": "2026-12-21T17:30:11.614Z",
+    "scenes": [
+      {
+        "id": "0f146f0d-1430-49df-b341-fe1a71da53fc",
+        "title": "Cuando lo imposible se acerca",
+        "narration": "Dicen que la Navidad tiene algo de magia. Yo creo que nos recuerda algo que a veces olvidamos:",
+        "duration": 8,
+        "subject": "Una máquina de los sueños artesanal en un taller nocturno: nogal oscuro, engranajes de latón envejecido y una cámara esférica de cristal. Una estrella de papel marfil permanece dormida dentro.",
+        "action": "Una única luz ámbar despierta bajo el cristal. Los engranajes empiezan a girar lentamente. Mantener la estrella y la máquina idénticas en planos posteriores.",
+        "style": "Fantasía navideña cinematográfica tangible: nogal, latón envejecido, cristal y papel marfil. Asombro, nostalgia y magia contenida.",
+        "camera": "Plano general de apertura, 35 mm, lento acercamiento",
+        "light": "Luz ámbar cálida desde el interior del mecanismo; sombras azul noche, contraste suave y reflejos de cristal coherentes.",
+        "visual": {
+          "template": "image",
+          "palette": "amber",
+          "items": [
+            "Imaginar",
+            "Crear",
+            "Compartir"
+          ]
+        },
+        "art": {
+          "look": "Realismo cinematográfico",
+          "lighting": "Luz dramática de bajo contraste",
+          "focus": "Sujeto nítido, fondo desenfocado",
+          "lens": "85 mm · Retrato y detalle",
+          "framing": "Plano general de apertura, 35 mm, lento acercamiento",
+          "movement": "Acercamiento suave",
+          "prompt": "Same handcrafted dream machine throughout: dark walnut cabinet, aged brass gears, spherical clear-glass chamber, one ivory folded-paper star with warm amber glow. Midnight blue shadows, warm gold light, realistic materials, restrained Christmas magic, tactile miniature worlds, elegant cinematic photography. Una máquina de los sueños artesanal en un taller nocturno: nogal oscuro, engranajes de latón envejecido y una cámara esférica de cristal. Una estrella de papel marfil permanece dormida dentro. Una única luz ámbar despierta bajo el cristal. Los engranajes empiezan a girar lentamente. Mantener la estrella y la máquina idénticas en planos posteriores. Plano general de apertura, 35 mm, lento acercamiento. Vertical 9:16 with safe margins. No embedded text, watermark, software interface or identifiable person.",
+          "avoid": "Texto incrustado, marcas de agua, nombres de productos, logos, interfaces, cartelas explicativas, estética infantil de dibujos animados, robots, maquinaria industrial agresiva, exceso de purpurina, personas reconocibles, recortes de anatomía, cambios de diseño de la máquina o de la estrella.",
+          "assetId": "",
+          "fileName": "",
+          "positionX": 50,
+          "positionY": 50,
+          "provider": "api"
+        }
+      },
+      {
+        "id": "7f773416-3da4-4d6c-900e-79ff3efec923",
+        "title": "Una luz abre un camino",
+        "narration": "que todavía podemos imaginar lo imposible. De niña, mis sueños no tenían límites.",
+        "duration": 8,
+        "subject": "Arucci niña exploradora de unos ocho años, rizos rubios cortos y voluminosos, gafas rojas y ojos avellana; abrigo de lana burdeos, bufanda marfil, pantalón oscuro y pequeñas botas marrones. Junto a la máquina del taller, un pequeño zorro de origami marfil iluminado la acompaña.",
+        "action": "La niña descubre la estrella y levanta una mano con asombro; el zorro inclina la cabeza. No habla a cámara.",
+        "style": "Fantasía navideña cinematográfica tangible: nogal, latón envejecido, cristal y papel marfil. Asombro, nostalgia y magia contenida.",
+        "camera": "Macro 85 mm, profundidad corta, seguimiento lateral lento",
+        "light": "Luz ámbar cálida desde el interior del mecanismo; sombras azul noche, contraste suave y reflejos de cristal coherentes.",
+        "visual": {
+          "template": "image",
+          "palette": "amber",
+          "items": [
+            "Imaginar",
+            "Crear",
+            "Compartir"
+          ]
+        },
+        "art": {
+          "look": "Realismo cinematográfico",
+          "lighting": "Luz dramática de bajo contraste",
+          "focus": "Sujeto nítido, fondo desenfocado",
+          "lens": "50 mm · Perspectiva natural",
+          "framing": "Macro 85 mm, profundidad corta, seguimiento lateral lento",
+          "movement": "Acercamiento suave",
+          "prompt": "Arucci niña exploradora de unos ocho años, rizos rubios cortos y voluminosos, gafas rojas y ojos avellana; abrigo de lana burdeos, bufanda marfil, pantalón oscuro y pequeñas botas marrones. Junto a la máquina del taller, un pequeño zorro de origami marfil iluminado la acompaña. La niña descubre la estrella y levanta una mano con asombro; el zorro inclina la cabeza. No habla a cámara. Cinematic Christmas fantasy adventure, stylized 3D child integrated in tactile realistic environments, rich midnight-blue and warm amber light, coherent reference character. Portrait 9:16. No text, logo, watermark or unrelated people.",
+          "avoid": "Texto incrustado, marcas de agua, nombres de productos, logos, interfaces, personas reales, maquillaje adulto en la niña, cambios de gafas o peinado, cambios de vestuario, manos deformadas, collage y escenas partidas.",
+          "assetId": "",
+          "fileName": "",
+          "positionX": 50,
+          "positionY": 50,
+          "provider": "api"
+        }
+      },
+      {
+        "id": "4c427814-b85e-4bdf-ad18-bb963885ed8a",
+        "title": "Un mundo entero",
+        "narration": "Había caminos entre las estrellas y mundos enteros esperando al otro lado de una puerta.",
+        "duration": 8,
+        "subject": "La misma niña Arucci y el mismo zorro de papel en un bosque inmersivo de abetos nevados, sendero de luces cálidas y pequeñas estrellas de papel.",
+        "action": "La niña y el zorro dan unos pasos siguiendo el camino; luces delicadas despiertan entre los árboles.",
+        "style": "Fantasía navideña cinematográfica tangible: nogal, latón envejecido, cristal y papel marfil. Asombro, nostalgia y magia contenida.",
+        "camera": "50 mm, plano detalle con transición de foco hacia el bosque",
+        "light": "Luz ámbar cálida desde el interior del mecanismo; sombras azul noche, contraste suave y reflejos de cristal coherentes.",
+        "visual": {
+          "template": "image",
+          "palette": "amber",
+          "items": [
+            "Imaginar",
+            "Crear",
+            "Compartir"
+          ]
+        },
+        "art": {
+          "look": "Realismo cinematográfico",
+          "lighting": "Luz dramática de bajo contraste",
+          "focus": "Sujeto nítido, fondo desenfocado",
+          "lens": "50 mm · Perspectiva natural",
+          "framing": "50 mm, plano detalle con transición de foco hacia el bosque",
+          "movement": "Acercamiento suave",
+          "prompt": "La misma niña Arucci y el mismo zorro de papel en un bosque inmersivo de abetos nevados, sendero de luces cálidas y pequeñas estrellas de papel. La niña y el zorro dan unos pasos siguiendo el camino; luces delicadas despiertan entre los árboles. Cinematic Christmas fantasy adventure, stylized 3D child integrated in tactile realistic environments, rich midnight-blue and warm amber light, coherent reference character. Portrait 9:16. No text, logo, watermark or unrelated people.",
+          "avoid": "Texto incrustado, marcas de agua, nombres de productos, logos, interfaces, personas reales, maquillaje adulto en la niña, cambios de gafas o peinado, cambios de vestuario, manos deformadas, collage y escenas partidas.",
+          "assetId": "",
+          "fileName": "",
+          "positionX": 50,
+          "positionY": 50,
+          "provider": "api"
+        }
+      },
+      {
+        "id": "2b4c52ae-719b-40b0-8604-ab719573d071",
+        "title": "Como cuando era niña",
+        "narration": "Con los años aprendí muchas cosas. Pero nunca quise aprender a dejar de soñar.",
+        "duration": 8,
+        "subject": "La misma Arucci niña de gafas rojas y abrigo burdeos sentada junto al zorro dentro de un tren artesanal burdeos y latón, con una amplia ventana hacia un puente entre nubes azul noche.",
+        "action": "El tren avanza sereno; la niña mira por la ventana y el zorro observa las estrellas.",
+        "style": "Fantasía navideña cinematográfica tangible: nogal, latón envejecido, cristal y papel marfil. Asombro, nostalgia y magia contenida.",
+        "camera": "35 mm, travelling lateral muy suave, profundidad cinematográfica",
+        "light": "Luz ámbar cálida desde el interior del mecanismo; sombras azul noche, contraste suave y reflejos de cristal coherentes.",
+        "visual": {
+          "template": "image",
+          "palette": "amber",
+          "items": [
+            "Imaginar",
+            "Crear",
+            "Compartir"
+          ]
+        },
+        "art": {
+          "look": "Realismo cinematográfico",
+          "lighting": "Luz dramática de bajo contraste",
+          "focus": "Sujeto nítido, fondo desenfocado",
+          "lens": "50 mm · Perspectiva natural",
+          "framing": "35 mm, travelling lateral muy suave, profundidad cinematográfica",
+          "movement": "Acercamiento suave",
+          "prompt": "La misma Arucci niña de gafas rojas y abrigo burdeos sentada junto al zorro dentro de un tren artesanal burdeos y latón, con una amplia ventana hacia un puente entre nubes azul noche. El tren avanza sereno; la niña mira por la ventana y el zorro observa las estrellas. Cinematic Christmas fantasy adventure, stylized 3D child integrated in tactile realistic environments, rich midnight-blue and warm amber light, coherent reference character. Portrait 9:16. No text, logo, watermark or unrelated people.",
+          "avoid": "Texto incrustado, marcas de agua, nombres de productos, logos, interfaces, personas reales, maquillaje adulto en la niña, cambios de gafas o peinado, cambios de vestuario, manos deformadas, collage y escenas partidas.",
+          "assetId": "",
+          "fileName": "",
+          "positionX": 50,
+          "positionY": 50,
+          "provider": "api"
+        }
+      },
+      {
+        "id": "e89d7603-41a5-4642-a608-531d069060d6",
+        "title": "Sigo creyendo",
+        "narration": "Porque basta una pequeña chispa para que algo extraordinario empiece a suceder. Una idea. Un deseo.",
+        "duration": 8,
+        "subject": "La misma Arucci niña y el zorro de papel junto a una gran mesa de nogal. Ante ellos un libro de papel marfil parcialmente abierto contiene una pequeña ciudad tridimensional de tejados nevados y ventanas cálidas.",
+        "action": "La niña abre el libro cuidadosamente y la ciudad se despliega e ilumina.",
+        "style": "Fantasía navideña cinematográfica tangible: nogal, latón envejecido, cristal y papel marfil. Asombro, nostalgia y magia contenida.",
+        "camera": "50 mm, plano medio bajo con apertura lenta",
+        "light": "Luz ámbar cálida desde el interior del mecanismo; sombras azul noche, contraste suave y reflejos de cristal coherentes.",
+        "visual": {
+          "template": "image",
+          "palette": "amber",
+          "items": [
+            "Imaginar",
+            "Crear",
+            "Compartir"
+          ]
+        },
+        "art": {
+          "look": "Realismo cinematográfico",
+          "lighting": "Luz dramática de bajo contraste",
+          "focus": "Sujeto nítido, fondo desenfocado",
+          "lens": "50 mm · Perspectiva natural",
+          "framing": "50 mm, plano medio bajo con apertura lenta",
+          "movement": "Acercamiento suave",
+          "prompt": "La misma Arucci niña y el zorro de papel junto a una gran mesa de nogal. Ante ellos un libro de papel marfil parcialmente abierto contiene una pequeña ciudad tridimensional de tejados nevados y ventanas cálidas. La niña abre el libro cuidadosamente y la ciudad se despliega e ilumina. Cinematic Christmas fantasy adventure, stylized 3D child integrated in tactile realistic environments, rich midnight-blue and warm amber light, coherent reference character. Portrait 9:16. No text, logo, watermark or unrelated people.",
+          "avoid": "Texto incrustado, marcas de agua, nombres de productos, logos, interfaces, personas reales, maquillaje adulto en la niña, cambios de gafas o peinado, cambios de vestuario, manos deformadas, collage y escenas partidas.",
+          "assetId": "",
+          "fileName": "",
+          "positionX": 50,
+          "positionY": 50,
+          "provider": "api"
+        }
+      },
+      {
+        "id": "818c7119-de95-4872-8f38-9ee750aaee95",
+        "title": "Los sueños no crecen",
+        "narration": "Ese primer paso que parecía imposible. Y, de pronto, lo que solo imaginábamos empieza a cobrar vida.",
+        "duration": 8,
+        "subject": "La misma Arucci niña sosteniendo una estrella de papel marfil luminosa, con el zorro a su lado; detrás se abre un paisaje de ciudad de papel y luces cálidas con profundidad cinematográfica.",
+        "action": "La luz de la estrella despierta el paisaje. La niña observa con emoción contenida.",
+        "style": "Fantasía navideña cinematográfica tangible: nogal, latón envejecido, cristal y papel marfil. Asombro, nostalgia y magia contenida.",
+        "camera": "35 mm, plano general, retroceso lento y controlado",
+        "light": "Luz ámbar cálida desde el interior del mecanismo; sombras azul noche, contraste suave y reflejos de cristal coherentes.",
+        "visual": {
+          "template": "image",
+          "palette": "amber",
+          "items": [
+            "Imaginar",
+            "Crear",
+            "Compartir"
+          ]
+        },
+        "art": {
+          "look": "Realismo cinematográfico",
+          "lighting": "Luz dramática de bajo contraste",
+          "focus": "Sujeto nítido, fondo desenfocado",
+          "lens": "50 mm · Perspectiva natural",
+          "framing": "35 mm, plano general, retroceso lento y controlado",
+          "movement": "Acercamiento suave",
+          "prompt": "La misma Arucci niña sosteniendo una estrella de papel marfil luminosa, con el zorro a su lado; detrás se abre un paisaje de ciudad de papel y luces cálidas con profundidad cinematográfica. La luz de la estrella despierta el paisaje. La niña observa con emoción contenida. Cinematic Christmas fantasy adventure, stylized 3D child integrated in tactile realistic environments, rich midnight-blue and warm amber light, coherent reference character. Portrait 9:16. No text, logo, watermark or unrelated people.",
+          "avoid": "Texto incrustado, marcas de agua, nombres de productos, logos, interfaces, personas reales, maquillaje adulto en la niña, cambios de gafas o peinado, cambios de vestuario, manos deformadas, collage y escenas partidas.",
+          "assetId": "",
+          "fileName": "",
+          "positionX": 50,
+          "positionY": 50,
+          "provider": "api"
+        }
+      },
+      {
+        "id": "fed9e7a6-a56c-41c7-bd6b-54580f5a374a",
+        "title": "Que no falte la ilusión",
+        "narration": "Esta Navidad, te deseo que encuentres esa chispa. Que sigas creyendo.",
+        "duration": 6,
+        "subject": "La misma Arucci niña y el zorro de papel junto a la ventana arqueada del taller original. La ciudad nocturna nevada se ve al otro lado.",
+        "action": "La niña coloca suavemente la estrella en el alféizar y comparte un momento de calma con el zorro.",
+        "style": "Fantasía navideña cinematográfica tangible: nogal, latón envejecido, cristal y papel marfil. Asombro, nostalgia y magia contenida.",
+        "camera": "50 mm, plano cercano, encuadre sereno",
+        "light": "Luz ámbar cálida desde el interior del mecanismo; sombras azul noche, contraste suave y reflejos de cristal coherentes.",
+        "visual": {
+          "template": "image",
+          "palette": "amber",
+          "items": [
+            "Imaginar",
+            "Crear",
+            "Compartir"
+          ]
+        },
+        "art": {
+          "look": "Realismo cinematográfico",
+          "lighting": "Luz dramática de bajo contraste",
+          "focus": "Sujeto nítido, fondo desenfocado",
+          "lens": "50 mm · Perspectiva natural",
+          "framing": "50 mm, plano cercano, encuadre sereno",
+          "movement": "Acercamiento suave",
+          "prompt": "La misma Arucci niña y el zorro de papel junto a la ventana arqueada del taller original. La ciudad nocturna nevada se ve al otro lado. La niña coloca suavemente la estrella en el alféizar y comparte un momento de calma con el zorro. Cinematic Christmas fantasy adventure, stylized 3D child integrated in tactile realistic environments, rich midnight-blue and warm amber light, coherent reference character. Portrait 9:16. No text, logo, watermark or unrelated people.",
+          "avoid": "Texto incrustado, marcas de agua, nombres de productos, logos, interfaces, personas reales, maquillaje adulto en la niña, cambios de gafas o peinado, cambios de vestuario, manos deformadas, collage y escenas partidas.",
+          "assetId": "",
+          "fileName": "",
+          "positionX": 50,
+          "positionY": 50,
+          "provider": "api"
+        }
+      },
+      {
+        "id": "4a105bfa-fa88-4c8a-a486-f9e5441edcbf",
+        "title": "Felices fiestas",
+        "narration": "Y que nunca te falten sueños por cumplir. Felices fiestas.",
+        "duration": 6,
+        "subject": "La misma niña exploradora Arucci y su zorro marfil, pequeños en el encuadre y vistos de espaldas junto a la ventana del taller. La estrella ilumina la ciudad nevada. Espacio negativo azul noche en la zona superior.",
+        "action": "Cierre sereno con nieve suave y un retroceso mínimo de cámara. Añadir en montaje únicamente Felices fiestas · Araceli Fradejas Muñoz.",
+        "style": "Fantasía navideña cinematográfica tangible: nogal, latón envejecido, cristal y papel marfil. Asombro, nostalgia y magia contenida.",
+        "camera": "Encuadre fijo y cierre con respiración musical",
+        "light": "Luz ámbar cálida desde el interior del mecanismo; sombras azul noche, contraste suave y reflejos de cristal coherentes.",
+        "visual": {
+          "template": "image",
+          "palette": "amber",
+          "items": [
+            "Imaginar",
+            "Crear",
+            "Compartir"
+          ]
+        },
+        "art": {
+          "look": "Realismo cinematográfico",
+          "lighting": "Luz dramática de bajo contraste",
+          "focus": "Sujeto nítido, fondo desenfocado",
+          "lens": "50 mm · Perspectiva natural",
+          "framing": "Encuadre fijo y cierre con respiración musical",
+          "movement": "Acercamiento suave",
+          "prompt": "La misma niña exploradora Arucci y su zorro marfil, pequeños en el encuadre y vistos de espaldas junto a la ventana del taller. La estrella ilumina la ciudad nevada. Espacio negativo azul noche en la zona superior. Cierre sereno con nieve suave y un retroceso mínimo de cámara. Añadir en montaje únicamente Felices fiestas · Araceli Fradejas Muñoz. Cinematic Christmas fantasy adventure, stylized 3D child integrated in tactile realistic environments, rich midnight-blue and warm amber light, coherent reference character. Portrait 9:16. No text, logo, watermark or unrelated people.",
+          "avoid": "Texto incrustado, marcas de agua, nombres de productos, logos, interfaces, personas reales, maquillaje adulto en la niña, cambios de gafas o peinado, cambios de vestuario, manos deformadas, collage y escenas partidas.",
+          "assetId": "",
+          "fileName": "",
+          "positionX": 50,
+          "positionY": 50,
+          "provider": "api"
+        }
+      }
+    ],
+    "audio": {
+      "musicVolume": 0.3,
+      "voiceVolume": 1,
+      "fade": 2,
+      "loop": true,
+      "duck": true,
+      "source": "Pendiente",
+      "prompt": "Original cinematic orchestral score for a 60-second Christmas fantasy adventure film, not a jingle. Delicate celesta and piano introduce wonder; warm strings and woodwinds grow into an expansive orchestral adventure with French horns, restrained timpani and magical shimmer. Strong emotional progression: discovery 0–16s, journey 16–32s, rising wonder 32–48s, luminous climax 48–54s, tender resolved ending 54–60s. Instrumental only, no lyrics or choir syllables, no familiar melodies or imitation of a specific soundtrack. Leave a clear midrange for continuous Spanish narration. Rich acoustic orchestration, cinematic dynamics without overpowering speech."
+    }
+  }
+}

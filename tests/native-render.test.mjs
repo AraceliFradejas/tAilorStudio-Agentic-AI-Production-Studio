@@ -10,6 +10,18 @@ import {artSettings} from '../studio/art.js';
 import {nativeRenderPlan} from '../studio/native-render-plan.js';
 import {createNativeRenderer,encodeNative,probeNative} from '../scripts/native-render.mjs';
 const exec=promisify(execFile);
+test('el fundido opcional conserva los tiempos de corte y mezcla ambos planos sin acortar la pieza',async t=>{
+ try{await exec('ffmpeg',['-version']);}catch{t.skip('FFmpeg no instalado');return;}
+ const dir=await mkdtemp(join(tmpdir(),'tailor-fade-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ const sources=[];
+ for(const color of ['red','blue']){const path=join(dir,color+'.mp4');await exec('ffmpeg',['-v','error','-f','lavfi','-i',`color=c=${color}:s=320x180:r=24`,'-t','2','-c:v','libx264',path]);sources.push({path,type:'video',duration:2});}
+ const scene={duration:2,frames:48,art:{positionX:50,positionY:50,movement:'Fijo'}};
+ const plan={width:320,height:180,fps:24,frames:96,duration:4,transition:.375,scenes:[scene,scene],audio:{voiceVolume:0,musicVolume:0}};
+ const output=join(dir,'fade.mp4');await encodeNative(plan,sources,{},output);
+ const info=await probeNative(output);assert.equal(Number(info.format.duration),4);assert.equal(info.streams[0].nb_frames,'96');
+ const pixel=await exec('ffmpeg',['-v','error','-ss','2.18','-i',output,'-vf','scale=1:1,format=rgb24','-frames:v','1','-f','rawvideo','pipe:1'],{encoding:'buffer'});
+ assert.ok(pixel.stdout[0]>25 && pixel.stdout[2]>25,'Ambos colores deben estar presentes durante el fundido.');
+});
 function project(){const p=demoProject();p.scenes=p.scenes.slice(0,2);for(const s of p.scenes){s.duration=1;s.visual={template:'image',palette:'sage',items:['a','b','c']};s.art={...artSettings(s),assetId:crypto.randomUUID()};}return p;}
 function form(p){const f=new FormData();f.set('manifest',JSON.stringify({project:p,showText:false}));p.scenes.forEach((s,i)=>f.set(`scene-${i}`,new Blob(['image']), 'input'));return f;}
 const probe=async()=>({streams:[{codec_type:'video',codec_name:'png',width:100,height:100}]});

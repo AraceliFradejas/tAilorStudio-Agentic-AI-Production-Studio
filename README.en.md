@@ -34,6 +34,7 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Narration pacing | Propose scene durations from an applied track, review, apply and undo. Approximate text-based allocation, without new generation. |
 | Export | Local 1080p MP4 for up to twelve cinematic scenes, optional titles and audio mix; 720p WebM draft for other compositions. Up to 120 seconds. |
 | Storage | Keep projects in the browser, images in IndexedDB and generated jobs and assets on the local server. Download and import project JSON; importing creates a copy and requires the original media. |
+| Local Christmas production | Dedicated one-minute portrait story: character continuity, eight shots, Arucci via ElevenLabs, original score, voice versions and a local edit with crossfades. Separate budget and frame review before animation; media stays private. [Architecture (Spanish)](docs/architecture/024-produccion-navidad.md). |
 | Cost | Confirm each paid generation and track image reservations and a shared Runway video/audio budget, with additional audio limits. |
 
 **The workflow has been tested with real OpenAI and Gemini image generation, Runway clips, narration and instrumental music.** Results are reviewed before they are applied. Automated API tests use simulated responses and do not spend credits.
