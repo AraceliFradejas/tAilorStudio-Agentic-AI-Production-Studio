@@ -86,4 +86,4 @@ La prueba acredita el circuito funcional, no un guion listo para producción: el
 
 ## Siguiente incremento
 
-Añadir corrección versionada por etapa y criterios de calidad comprensibles; invalidar sus dependencias al editar. Diseñar la política para entrada libre antes de habilitarla. Después conectar cada herramienta de medios mediante el ejecutor común con revisión y presupuesto propios. Usuarios y almacenamiento multiusuario siguen siendo una fase posterior.
+La corrección versionada de la etapa pendiente y los avisos editoriales ya están implementados en [ADR 013](013-correcciones-calidad.md). Editar etapas aprobadas e invalidar sus dependencias sigue pendiente. Diseñar la política para entrada libre antes de habilitarla. Después conectar cada herramienta de medios mediante el ejecutor común con revisión y presupuesto propios. Usuarios y almacenamiento multiusuario siguen siendo una fase posterior.

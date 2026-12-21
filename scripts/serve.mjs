@@ -1,3 +1,4 @@
+import {createMediaOrchestrator} from './agentic/media.mjs';
 import {initializeAgentic,agenticEngine,proposalProject} from './agentic/service.mjs';
 import {audioStatus,submitAudio,getAudioJob,getAudioFile,recoverAudioJobs} from './audio-provider.mjs';
 import {serveMp4} from './export-mp4.mjs';
@@ -11,8 +12,9 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../studio/', import.meta.url);
-const files = new Set(['agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
+const files = new Set(['agentic-flow.js', 'agentic-media.js', 'agentic-edit.js', 'agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', mp4: 'video/mp4' };
+const media=await createMediaOrchestrator({directory:fileURLToPath(new URL('../outputs/agentic/',import.meta.url)),getRun:id=>agenticEngine().get(id),adapters:{image:{submit:submitImageJob,get:getImageJob,file:imageFile},voice:{submit:submitAudio,get:getAudioJob,file:getAudioFile},music:{submit:submitAudio,get:getAudioJob,file:getAudioFile},video:{submit:submitComparison,get:getVideoJob,file:getVideoFile}}});
 let generating = false;
 const json = (res, status, value) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); };
 const server = http.createServer(async (req, res) => {
@@ -21,13 +23,25 @@ const server = http.createServer(async (req, res) => {
   if (name.startsWith('api/')) {
     try {
       checkOrigin(req);
+      const assemblyRun=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)\/assembly$/);
+      if(assemblyRun && req.method==='POST')return json(res,200,await media.assemble(assemblyRun[1],await readJson(req)));
+      const mediaRun=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)\/media$/);
+      if(mediaRun && req.method==='GET')return json(res,200,{operations:media.list(mediaRun[1])});
+      if(mediaRun && req.method==='POST')return json(res,200,{operation:media.prepare(mediaRun[1],await readJson(req))});
+      const mediaOp=name.match(/^api\/agentic\/media\/([0-9a-f-]+)(?:\/(submit|review))?$/);
+      if(mediaOp){const [,id,action]=mediaOp;
+       if(!action && req.method==='GET')return json(res,200,{operation:await media.refresh(id)});
+       if(action==='submit' && req.method==='POST')return json(res,202,{operation:await media.submit(id,await readJson(req))});
+       if(action==='review' && req.method==='POST')return json(res,200,{operation:media.review(id,await readJson(req))});
+      }
       if(name==='api/agentic/status' && req.method==='GET')return json(res,200,agenticEngine().info());
       if(name==='api/agentic/runs' && req.method==='GET')return json(res,200,{runs:agenticEngine().list(new URL(req.url,'http://localhost').searchParams.get('projectId') || '')});
       if(name==='api/agentic/runs' && req.method==='POST')return json(res,202,{run:agenticEngine().create(await readJson(req))});
-      const agentRoute=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)(?:\/(approve|cancel|project))?$/);
+      const agentRoute=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)(?:\/(approve|revise|cancel|project))?$/);
       if(agentRoute){const [,id,action]=agentRoute;
        if(req.method==='GET' && !action)return json(res,200,{run:agenticEngine().get(id)});
        if(req.method==='GET' && action==='project')return json(res,200,proposalProject(agenticEngine().get(id)));
+       if(req.method==='POST' && action==='revise')return json(res,200,{run:await agenticEngine().revise(id,await readJson(req,128000))});
        if(req.method==='POST' && action==='approve')return json(res,202,{run:await agenticEngine().approve(id,await readJson(req))});
        if(req.method==='POST' && action==='cancel'){await readJson(req);return json(res,200,{run:agenticEngine().cancel(id)});}
       }

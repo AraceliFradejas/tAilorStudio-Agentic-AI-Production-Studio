@@ -32,7 +32,7 @@ function save() {
 function touch() { current().updatedAt = new Date().toISOString(); save(); }
 const mixer = new AudioMixer(message => notify(message));
 const audioStudio = new AudioStudio({current,mixer,save,stop,notify,changed:()=>{position=0;touch();},t:translateText,refresh:()=>{if(view==='preview'){stop();render();}}});
-const agenticStudio=new AgenticStudio({current,stop,t:translateText,refresh:()=>{if(view==='brief')render();},add:p=>{projects.unshift(p);currentId=p.id;selected=0;save();go('scenes');}});
+const agenticStudio=new AgenticStudio({current,stop,t:translateText,refresh:()=>{if(view==='brief')render();},add:async(p,{preview=false}={})=>{projects.unshift(p);currentId=p.id;selected=0;position=0;save();if(preview)await audioStudio.hydrate([p]);go(preview?'preview':'scenes');}});
 const settings = () => current().audio || defaultAudio();
 function syncAudio(seek=false) { mixer.sync(current().id,position,totalDuration(current()),settings(),playing,seek); }
 function stop() { playing = false; cancelAnimationFrame(frame); mixer.pause(); document.querySelectorAll('#stage video').forEach(video=>video.pause()); }

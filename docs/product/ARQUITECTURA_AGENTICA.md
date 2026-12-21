@@ -2,7 +2,7 @@
 
 Autora y responsable: Araceli Fradejas Muñoz. Fecha: 21 de diciembre de 2026.
 
-**Estado: arquitectura objetivo con un primer piloto textual implementado.** Ya existe el recorrido LangGraph de briefing, guion y dirección visual con revisiones y SQLite; el resto de esta arquitectura y los controles globales contra suplantación siguen propuestos. Ver [piloto y alcance real](../architecture/012-piloto-langgraph.md). Este documento no autoriza generaciones facturables, contratación, despliegue o publicación automática.
+**Estado: arquitectura objetivo con un primer piloto textual implementado.** Ya existe el recorrido LangGraph de briefing, guion y dirección visual con revisiones y SQLite; también hay operaciones de medios supervisadas y montaje en copia, descritos en ADR 014 y 015. Los especialistas adicionales y los controles globales contra suplantación siguen propuestos. También incorpora [correcciones versionadas y avisos editoriales](../architecture/013-correcciones-calidad.md). Ver [piloto y alcance real](../architecture/012-piloto-langgraph.md). Este documento no autoriza generaciones facturables, contratación, despliegue o publicación automática.
 
 ## 1. Decisión de producto
 
@@ -160,3 +160,9 @@ Consultadas el 21 de diciembre de 2026:
 - [C2PA and Content Credentials Explainer](https://spec.c2pa.org/specifications/specifications/2.4/explainer/Explainer.html): procedencia y sus límites; no acredita verdad ni identidad humana por sí sola.
 
 No se afirma certificación, cumplimiento normativo completo ni garantía de impedir todos los deepfakes. Las decisiones propuestas necesitan implementación y evaluación.
+
+## Producción supervisada local
+
+Ya se pueden preparar y autorizar operaciones de imagen, voz, música y comparación de vídeo desde un recorrido aprobado. El controlador de medios persiste estados y reservas; no concede herramientas al LLM ni automatiza el montaje. Las rutas manuales no están cubiertas por él. Véase [arquitectura 014](../architecture/014-produccion-supervisada.md).
+
+El [montaje revisado](../architecture/015-montaje-revisado.md) ya conecta los medios aceptados con una copia del proyecto, vista previa, mezclador y exportación existente. La sincronización fina y una nueva prueba audiovisual completa siguen pendientes.

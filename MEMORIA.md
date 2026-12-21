@@ -144,6 +144,18 @@ flowchart TD
     L -.-> S
     L -.-> V
     R3 -->|Aprobar| N["Nuevo proyecto editable sin medios"]
+    R1 --> E1["Corrección humana versionada"] --> R1
+    R2 --> E2["Corrección humana versionada"] --> R2
+    R3 --> E3["Corrección humana versionada"] --> R3
+    N --> MP["Preparar operación de medios"]
+    MP --> A{"Revisar contenido, coste y versión"}
+    A --> MB["Comprobar presupuesto y registrar envío"]
+    MB --> AD["Adaptadores existentes: imagen, voz, música y vídeo"]
+    AD --> MR{"Revisar resultado generado"}
+    MR --> MA["Medios aceptados: vídeo requiere imagen del mismo plano"]
+    MA --> AS["Elegir planos y pistas: crear copia de montaje"]
+    AS --> PV["Vista previa, mezclador y exportación WebM / MP4"]
+    MB <--> MDB[("SQLite: operaciones y reservas")]
     R1 -->|Detener| C["Recorrido cancelado"]
     R2 -->|Detener| C
     R3 -->|Detener| C
@@ -151,13 +163,13 @@ flowchart TD
     class B,S,V specialist
 ```
 
-El grafo coordina tres llamadas especializadas al mismo Ollama. Cada etapa tiene contrato propio y se pausa para revisión. SQLite conserva checkpoints y el registro de intentos; las aprobaciones se validan en servidor por etapa, versión de propuesta y versión del proyecto. Detener o fallar no desencadena un reintento automático. El resultado es una copia editable sin medios, que conserva el original.
+El grafo coordina tres llamadas especializadas al mismo Ollama. Cada etapa tiene contrato propio y se pausa para revisión. SQLite conserva checkpoints y el registro de intentos; las aprobaciones se validan en servidor por etapa, versión de propuesta y versión del proyecto. Detener o fallar no desencadena un reintento automático. La preproducción entrega una copia editable sin medios. El controlador de producción supervisada conecta después operaciones aprobadas con los adaptadores existentes; el montaje reúne medios aceptados en otra copia y abre la vista previa. Se conserva el original.
 
-El bloque de política actual admite solo escenarios ficticios predefinidos y la capacidad textual local. No hay un clasificador multimodal ni una protección global contra suplantación en las APIs de medios. [Implementación y pruebas](docs/architecture/012-piloto-langgraph.md).
+El bloque de política del grafo limita las inferencias a escenarios ficticios y texto local. Las correcciones incorporan confirmación humana de ficción; las operaciones de medios requieren autorizaciones propias fuera del grafo. No hay un clasificador multimodal ni una protección global contra suplantación en las APIs de medios. [Implementación y pruebas](docs/architecture/012-piloto-langgraph.md).
 
 ### 6.2 Arquitectura objetivo pendiente
 
-**Este segundo diagrama es una propuesta de evolución.** Los bloques de trazo discontinuo no están conectados como especialistas del piloto actual. Las herramientas de generación y exportación ya existen por separado; falta integrarlas bajo el ejecutor y la política común.
+**Este segundo diagrama es una propuesta de evolución.** Los bloques de trazo discontinuo no están conectados como especialistas del piloto actual. Las herramientas de generación y exportación ya se conectan mediante producción y montaje supervisados; siguen pendientes especialistas autónomos adicionales y una política global de identidad, consentimiento y revisión multimodal.
 
 ```mermaid
 flowchart TD
@@ -234,7 +246,7 @@ npm run check
 npm test
 ```
 
-La revisión de esta versión comprende 81 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
+La revisión de esta versión comprende 108 pruebas: modelo de proyecto, recuperación, temporización, audio, consentimiento, contratos de proveedores, reservas, exportación y conversión. Los proveedores externos se simulan. La integración MP4 usa FFmpeg local y se omite si no está instalado; en el equipo de desarrollo se ejecutó correctamente.
 
 Estos controles verifican contratos y comportamientos concretos. No acreditan la calidad creativa de todos los modelos ni compatibilidad universal entre navegadores y dispositivos.
 
@@ -350,3 +362,35 @@ Las referencias técnicas corresponden a las consultas registradas durante el de
 Idea, diseño, dirección creativa y desarrollo de este proyecto personal.
 
 [GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@aracelifradejasmunoz2758)
+
+### Correcciones y revisión editorial del piloto
+
+Se añadieron formularios de corrección por etapa pendiente, historial persistente y restauración como nueva versión, sin repetir llamadas al modelo. Los avisos editoriales requieren reconocimiento cuando existen; no son moderación ni garantía de calidad. En ese incremento la suite alcanzó 93 pruebas. En Chrome se guardó y recuperó tras recargar la versión 2 de un briefing generado con Qwen local, conservando el proyecto original y sin gasto de APIs. El recorrido queda pendiente de revisión. [Diseño y límites](docs/architecture/013-correcciones-calidad.md).
+
+### Producción supervisada conectada al recorrido
+
+Se conectaron los adaptadores existentes de imagen, voz, música y comparación de vídeo al recorrido aprobado, mediante operaciones persistentes con revisión de contenido, autorización de coste y límite acumulado. El vídeo depende de una imagen aceptada; no hay continuación automática ni reintentos de envíos inciertos. En ese incremento la suite alcanzó 99 pruebas. En Chrome se verificó preparación sin gasto y bloqueo sin autorización. No se generaron medios nuevos. La incorporación al proyecto se implementó en el incremento siguiente; el render profesional sigue pendiente. [Arquitectura 014 y diagrama](docs/architecture/014-produccion-supervisada.md).
+
+### Montaje de medios aceptados
+
+La producción supervisada ya crea una copia con la imagen elegida por plano, variantes de vídeo y pistas opcionales. Valida origen, versiones y archivos; abre la vista previa y conecta el mezclador para usar la exportación existente. Conserva el guion y sus duraciones. En ese incremento la suite alcanzó 105 pruebas; en Chrome se comprobó el bloqueo cuando faltan imágenes. No se generaron nuevos medios ni se exportó otra película completa. La sincronización fina de voz y el lipsync siguen pendientes. [Arquitectura 015](docs/architecture/015-montaje-revisado.md).
+
+### Mapa visual del equipo creativo
+
+Se añadió un mapa de preproducción con orquestador y tres especialistas, conectores, estados textuales y contador de etapas aprobadas. El trabajo activo usa un pulso violeta; la revisión humana es ámbar y las aprobaciones verdes. No se animan etapas pendientes ni se muestran porcentajes de progreso. La pérdida de consulta detiene la animación y señala el estado sin actualizar. Compatible con movimiento reducido y etiquetas ES/EN. Chrome: comprobados el diseño y los estados pendientes de revisión en ambos idiomas; las ramas de ejecución, parada y desconexión se comprobaron con datos de estado, sin nuevas inferencias ni gasto. Los medios conservan su actualización explícita.
+
+### Simulación visual del recorrido
+
+Se añadió una demostración de siete estados con reproducción, pausa y avance manual. Usa datos ilustrativos solo en memoria: no llama a modelos ni APIs de medios, no aprueba propuestas reales y no guarda cambios en proyectos. Chrome: verificados el inicio y el relevo visual del briefing al guionista.
+
+### Seguimiento automático de medios
+
+Los envíos activos se consultan con lecturas cada cuatro segundos en la pantalla de producción visible. Se reemplazan solo las tarjetas cuyo contenido cambia y el resumen del equipo; los controles de montaje y reproductores sin cambios se conservan. Las selecciones de campos se recuperan también tras una acción manual; las casillas de autorización requieren nueva confirmación. El seguimiento se detiene al terminar, salir o fallar la conexión. Una acción humana invalida consultas pendientes para evitar que una respuesta antigua sobrescriba su revisión. Tres pruebas simuladas verifican actualización sin reconstrucción de formularios, respuesta tardía y desconexión. Total: 108 pruebas. No se generaron medios nuevos.
+
+### Retirada de la simulación visual
+
+La demostración temporal se retiró a petición de la autora. Se eliminaron sus botones, temporizador, estados ficticios, estilos y traducciones. El mapa queda vinculado exclusivamente a recorridos y trabajos reales: anima tareas activas y se detiene durante revisión, finalización o pérdida de conexión.
+
+### Consolidación para GitHub · 21/12/2026
+
+Este incremento reúne corrección versionada y avisos editoriales, operaciones de producción con autorización y reserva por envío, montaje de medios aceptados, mapa del equipo basado en ejecución real y consulta automática de trabajos sin perder selecciones. La simulación temporal ha sido retirada. Se actualizan README ES/EN y diagramas. Total actual: 108 pruebas. No se realizaron generaciones facturables en este incremento; la nueva prueba audiovisual completa, alineación fina de voz, lip sync, cuentas y despliegue público siguen pendientes.

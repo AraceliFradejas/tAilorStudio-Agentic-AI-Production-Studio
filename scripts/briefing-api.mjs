@@ -6,10 +6,10 @@ export function checkOrigin(req) {
   if(req.headers.origin && ![`http://${req.headers.host}`].includes(req.headers.origin))throw new ApiError(403,'Origen no permitido.');
   if(req.headers['sec-fetch-site']==='cross-site')throw new ApiError(403,'Origen no permitido.');
 }
-export async function readJson(req) {
+export async function readJson(req,limit=16000) {
   if(!req.headers['content-type']?.startsWith('application/json'))throw new ApiError(415,'Se requiere JSON.');
-  let body='';let size=0;for await(const chunk of req){size+=chunk.length;if(size>16000)throw new ApiError(413,'El briefing es demasiado largo.');body+=chunk.toString();}
-  try{return JSON.parse(body);}catch{throw new ApiError(400,'JSON no válido.');}
+  const chunks=[];let size=0;for await(const chunk of req){const bytes=Buffer.from(chunk);size+=bytes.length;if(size>limit)throw new ApiError(413,'El JSON supera el límite de esta operación.');chunks.push(bytes);}
+  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new ApiError(400,'JSON no válido.');}
 }
 export async function listModels(fetcher=fetch) {
   try{

@@ -23,7 +23,7 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 | Presentación | Home cinematográfica bilingüe, galería de pruebas y explicación del flujo; nuevo hero costero y película completa con sonido bajo demanda. |
 | Interfaz | Castellano e inglés, modo oscuro y preferencia guardada en el navegador; independiente del idioma del proyecto. |
 | Proyectos | Crear proyectos con objetivo, público, idioma y formato horizontal o vertical. |
-| Preproducción agéntica | Piloto LangGraph con briefing, guion y dirección visual mediante Ollama, revisiones por etapa, checkpoints SQLite y creación de un proyecto nuevo. Solo escenarios ficticios predefinidos; sin generación de medios. |
+| Preproducción agéntica | Piloto LangGraph con briefing, guion y dirección visual mediante Ollama, correcciones versionadas, avisos editoriales, mapa de estados reales y checkpoints SQLite y creación de un proyecto nuevo. Escenarios ficticios; producción supervisada posterior con autorización por operación. |
 | Briefing | Preparar propuestas de briefing y escenas con Ollama; revisarlas antes de aplicarlas. |
 | Escenas | Editar guion, locución, duración y dirección visual; reordenar escenas. |
 | Diseño | Usar cinco composiciones, tres paletas y una línea de tiempo con vista previa animada. |
@@ -109,6 +109,8 @@ Abre un proyecto y entra en **Briefing → Preproducción agéntica**. Conecta O
 
 Los checkpoints están en `outputs/agentic/`, fuera de Git. No hacen falta claves de pago para este piloto. Se prueba el flujo y la recuperación; las propuestas de tu modelo local pueden necesitar corrección creativa.
 
+Puedes usar **Corregir esta etapa** antes de aprobar: guarda versiones e historial sin repetir la llamada al modelo. Revisa los avisos editoriales y reconócelos si decides continuar. [Alcance y límites de las correcciones](docs/architecture/013-correcciones-calidad.md).
+
 ### Presupuesto de las pruebas
 
 ```dotenv
@@ -145,7 +147,17 @@ flowchart LR
     C --> I[Trabajos y reservas locales]
 ```
 
-### Arquitectura agéntica que ya funciona
+#### Producción supervisada del recorrido
+
+Al completar la preproducción, usa **Producción supervisada** para preparar imagen, voz, música o vídeo. Revisa el contenido y la reserva antes de autorizar cada envío. Los resultados requieren aceptación; el vídeo exige una imagen aceptada del mismo plano. En **Montar la pieza**, selecciona medios aceptados y crea una copia que abre la vista previa con imagen, vídeo y pistas elegidas. Puedes exportarla con el flujo WebM/MP4 existente. [Flujo, presupuestos y límites](docs/architecture/014-produccion-supervisada.md).
+
+[Montaje revisado: diagrama, uso y limitaciones](docs/architecture/015-montaje-revisado.md). Conserva las duraciones del guion; no incluye alineación automática de locución ni sincronización labial.
+
+### Equipo creativo en pantalla
+
+En Briefing, el mapa del orquestador muestra al estratega de briefing, guionista y director visual. Distingue trabajo activo, revisión humana, etapas aprobadas, pendientes y detenidas. El movimiento solo acompaña ejecuciones activas; respeta movimiento reducido. Los envíos de medios activos se consultan automáticamente cada cuatro segundos mientras la pantalla está visible. «Actualizar resultados» permite consultarlos también manualmente. No hay porcentajes ni tiempos estimados inventados.
+
+## Arquitectura agéntica que ya funciona
 
 ```mermaid
 flowchart TD
@@ -164,6 +176,18 @@ flowchart TD
     L -.-> S
     L -.-> V
     R3 -->|Aprobar| N["Nuevo proyecto editable sin medios"]
+    R1 --> E1["Corrección humana versionada"] --> R1
+    R2 --> E2["Corrección humana versionada"] --> R2
+    R3 --> E3["Corrección humana versionada"] --> R3
+    N --> MP["Preparar operación de medios"]
+    MP --> A{"Revisar contenido, coste y versión"}
+    A --> MB["Comprobar presupuesto y registrar envío"]
+    MB --> AD["Adaptadores existentes: imagen, voz, música y vídeo"]
+    AD --> MR{"Revisar resultado generado"}
+    MR --> MA["Medios aceptados: vídeo requiere imagen del mismo plano"]
+    MA --> AS["Elegir planos y pistas: crear copia de montaje"]
+    AS --> PV["Vista previa, mezclador y exportación WebM / MP4"]
+    MB <--> MDB[("SQLite: operaciones y reservas")]
     R1 -->|Detener| C["Recorrido cancelado"]
     R2 -->|Detener| C
     R3 -->|Detener| C
@@ -171,7 +195,7 @@ flowchart TD
     class B,S,V specialist
 ```
 
-El orquestador es código de control; los tres especialistas son llamadas separadas al modelo local. Cada aprobación queda vinculada a la etapa y su versión. Las flechas hacia «Aprobar» representan revisión, no avance automático. La política del piloto restringe escenarios y herramientas; **todavía no es una revisión multimodal contra deepfakes ni controla las rutas de medios existentes**.
+El orquestador es código de control; los tres especialistas son llamadas separadas al modelo local. Cada aprobación queda vinculada a la etapa y su versión. Las flechas hacia «Aprobar» representan revisión, no avance automático. La política del piloto restringe escenarios y herramientas; **todavía no es una revisión multimodal contra deepfakes; las rutas manuales anteriores permanecen fuera del nuevo controlador**.
 
 La evolución prevista añade especialistas de producción, audio, montaje y calidad, con controles de consentimiento, presupuesto y entrega en servidor. Está representada por separado en la [arquitectura objetivo](docs/product/ARQUITECTURA_AGENTICA.md) y en la [memoria](MEMORIA.md#62-arquitectura-objetivo-pendiente).
 
@@ -193,11 +217,11 @@ npm run check
 npm test
 ```
 
-**81 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
+**108 pruebas superadas en la revisión de este primer prototipo.** Cubren validación de datos, recuperación de proyectos, cálculo temporal, audio, consentimiento, contratos de proveedores y compatibilidad con los recursos anteriores. Las pruebas no llaman a servicios de pago. No equivalen a validar todos los modelos ni todos los equipos.
 
 ## Límites actuales
 
-- El piloto agéntico usa escenarios ficticios cerrados. Su validación estructural no certifica calidad creativa ni impide todos los deepfakes; las rutas de medios existentes aún no están conectadas a su política.
+- El piloto agéntico usa escenarios ficticios cerrados. Su validación estructural no certifica calidad creativa ni impide todos los deepfakes; las rutas manuales anteriores no pasan por el controlador de producción supervisada.
 
 - Es un **prototipo personal local**, no un servicio multiusuario desplegado. El servidor escucha en `127.0.0.1`; no tiene autenticación para exposición pública.
 - Los proyectos dependen del navegador y del origen. Las imágenes importadas se guardan en IndexedDB. El JSON descargado no incluye los medios. Se puede importar como copia desde Proyectos, pero requiere los recursos originales del navegador o servidor local.
@@ -208,6 +232,10 @@ npm test
 - No hay cancelación remota, conciliación automática de facturas ni garantía de coherencia de rostros entre planos. Un fallo de consulta no demuestra que la tarea remota se haya detenido.
 
 ## Documentación
+
+- [Correcciones versionadas y revisión editorial](docs/architecture/013-correcciones-calidad.md).
+- [Producción supervisada y presupuestos](docs/architecture/014-produccion-supervisada.md).
+- [Montaje de medios aceptados](docs/architecture/015-montaje-revisado.md).
 
 - [Primer piloto LangGraph: uso, persistencia, pruebas y límites](docs/architecture/012-piloto-langgraph.md).
 

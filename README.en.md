@@ -23,7 +23,7 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Presentation | Bilingual cinematic home, experiment gallery and workflow introduction; new coastal hero and a complete film with sound on demand. |
 | Interface | Spanish and English, dark mode and a saved browser preference; separate from the project language. |
 | Projects | Create projects with an objective, audience, language and landscape or portrait format. |
-| Agentic preproduction | LangGraph pilot for briefing, scripting and visual direction through Ollama, with stage reviews, SQLite checkpoints and a new project output. Only predefined fictional scenarios; no media generation. |
+| Agentic preproduction | LangGraph pilot for briefing, scripting and visual direction through Ollama, with versioned edits, editorial warnings, a live workflow map, SQLite checkpoints and a new project output. Fictional scenarios, followed by supervised media production with per-operation approval. |
 | Briefing | Draft briefs and scenes with Ollama; review proposals before applying them. |
 | Scenes | Edit scripts, narration, duration and visual direction; reorder scenes. |
 | Design | Use five compositions, three palettes and a timeline with an animated preview. |
@@ -107,6 +107,18 @@ Open a project and go to **Briefing → Agentic preproduction**. Connect Ollama,
 
 Checkpoints live under `outputs/agentic/`, excluded from Git. No paid API keys are needed for this pilot. It exercises workflow and recovery; local model proposals may need creative corrections.
 
+Use **Edit this stage** before approval to save a new version and its history without repeating the model call. Review editorial warnings and acknowledge them before continuing. These are advisory checks, not safety guarantees. [Revision scope and limitations (Spanish)](docs/architecture/013-correcciones-calidad.md).
+
+### Supervised workflow production
+
+After completing preproduction, use **Supervised production** to prepare image, voice, music or video operations. Review the content and reservation before approving each submission. Results require acceptance; video requires an accepted image from the same shot. Under **Assemble the film**, select accepted media and create a copy that opens the preview with the chosen images, video and tracks. Export uses the existing WebM/MP4 workflow. [Workflow, budgets and limitations (Spanish)](docs/architecture/014-produccion-supervisada.md).
+
+[Reviewed assembly: diagram, usage and limitations (Spanish)](docs/architecture/015-montaje-revisado.md). Script durations are preserved; automatic speech alignment and lip sync are not included.
+
+### Creative team on screen
+
+The Briefing workflow map shows the orchestrator, brief strategist, scriptwriter and visual director. It distinguishes active work, human review, approved, pending and stopped stages. Animation only accompanies active execution and respects reduced motion. Active media submissions are checked automatically every four seconds while the screen is visible. “Refresh results” remains available for manual checks. No estimated percentages or completion times are shown.
+
 ### Experiment budgets
 
 ```dotenv
@@ -162,6 +174,18 @@ flowchart TD
     L -.-> S
     L -.-> V
     R3 -->|Approve| N["New editable project without media"]
+    R1 --> E1["Versioned human correction"] --> R1
+    R2 --> E2["Versioned human correction"] --> R2
+    R3 --> E3["Versioned human correction"] --> R3
+    N --> MP["Prepare media operation"]
+    MP --> A{"Review content, cost and version"}
+    A --> MB["Budget checks and persistent submission"]
+    MB --> AD["Existing image, voice, music and video adapters"]
+    AD --> MR{"Review generated result"}
+    MR --> MA["Accepted media: same-shot image required for video"]
+    MA --> AS["Choose shots and tracks: create assembly copy"]
+    AS --> PV["Preview, mixer and WebM / MP4 export"]
+    MB <--> MDB[("SQLite: operations and reservations")]
     R1 -->|Stop| C["Cancelled workflow"]
     R2 -->|Stop| C
     R3 -->|Stop| C
@@ -169,7 +193,7 @@ flowchart TD
     class B,S,V specialist
 ```
 
-The orchestrator is control code; the specialists are separate calls to the local model. Each approval is bound to a stage and its version. Approval arrows mean human review, not automatic progression. The pilot policy restricts scenarios and tools; **it is not yet a multimodal deepfake review and does not govern existing media routes**.
+The orchestrator is control code; the specialists are separate calls to the local model. Each approval is bound to a stage and its version. Approval arrows mean human review, not automatic progression. The pilot policy restricts scenarios and tools; **it is not yet a multimodal deepfake review; earlier manual media routes remain outside the new controller**.
 
 The planned architecture adds production, audio, editing and quality specialists, with server-side consent, budget and delivery controls. It is shown separately in the [target architecture (Spanish)](docs/product/ARQUITECTURA_AGENTICA.md) and [project report (Spanish)](MEMORIA.md#62-arquitectura-objetivo-pendiente).
 
@@ -191,11 +215,11 @@ npm run check
 npm test
 ```
 
-**81 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
+**108 tests passed in this initial prototype review.** They cover data validation, project recovery, timing, audio, consent, provider contracts and compatibility with earlier assets. Tests do not call paid services. They do not validate every model or every environment.
 
 ## Current limitations
 
-- The agentic pilot uses closed fictional scenarios. Structural validation does not certify creative quality or prevent every deepfake; existing media routes are not yet connected to its policy.
+- The agentic pilot uses closed fictional scenarios. Structural validation does not certify creative quality or prevent every deepfake; earlier manual routes do not pass through the supervised production controller.
 
 - This is a **personal local prototype**, not a deployed multiuser service. The server binds to `127.0.0.1` and has no authentication for public exposure.
 - Projects belong to a browser and origin. Imported images are stored in IndexedDB. Downloaded JSON does not contain media. It can be imported as a copy from Projects, but requires the original browser or local server resources.
@@ -206,6 +230,10 @@ npm test
 - There is no remote cancellation, automatic invoice reconciliation or guarantee of face consistency between shots. A polling failure does not prove that the remote job has stopped.
 
 ## Documentation
+
+- [Versioned corrections and editorial review (Spanish)](docs/architecture/013-correcciones-calidad.md).
+- [Supervised production and budgets (Spanish)](docs/architecture/014-produccion-supervisada.md).
+- [Assembly from accepted media (Spanish)](docs/architecture/015-montaje-revisado.md).
 
 - [First LangGraph pilot: usage, persistence, tests and limitations (Spanish)](docs/architecture/012-piloto-langgraph.md).
 

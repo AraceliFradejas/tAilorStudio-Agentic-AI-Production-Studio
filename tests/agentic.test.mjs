@@ -12,7 +12,7 @@ const brief={name:'Estudio ficticio',objective:'Mostrar un proceso creativo fict
 const script={name:'Una idea toma forma',objective:'Presentación de ficción.',audience:'Creadores',musicPrompt:'Piano instrumental',assumptions:[],questions:[],scenes:[{title:'La idea',narration:'Un espacio para crear.',duration:15,subject:'Una persona adulta ficticia',action:'Dibuja',style:'Editorial',camera:'Plano general',light:'Suave'}]};
 const visual={style:'Editorial',palette:'Ámbar',continuity:'Personaje ficticio de espaldas',shots:[{sceneIndex:0,prompt:'Una persona ficticia dibuja junto a una ventana con luz suave.',avoid:'Logos y texto',camera:'Plano medio',light:'Luz lateral cálida'}]};
 const results={brief,script,visual};
-const decision=r=>({approved:true,stage:r.currentStage,version:r.artifacts[r.currentStage].version,projectVersion:r.projectVersion});
+const decision=r=>({approved:true,stage:r.currentStage,version:r.artifacts[r.currentStage].version,projectVersion:r.projectVersion,qualityVersion:r.artifacts[r.currentStage].quality.version,acknowledgedWarnings:r.artifacts[r.currentStage].quality.issues.map(i=>i.id)});
 async function sandbox(fn){const directory=await mkdtemp(join(tmpdir(),'tailor-agentic-'));let engine;try{await fn(directory,async options=>(engine=await createAgenticEngine({directory,...options})));}finally{await engine?.close();await rm(directory,{recursive:true,force:true});}}
 
 test('LangGraph ejecuta tres especialistas, pausa para revisión y genera un proyecto nuevo sin medios',async()=>sandbox(async(_,open)=>{
@@ -73,3 +73,45 @@ test('el adaptador solo consulta Ollama local y no expone herramientas al modelo
  assert.equal(requests.length,2);assert.ok(requests.every(r=>r.url.startsWith('http://127.0.0.1:11434/')));
  const payload=JSON.parse(requests[1].options.body);assert.equal(payload.tools,undefined);assert.equal(payload.stream,false);assert.equal(payload.options.num_predict,2200);assert.deepEqual(response.value,brief);
 });
+
+const correction=(r,value)=>({stage:r.currentStage,version:r.artifacts[r.currentStage].version,projectVersion:r.projectVersion,value,confirmFictional:true});
+test('una corrección versionada llega al siguiente especialista sin repetir la llamada anterior',async()=>sandbox(async(_,open)=>{
+ const inputs=[],engine=await open({generate:async(stage,run)=>{inputs.push({stage,brief:run.artifacts.brief?.value});return {value:results[stage]};}});
+ let r=engine.create(input());await engine.idle();r=engine.get(r.id);const stale=decision(r),newBrief={...brief,objective:'Mostrar cómo un estudio ficticio convierte una idea en bocetos y en una propuesta visual.'};
+ r=await engine.revise(r.id,correction(r,newBrief));assert.equal(inputs.length,1);assert.equal(r.revisions.brief.length,1);assert.notEqual(r.artifacts.brief.version,stale.version);
+ await assert.rejects(engine.approve(r.id,stale),/aprobación/);await engine.approve(r.id,decision(r));await engine.idle();r=engine.get(r.id);
+ assert.equal(inputs.length,2);assert.equal(inputs[1].brief.objective,newBrief.objective);assert.equal(r.approvals.brief,decision({...r,currentStage:'brief'}).version);assert.equal(r.currentStage,'script');
+}));
+test('restaurar contenido anterior crea una versión nueva y el historial sobrevive al reinicio',async()=>sandbox(async(_,open)=>{
+ const generate=async stage=>({value:results[stage]});let engine=await open({generate}),r=engine.create(input());await engine.idle();r=engine.get(r.id);const first=r.artifacts.brief.version;
+ r=await engine.revise(r.id,correction(r,{...brief,message:'Las ideas ficticias se convierten en planos revisables.'}));r=await engine.revise(r.id,correction(r,brief));
+ assert.notEqual(r.artifacts.brief.version,first);assert.equal(r.revisions.brief.length,2);const version=r.artifacts.brief.version;
+ await engine.close();engine=await open({generate});const restored=engine.get(r.id);assert.equal(restored.artifacts.brief.version,version);assert.equal(restored.revisions.brief.length,2);assert.deepEqual(restored.artifacts.brief.value,brief);
+}));
+test('dos correcciones simultáneas no sobrescriben silenciosamente la primera',async()=>sandbox(async(_,open)=>{
+ const engine=await open({generate:async stage=>({value:results[stage]})});let r=engine.create(input());await engine.idle();r=engine.get(r.id);
+ const settled=await Promise.allSettled([engine.revise(r.id,correction(r,{...brief,message:'Una primera propuesta nueva.'})),engine.revise(r.id,correction(r,{...brief,message:'Una segunda propuesta nueva.'}))]);
+ assert.equal(settled.filter(v=>v.status==='fulfilled').length,1);assert.equal(engine.get(r.id).revisions.brief.length,1);
+}));
+test('corregir exige contrato válido, etapa pendiente, versión y confirmación de alcance',async()=>sandbox(async(_,open)=>{
+ let calls=0;const engine=await open({generate:async stage=>{calls++;return {value:results[stage]};}});let r=engine.create(input());await engine.idle();r=engine.get(r.id);
+ for(const body of [{...correction(r,brief),confirmFictional:false},{...correction(r,brief),projectVersion:'f'.repeat(64)},correction(r,{...brief,tools:['shell']}),{...correction(r,brief),stage:'script'}])await assert.rejects(engine.revise(r.id,body));
+ assert.equal(engine.get(r.id).artifacts.brief.version,r.artifacts.brief.version);assert.equal(calls,1);
+ await engine.approve(r.id,decision(r));await engine.idle();r=engine.get(r.id);
+ await assert.rejects(engine.revise(r.id,correction(r,{...script,scenes:[{...script.scenes[0],duration:14}]})));assert.equal(calls,2);assert.equal(engine.get(r.id).revisions,undefined);
+}));
+test('los avisos editoriales se reconocen explícitamente por versión antes de aprobar',async()=>sandbox(async(_,open)=>{
+ const engine=await open({generate:async stage=>({value:stage==='brief'?{...brief,objective:'Breve',message:'Idea'}:results[stage]})});let r=engine.create(input());await engine.idle();r=engine.get(r.id);const d=decision(r);assert.equal(d.acknowledgedWarnings.length,2);
+ for(const bad of [{...d,acknowledgedWarnings:[]},{...d,qualityVersion:'other'},{...d,acknowledgedWarnings:[d.acknowledgedWarnings[0],d.acknowledgedWarnings[0]]}])await assert.rejects(engine.approve(r.id,bad),/observaciones/);
+ await engine.approve(r.id,d);await engine.idle();assert.equal(engine.get(r.id).qualityReviews.brief.artifactVersion,d.version);
+}));
+test('el historial acota el número de correcciones sin consumir llamadas de modelo',async()=>sandbox(async(_,open)=>{
+ let calls=0;const engine=await open({generate:async()=>{calls++;return {value:brief};}});let r=engine.create(input());await engine.idle();r=engine.get(r.id);
+ for(let i=0;i<10;i++)r=await engine.revise(r.id,correction(r,{...brief,message:'Mensaje ficticio de la revisión '+i}));
+ await assert.rejects(engine.revise(r.id,correction(r,{...brief,message:'Otra versión'})),/diez/);assert.equal(calls,1);assert.equal(engine.get(r.id).revisions.brief.length,10);
+}));
+test('un recorrido completado sigue siendo de lectura y no acepta correcciones retroactivas',async()=>sandbox(async(_,open)=>{
+ const engine=await open({generate:async stage=>({value:results[stage]})});let r=engine.create(input());await engine.idle();r=engine.get(r.id);
+ for(let i=0;i<3;i++){await engine.approve(r.id,decision(r));await engine.idle();r=engine.get(r.id);}
+ await assert.rejects(engine.revise(r.id,correction(r,visual)));assert.ok(isProject(proposalProject(engine.get(r.id)).project));
+}));

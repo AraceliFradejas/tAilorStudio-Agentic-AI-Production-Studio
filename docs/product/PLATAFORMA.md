@@ -12,13 +12,13 @@ El diferenciador debe ser el proceso completo: transformar documentación, captu
 
 ## Estado real · actualizado el 21/12/2026
 
-Existe un prototipo local con proyectos en el navegador, importación JSON como copia, escenas, briefing con Ollama, dirección visual, imágenes OpenAI/Gemini, comparación de vídeo Runway y generación/importación de voz y música. Se han exportado piezas completas como borrador WebM y MP4, con composición simplificada. La home incluye el nuevo hero costero y una película con sonido bajo demanda. Hay un primer recorrido textual LangGraph con tres especialistas, revisiones y SQLite; no hay autenticación, base de datos multiusuario ni cobros. No está preparado para exposición pública con claves compartidas. Los límites actuales son locales y no sustituyen una contabilidad concurrente en servidor.
+Existe un prototipo local con proyectos en el navegador, importación JSON como copia, escenas, briefing con Ollama, dirección visual, imágenes OpenAI/Gemini, comparación de vídeo Runway y generación/importación de voz y música. Se han exportado piezas completas como borrador WebM y MP4, con composición simplificada. La home incluye el nuevo hero costero y una película con sonido bajo demanda. Hay un recorrido LangGraph de tres especialistas, correcciones versionadas y SQLite, conectado a producción supervisada, montaje y un mapa visual de estados reales; no hay autenticación, base de datos multiusuario ni cobros. No está preparado para exposición pública con claves compartidas. Los límites actuales son locales y no sustituyen una contabilidad concurrente en servidor.
 
 ## Núcleo agéntico y guardarraíles · propuesta del 21/12/2026
 
 La autora propone un orquestador que coordine especialistas por etapa y conserve la intención del proyecto. La política del servidor debe impedir suplantación y controlar herramientas, gasto y entrega, sin depender únicamente de las instrucciones del LLM. Véase [arquitectura agéntica, restricciones contra deepfakes y primera implementación](ARQUITECTURA_AGENTICA.md).
 
-El siguiente experimento técnico propuesto usa briefing, guion y dirección visual con Ollama, artefactos versionados y revisión humana; sin generar medios nuevos de pago. La preparación multiusuario sigue siendo requisito previo a una beta externa. Los avances fechados más abajo conservan el historial y pueden describir estados ya superados.
+El recorrido de briefing, guion y dirección visual con Ollama ya está implementado. El siguiente hito de validación es una prueba audiovisual completa con medios aceptados del recorrido y un presupuesto específico. La preparación multiusuario sigue siendo requisito previo a una beta externa. Los avances fechados más abajo conservan el historial y pueden describir estados ya superados.
 
 ## Experiencia prevista
 
@@ -128,4 +128,10 @@ La autora pidió ambos modos: narración sincronizada con escenas/subtítulos y 
 
 ## Núcleo local implementado · 21/12/2026
 
-[Primer piloto LangGraph](../architecture/012-piloto-langgraph.md): tres especialistas textuales con Ollama, revisiones por etapa, checkpoints SQLite, límites y creación de un proyecto nuevo. Probados recuperación tras reinicio y tres llamadas locales reales. Escenarios ficticios cerrados, sin generación de medios, sin política anti-suplantación global y con calidad creativa por afinar. Antes de usuarios: correcciones versionadas, evaluación de calidad y política para entrada libre.
+[Primer piloto LangGraph](../architecture/012-piloto-langgraph.md): tres especialistas textuales con Ollama, revisiones por etapa, checkpoints SQLite, límites y creación de un proyecto nuevo. Probados recuperación tras reinicio y tres llamadas locales reales. Escenarios ficticios cerrados, sin generación de medios, sin política anti-suplantación global y con calidad creativa por afinar. Las correcciones versionadas y los avisos editoriales iniciales ya están implementados; véase [ADR 013](../architecture/013-correcciones-calidad.md). Antes de usuarios quedan la evaluación comparativa de calidad y la política para entrada libre.
+
+## Producción supervisada local
+
+Ya se pueden preparar y autorizar operaciones de imagen, voz, música y comparación de vídeo desde un recorrido aprobado. El controlador de medios persiste estados y reservas; no concede herramientas al LLM ni automatiza el montaje. Las rutas manuales no están cubiertas por él. Véase [arquitectura 014](../architecture/014-produccion-supervisada.md).
+
+El [montaje revisado](../architecture/015-montaje-revisado.md) ya conecta los medios aceptados con una copia del proyecto, vista previa, mezclador y exportación existente. La sincronización fina y una nueva prueba audiovisual completa siguen pendientes.
