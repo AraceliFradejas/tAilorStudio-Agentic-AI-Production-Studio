@@ -1,3 +1,4 @@
+import {reviewSummary} from './shot-review.js';
 import {visualSettings} from './motion.js';
 import {sourceImageJob} from './video.js';
 import {exportPlan} from './export-plan.js';
@@ -5,7 +6,8 @@ import {readImage} from './assets.js';
 export async function inspectExport(project,{signal,readLocal=readImage,checkFile=async(kind,id)=>{
  const response=await fetch(`/api/${kind}/jobs/${id}/file`,{method:'HEAD',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(8000)]):AbortSignal.timeout(8000)});return response.ok;
 },getTrack=()=>null}={}){
- const blockers=[],warnings=[],tracks=['voice','music'].map(kind=>({kind,track:getTrack(kind)}));let plan;
+ const review=reviewSummary(project);
+ const blockers=[],warnings=[...(review.changes?['Hay planos con cambios solicitados en la revisión visual.']:[]),...(review.stale?['Hay revisiones visuales anteriores a los últimos cambios.']:[])],tracks=['voice','music'].map(kind=>({kind,track:getTrack(kind)}));let plan;
  try{plan=exportPlan(project);}catch(error){const missing=project.scenes.findIndex((scene,i)=>visualSettings(scene,i).template==='image' && !scene.art?.videoJobId && !scene.art?.assetId && !sourceImageJob(scene));return {blockers:[{message:error.message,fix:'scenes',scene:missing<0?0:missing,tab:missing<0?'script':'photo'}],warnings,sceneCount:project.scenes.length};}
  const checked=new Map();
  const available=async(kind,id)=>{signal?.throwIfAborted();const key=kind+':'+id;if(!checked.has(key)){try{checked.set(key,await checkFile(kind,id));}catch(error){if(signal?.aborted)throw error;checked.set(key,false);}}return checked.get(key);};

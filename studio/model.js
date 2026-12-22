@@ -1,3 +1,5 @@
+import {validShotReview} from './shot-review.js';
+import {validProjectReferences} from './visual-references.js';
 import { validArt } from './art.js';
 import { validVisual } from './motion.js';
 import { validAudio } from './audio.js';
@@ -24,7 +26,7 @@ export function demoProject() {
   return p;
 }
 export function isProject(p) {
-  return p && (p.audio === undefined || validAudio(p.audio)) && typeof p.id === 'string' && ['name', 'objective', 'audience', 'locale', 'updatedAt'].every(k => typeof p[k] === 'string') && ['16:9', '9:16'].includes(p.format) && Array.isArray(p.scenes) && p.scenes.length > 0 && p.scenes.length <= 50 && new Set(p.scenes.map(s => s.id)).size === p.scenes.length && p.scenes.every(s => s && validArt(s.art) && validVisual(s.visual) && typeof s.id === 'string' && ['title', 'narration', ...directions].every(k => typeof s[k] === 'string') && Number.isFinite(s.duration) && s.duration >= 1 && s.duration <= 60);
+  return p && validProjectReferences(p) && (p.audio === undefined || validAudio(p.audio)) && typeof p.id === 'string' && ['name', 'objective', 'audience', 'locale', 'updatedAt'].every(k => typeof p[k] === 'string') && ['16:9', '9:16'].includes(p.format) && Array.isArray(p.scenes) && p.scenes.length > 0 && p.scenes.length <= 50 && new Set(p.scenes.map(s => s.id)).size === p.scenes.length && p.scenes.every(s => s && validShotReview(s.review) && validArt(s.art) && validVisual(s.visual) && typeof s.id === 'string' && ['title', 'narration', ...directions].every(k => typeof s[k] === 'string') && Number.isFinite(s.duration) && s.duration >= 1 && s.duration <= 60);
 }
 export function loadProjects(storage) {
   const raw = storage.getItem(STORAGE_KEY);

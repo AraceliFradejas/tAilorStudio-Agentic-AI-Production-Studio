@@ -1,3 +1,4 @@
+import {generationAttribution} from '../studio/generation-attribution.js';
 import {ApiError} from './briefing-api.mjs';
 export const comparisonCents=85;
 export function budgetCents(value='1.00'){
@@ -8,7 +9,8 @@ export function videoLimits(){return {project:budgetCents(process.env.RUNWAY_PRO
 
 export function validateComparison(body){
  if(!body || body.confirmCost!==true || typeof body.projectId!=='string' || !/^[\w-]{1,100}$/.test(body.projectId) || typeof body.prompt!=='string' || !body.prompt.trim() || body.prompt.length>1000 || !['16:9','9:16'].includes(body.format))throw new ApiError(400,'Revisa la acción y confirma el coste de la comparación.');
- return {projectId:body.projectId,prompt:body.prompt.trim(),format:body.format};
+ let attribution;try{attribution=generationAttribution(body.attribution,{projectId:body.projectId,sceneRequired:true});}catch(error){throw new ApiError(400,error.message);}
+ return {...attribution,projectId:body.projectId,prompt:body.prompt.trim(),format:body.format};
 }
 export function runwayPayload(job,bytes){return {model:job.model,promptImage:`data:image/png;base64,${bytes.toString('base64')}`,promptText:job.prompt,ratio:job.format==='9:16'?'720:1280':'1280:720',duration:5,seed:job.seed};}
 export async function runRunway(job,bytes,save,{fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms)),key=process.env.RUNWAY_API_KEY}={}){

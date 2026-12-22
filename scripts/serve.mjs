@@ -1,3 +1,5 @@
+import {manualProjectCost} from './manual-cost.mjs';
+import {productionCost} from '../studio/production-cost.js';
 import {createChristmasProduction} from './christmas-production.mjs';
 import {createNativeRenderer,readNativeForm} from './native-render.mjs';
 import {createReadStream} from 'node:fs';
@@ -18,7 +20,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../studio/', import.meta.url);
-const files = new Set(['christmas.html','christmas-production.js','subtitles.js', 'native-render.js', 'native-render-plan.js', 'project-history.js', 'media-library.js', 'export-readiness.js', 'production-readiness.js', 'theme.js', 'theme.css', 'agentic-flow.js', 'agentic-media.js', 'agentic-edit.js', 'agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
+const files = new Set(['generation-consent.js','generation-attribution.js','manual-cost-ui.js','production-cost-ui.js','production-cost.js','shot-review.js','shot-review-ui.js','visual-references.js','visual-references-ui.js','scene-revision.js','scene-revision-ui.js','christmas.html','christmas-production.js','subtitles.js', 'native-render.js', 'native-render-plan.js', 'project-history.js', 'media-library.js', 'export-readiness.js', 'production-readiness.js', 'theme.js', 'theme.css', 'agentic-flow.js', 'agentic-media.js', 'agentic-edit.js', 'agentic-ui.js', 'project-import.js', 'narration-timing.js', 'narration-timing-ui.js', 'voice-previews.js', 'audio-generation.js', 'audio-ui.js', 'export.js', 'export-plan.js', 'home.html', 'home.css', 'home.js', 'media/coastal-hero.mp4', 'media/coastal-poster.jpg', 'media/donde-nacen-las-ideas.mp4', 'media/openai-editorial.jpg', 'media/gemini-editorial.jpg', 'media/runway-motion.mp4', 'media/runway-poster.jpg', 'index.html', 'i18n.js', 'app.js', 'model.js', 'audio.js', 'briefing.js', 'motion.js', 'art.js', 'assets.js', 'video.js', 'style.css']);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', mp4: 'video/mp4' };
 const media=await createMediaOrchestrator({directory:fileURLToPath(new URL('../outputs/agentic/',import.meta.url)),getRun:id=>agenticEngine().get(id),adapters:{image:{submit:submitImageJob,get:getImageJob,file:imageFile},voice:{submit:submitAudio,get:getAudioJob,file:getAudioFile},music:{submit:submitAudio,get:getAudioJob,file:getAudioFile},video:{submit:submitComparison,get:getVideoJob,file:getVideoFile}}});
 const projectHistory=await createProjectHistory({directory:fileURLToPath(new URL('../outputs/projects/',import.meta.url))});
@@ -57,6 +59,10 @@ const server = http.createServer(async (req, res) => {
       if(fileCheck && req.method==='HEAD'){const info=await inspectMediaFile(fileCheck[1],fileCheck[2]);res.writeHead(200,{'Content-Type':info.mime,'Content-Length':info.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end();}
       const assemblyRun=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)\/assembly$/);
       if(assemblyRun && req.method==='POST')return json(res,200,await media.assemble(assemblyRun[1],await readJson(req)));
+      const manualCost=name.match(/^api\/manual-cost\/([0-9a-f-]+)$/);
+      if(manualCost && req.method==='GET')return json(res,200,await manualProjectCost(manualCost[1]));
+      const costRun=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)\/cost$/);
+      if(costRun && req.method==='GET'){agenticEngine().get(costRun[1]);return json(res,200,{...productionCost(media.list(costRun[1]),costRun[1]),asOf:new Date().toISOString()});}
       const mediaRun=name.match(/^api\/agentic\/runs\/([0-9a-f-]+)\/media$/);
       if(mediaRun && req.method==='GET')return json(res,200,{operations:media.list(mediaRun[1])});
       if(mediaRun && req.method==='POST')return json(res,200,{operation:media.prepare(mediaRun[1],await readJson(req))});

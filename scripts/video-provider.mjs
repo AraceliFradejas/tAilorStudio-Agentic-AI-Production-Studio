@@ -1,3 +1,4 @@
+import {generationAttribution} from '../studio/generation-attribution.js';
 import {withRunwayReservation,runwaySpend} from './runway-ledger.mjs';
 import {comparisonCents,videoLimits,validateComparison,runRunway} from './runway-video.mjs';
 import {randomUUID,randomInt} from 'node:crypto';
@@ -17,7 +18,8 @@ export async function inspectVideoProvider(fetcher=fetch,env=process.env) {
 }
 export function validateVideoRequest(body) {
   if(!body || !uuid.test(body.sourceImageJobId || '') || !['sutil','moderado'].includes(body.motion) || !['16:9','9:16'].includes(body.format))throw new ApiError(400,'Selecciona una imagen generada y una intensidad de movimiento válida.');
-  return {sourceImageJobId:body.sourceImageJobId,motion:body.motion,format:body.format};
+  let attribution;try{attribution=generationAttribution(body.attribution,{sceneRequired:true});}catch(error){throw new ApiError(400,error.message);}
+  return {...attribution,sourceImageJobId:body.sourceImageJobId,motion:body.motion,format:body.format};
 }
 export function buildVideoWorkflow(imageName,checkpoint,motion='sutil',seed=42,format='16:9') {
   const [width,height]=format==='16:9'?[768,432]:[432,768];
@@ -61,7 +63,7 @@ export async function runVideoJob(job,{fetcher=fetch,sleep=ms=>new Promise(r=>se
 let active=false;
 export async function submitVideoJob(body) {
   const input=validateVideoRequest(body);if(process.env.ENABLE_LOCAL_GENERATION!=='true')throw new ApiError(410,'La animación local está desactivada.');if(active)throw new ApiError(409,'Ya hay una animación en generación.');await imageFile(input.sourceImageJobId);const status=await inspectVideoProvider();if(!status.ready)throw new ApiError(503,status.message);
-  const job={id:randomUUID(),...input,state:'queued',message:'Animación registrada.',createdAt:new Date().toISOString()};active=true;try{await save(job);}catch(error){active=false;throw error;}
+  const job={id:randomUUID(),...input,provider:'comfy-local',reservedCents:0,state:'queued',message:'Animación registrada.',createdAt:new Date().toISOString()};active=true;try{await save(job);}catch(error){active=false;throw error;}
   (async()=>{try{job.state='generating';await save(job);await runVideoJob(job);job.state='completed';job.message='Clip listo para revisar.';}catch(error){job.state='failed';job.message=error instanceof ApiError?error.message:'No se pudo confirmar la animación. No se repetirá automáticamente.';}finally{job.finishedAt=new Date().toISOString();try{await save(job);}finally{active=false;}}})().catch(()=>{});return job;
 }
 export async function recoverVideoJobs(){await mkdir(videoRoot,{recursive:true});for(const file of await readdir(videoRoot)){if(!file.endsWith('.json'))continue;try{const job=JSON.parse(await readFile(new URL(file,videoRoot),'utf8'));if(['queued','generating'].includes(job.state)){job.state='interrupted';job.message='Se reinició el servidor. Comprueba ComfyUI antes de repetir.';await save(job);}}catch{}}}

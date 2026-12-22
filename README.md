@@ -26,6 +26,9 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 | Preproducción agéntica | Piloto LangGraph con briefing, guion y dirección visual mediante Ollama, correcciones versionadas, avisos editoriales, mapa de estados reales y checkpoints SQLite y creación de un proyecto nuevo. Escenarios ficticios; producción supervisada posterior con autorización por operación. |
 | Briefing | Preparar propuestas de briefing y escenas con Ollama; revisarlas antes de aplicarlas. |
 | Escenas | Editar guion, locución, duración y dirección visual; reordenar escenas. |
+| Corrección de un plano | Revisar cambios de dirección y crear una copia conservando el original, otros planos y audio. La imagen y el vídeo del plano corregido quedan pendientes; sin generación automática. [Alcance](docs/architecture/025-correccion-plano-copia.md). |
+| Continuidad | Fichas textuales de personaje, escenario y objetos con historial y versiones vinculadas a cada plano. Avisos de actualización y composición del prompt con las fichas elegidas. No envía imágenes de referencia. [Alcance](docs/architecture/026-fichas-continuidad.md). |
+| Revisión visual | Ver el plano y sus vecinos, anotar incidencias y guardar aceptación o cambios solicitados. La revisión queda desactualizada si cambia su base y avisa antes de exportar. [Alcance](docs/architecture/027-revision-visual-planos.md). |
 | Diseño | Usar cinco composiciones, tres paletas y una línea de tiempo con vista previa animada. |
 | Dirección de fotografía | Definir sujeto, acción, realismo, luz, encuadre, óptica de referencia y profundidad de campo. |
 | Imágenes | Generar con OpenAI o Gemini, revisar candidatos, importar recursos propios y aplicarlos a una escena. |
@@ -36,6 +39,10 @@ El proyecto tiene como antecedente [Vídeos con avatares](https://github.com/Ara
 | Guardado | Conservar proyectos en el navegador, imágenes en IndexedDB y trabajos y recursos generados en el servidor local. Descargar e importar el proyecto como JSON; la importación crea una copia y requiere los medios originales. |
 | Producción navideña local | Pantalla específica para un cuento vertical de un minuto: continuidad de personaje, ocho planos, Arucci vía ElevenLabs, partitura original, versiones de voz y montaje con fundidos. Presupuesto independiente y revisión antes de animar; medios privados. [Arquitectura](docs/architecture/024-produccion-navidad.md). |
 | Coste | Confirmar cada generación de pago y registrar reservas para imágenes y un presupuesto Runway compartido entre vídeo y audio, con límites adicionales de audio. |
+| Reservas del recorrido | Resumen de operaciones supervisadas por resultado, medio y plano, audio compartido y descarga JSON sin prompts. Media de reserva por operación aceptada; cargos todavía sin conciliar. No agrega generaciones manuales ni Navidad. [Alcance](docs/architecture/028-reservas-resultados.md). |
+| Trabajos manuales | Los nuevos envíos del editor registran proyecto y plano; voz y música son compartidas. «Reservas del proyecto» consulta y descarga sus registros, separados de los recorridos. No reasigna históricos sin atribución ni confirma facturas. [Alcance](docs/architecture/029-atribucion-manual.md). |
+| Autorización manual | Imagen y comparación de vídeo requieren autorización de su solicitud actual; los cambios la invalidan y el envío la consume. Borrador de movimiento basado en la acción y cámara del plano. Control de interfaz, con límites de servidor independientes. [Alcance](docs/architecture/030-autorizacion-solicitud-manual.md). |
+| Pendientes del proyecto | Resumen plegable de datos incompletos, medios y revisiones, con acceso al contexto. Las versiones nuevas de fichas son opcionales. [Alcance](docs/architecture/031-pendientes-proyecto.md). |
 
 **El recorrido ya se ha probado con generación real de imágenes de OpenAI y Gemini, clips de Runway, una locución y música instrumental.** Los resultados se revisan antes de aplicarlos. Las pruebas de APIs en la suite automatizada usan respuestas simuladas y no consumen saldo.
 
@@ -246,6 +253,11 @@ El indicador **Copia actualizada**, en el encabezado, abre el historial de proye
 
 ## Documentación
 
+- [Recorrido de corrección, continuidad, revisión y reservas](docs/product/RECORRIDO_REVISION.md).
+
+- [Mi cuaderno de aplicación de cine con IA: revisión, propuestas y pendientes](docs/learning/JOBESCAPE_CINE.md).
+- [Estrategia tras el aprendizaje: correcciones acotadas, continuidad y coste por pieza aceptada](docs/product/ESTRATEGIA_APRENDIZAJES.md).
+
 - [Correcciones versionadas y revisión editorial](docs/architecture/013-correcciones-calidad.md).
 - [Producción supervisada y presupuestos](docs/architecture/014-produccion-supervisada.md).
 - [Montaje de medios aceptados](docs/architecture/015-montaje-revisado.md).
@@ -302,3 +314,5 @@ En **Vista previa → Exportar vídeo**, los montajes de hasta doce escenas cine
 **Vista previa → Subtítulos** prepara un borrador SRT a partir de la locución y duración de cada escena. Puedes ajustar texto, inicio y fin antes de descargarlo, sin modificar el proyecto ni consumir APIs. Si hay un MP4 de la misma versión, revisa los subtítulos sobre el vídeo y escucha desde cada entrada. Revisa los tiempos escuchando la voz: no hay transcripción o alineación automática. **Guardar ajustes** permite retomarlos en este navegador y avisa si el guion, las duraciones o la voz generada han cambiado. Los borradores no se incluyen en el JSON del proyecto; descarga el SRT para conservar una copia externa. [Alcance](docs/architecture/023-subtitulos-srt.md).
 
 En el editor de subtítulos, **Importar subtítulos SRT** permite recuperar archivos externos de hasta 50 entradas y 1 MB. Valida, aplica y revisa antes de guardar; puedes deshacer la importación durante la sesión.
+
+En **Escenas y Vista previa → Pendientes del proyecto**, un panel plegable reúne los datos incompletos, medios sin aplicar y revisiones guardadas que requieren atención. Cada entrada abre su acción. Las versiones nuevas de fichas son opciones de continuidad; conservar una versión anterior es válido. El resumen no sustituye la revisión de archivos, sonido y resultado. [Alcance](docs/architecture/031-pendientes-proyecto.md).

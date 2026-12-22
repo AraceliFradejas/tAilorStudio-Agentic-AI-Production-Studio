@@ -1,3 +1,4 @@
+import {generationAttribution} from '../studio/generation-attribution.js';
 import {spawn} from 'node:child_process';
 import {budgetCents} from './runway-video.mjs';
 import {randomUUID,randomInt} from 'node:crypto';
@@ -17,7 +18,8 @@ export async function inspectProviders(fetcher=fetch,env=process.env) {
 export function validateGeneration(body) {
   if(!body || !['api','gemini','local'].includes(body.provider) || typeof body.prompt!=='string' || body.prompt.trim().length<20 || body.prompt.length>6000 || typeof body.avoid!=='string' || body.avoid.length>6000 || !['16:9','9:16'].includes(body.format))throw new ApiError(400,'Revisa el prompt, formato y proveedor de imagen.');
   if(body.provider!=='local' && body.approvePaid!==true)throw new ApiError(403,'Autoriza esta generación facturable antes de enviarla.');
-  return {provider:body.provider,prompt:body.prompt,avoid:body.avoid,format:body.format,checkpoint:typeof body.checkpoint==='string'?body.checkpoint:''};
+  let attribution;try{attribution=generationAttribution(body.attribution,{sceneRequired:true});}catch(error){throw new ApiError(400,error.message);}
+  return {...attribution,provider:body.provider,prompt:body.prompt,avoid:body.avoid,format:body.format,checkpoint:typeof body.checkpoint==='string'?body.checkpoint:''};
 }
 export function buildComfyWorkflow(input,checkpoint,seed=randomInt(0,2147483647)) {
   const [width,height]=input.format==='16:9'?[1024,576]:[576,1024];

@@ -468,3 +468,108 @@ He verificado el primer montaje completo: 60,000 segundos, 1440 fotogramas, H.26
 ### Cierre de la sesión y continuidad
 
 He guardado la primera película navideña aprobada y sus medios en local, además de un archivo de respaldo privado con el montaje, proyecto compatible, imágenes, clips, pistas y una copia consistente del registro SQLite. Las claves y autorizaciones privadas no forman parte del commit ni del respaldo de medios. Me queda decidir el texto del post y cuándo publicar la película. Todavía no la he publicado ni he desplegado la plataforma en Vercel. Al retomar conservaré la voz, la música y las imágenes que ya he aprobado. Si quiero subtítulos para la película final, tendré que adaptar el SRT inicial, que corresponde a un borrador anterior.
+
+
+## 20. Mi revisión del curso de cine y referencias de producto · 22/12/2026
+
+He recorrido las 23 lecciones de los cinco módulos de «Realización cinematográfica con IA» de Jobescape y he registrado una síntesis propia en [mi cuaderno de aplicación](docs/learning/JOBESCAPE_CINE.md). Distingo lectura, observación audiovisual parcial, comprobaciones formativas y prácticas. He revisado el material accesible de planificación, imágenes, vídeo, voz, montaje, entrega y reutilización entre episodios, además de los enunciados de proyecto. No he reproducido sus bancos de prompts ni plantillas.
+
+Conservo dos límites concretos: la última pantalla de Control avanzado queda tras un ejercicio cuyo arrastre no respondió, incluso después de reabrirlo; en Proyecto final he revisado seis pantallas y sus criterios, pero la encuesta personal bloquea los pasos posteriores. No he inventado respuestas de opinión, ejecutado las prácticas externas, enviado proyectos a calificación ni iniciado la evaluación final. Los saltos normales entre módulos marcaron avances y generaron comprobantes automáticos de la plataforma, que no he compartido ni considero evidencia de prácticas realizadas. El último índice observado mostraba 95 % global y 22 de 23 lecciones marcadas; no afirmo que haya completado o aprobado el curso.
+
+Quiero aprovechar la dirección por planos, la identidad visual común y la corrección por partes para mejorar mis agentes y la experiencia del estudio. Los campos visuales y las correcciones versionadas ya existen parcialmente; me falta comprobar contradicciones y gestionar las consecuencias de cambiar etapas aprobadas. Recojo estas hipótesis, su contraste con mi código y un diagrama del flujo propuesto en [mi estrategia de aprendizaje](docs/product/ESTRATEGIA_APRENDIZAJES.md). Mi siguiente incremento será corregir un plano conservando los recursos válidos, empezando por una copia local y sin generaciones nuevas. Después priorizaré fichas versionadas de personaje, escenarios y objetos, revisión de continuidad, coste por pieza aceptada y montaje con pistas separadas.
+
+También he consultado las referencias públicas de 7ART y Mage. Las comparo como productos existentes, sin dar por verificada su calidad de generación ni contratar suscripciones. Mage anuncia su propio agente creativo; por eso quiero demostrar el valor de mi plataforma con resultados revisables, continuidad y costes medidos, en lugar de presentar la existencia de agentes como una diferenciación suficiente.
+
+He guardado estos aprendizajes como documentación y propuestas pendientes, sin modificar el código ni la película navideña aprobada. No he realizado nuevas generaciones facturables, publicaciones ni despliegues en Vercel durante esta revisión. Los controles de consentimiento, la protección global contra suplantación y el acceso multiusuario siguen siendo trabajos propios pendientes; no los doy por resueltos mediante los avisos editoriales actuales.
+
+
+## 21. Mi primera corrección de plano con alcance visible · 22/12/2026
+
+He trasladado el primer aprendizaje a la app: desde Escenas puedo abrir «Corregir en una copia», ajustar sujeto, acción, estilo, encuadre o luz y revisar las diferencias antes de crear otro proyecto. Conservo el original y los recursos de las demás escenas. La copia deja pendientes la imagen y la animación del plano modificado y recompone su descripción, sin enviar generaciones ni consumir saldo.
+
+He mantenido duración, locución y música, con reproductores independientes para las pistas de la sesión. La copia conserva procedencia y diferencias, pero no hereda aprobaciones del recorrido anterior. Si el proyecto cambia mientras reviso o no puedo guardar la copia, no sustituyo el original. Puedo regresar a él desde la copia. La interfaz está preparada en castellano e inglés y usa la apariencia existente.
+
+He comprobado el recorrido en Chrome con una corrección de luz sobre «Donde nacen las ideas · Copia recuperada», sin tocar mi película navideña. Un clip previo no se reprodujo tanto en la copia como en el original; no lo considero una reproducción validada ni un defecto resuelto por la corrección. La suite contiene 160 pruebas correctas y la sintaxis está comprobada. Recojo el alcance y las limitaciones en la [decisión 025](docs/architecture/025-correccion-plano-copia.md).
+
+Esta primera versión utiliza dependencias explícitas: una corrección visual afecta a los medios de ese plano. Todavía no reabre etapas aprobadas de LangGraph, analiza consecuencias narrativas con el LLM ni actualiza otros episodios. Mi siguiente ampliación será consolidar referencias versionadas de personaje, escenarios y objetos, manteniendo revisión y autorización por operación.
+
+
+## 22. Mis fichas de continuidad por plano · 22/12/2026
+
+He añadido «Fichas del proyecto» al inspector de Escenas para guardar personajes, escenarios y objetos como guías textuales con versiones. Cada plano conserva la versión que he elegido y puedo ver dónde se utiliza. Si cambio una ficha, el estudio avisa de la nueva versión y mantiene las anteriores sin actualizar mis planos automáticamente.
+
+He incorporado historial de descripciones y una comparación entre la más reciente y la vinculada. «Componer con fichas» sustituye el prompt por la dirección estructurada y las guías de las versiones elegidas; después tengo que revisarlo y autorizar cualquier generación. Si cambio los vínculos, el editor me pide recomponer antes de generar una imagen. No se envían imágenes de referencia ni se interpreta el texto como prueba de consentimiento.
+
+He comprobado en Chrome la creación, vinculación y versionado de una creadora ficticia adulta en la copia de trabajo costera. He conservado la versión 1 al crear la 2, verificado el contenido del prompt y actualizado el vínculo expresamente, sin generar medios nuevos ni alterar mi película navideña. El guardado JSON y la copia de corrección conservan las fichas. La suite contiene 163 pruebas correctas. Detallo contratos, persistencia y límites en la [decisión 026](docs/architecture/026-fichas-continuidad.md).
+
+Esta biblioteca es propia de cada proyecto y todavía no incorpora imágenes de guía ni garantiza identidad visual entre generaciones. Mi siguiente trabajo será conectar las decisiones revisadas con la revisión de continuidad y el coste por resultado aceptado, sin confundir los avisos creativos con los controles de seguridad.
+
+
+## 23. Mi revisión editorial de los planos · 22/12/2026
+
+He añadido «Revisar plano» al inspector, con una vista de los recursos del plano y sus vecinos. Puedo anotar incidencias, solicitar cambios o aceptar después de comprobar identidad y objetos, composición, movimiento y uniones. La revisión es visual y humana; no la presento como detector de fallos o como validación de seguridad, permisos o mezcla de sonido.
+
+He vinculado cada decisión a los recursos, encuadres, duraciones y fichas que he revisado. Si cambian, la revisión queda desactualizada. Los vecinos forman parte de la comprobación de unión; un plano distante no invalida toda la pieza. Las revisiones y notas se conservan en el proyecto, su JSON y las copias locales. La comprobación de exportación avisa de cambios solicitados o revisiones anteriores al estado actual, sin forzar a revisar proyectos antiguos ni aceptarlos automáticamente.
+
+He probado en Chrome una incidencia real de la copia costera: falta la imagen del plano corregido y un clip vecino anterior no se reproduce. He guardado «Cambios solicitados», recuperado las notas tras recargar y comprobado que no puedo aceptar mientras falten recursos. También he revisado el formulario en castellano e inglés y dejado el estudio en castellano. No he aceptado ese plano ni generado nuevos medios. Mi película navideña sigue intacta.
+
+La suite contiene 168 pruebas correctas. La [decisión 027](docs/architecture/027-revision-visual-planos.md) recoge contratos, persistencia, conflictos y límites. Mi siguiente paso será conectar estas incidencias y decisiones con la trazabilidad del coste, manteniendo separadas las reservas, los cargos y los resultados aceptados.
+
+
+## 24. Mi resumen de reservas y resultados · 22/12/2026
+
+He añadido «Reservas del recorrido» en Escenas y un resumen desplegable en Producción supervisada. Distingo propuestas preparadas sin enviar, reservas autorizadas y resultados aceptados, rechazados, fallidos o pendientes. Conservo la reserva cuando un intento falla o no se confirma, y cuento una comparación de dos vídeos como una sola operación. El audio es compartido del recorrido, no un coste del primer plano.
+
+He preparado una media de reserva por operación aceptada, que incorpora los intentos sin aceptación y permanece desconocida si todavía no he aceptado ninguno. No la presento como coste por película ni como cargo facturado. La conciliación sigue pendiente: no he incorporado facturas ni convertido créditos de ElevenLabs u otras plataformas a USD.
+
+Puedo descargar un JSON con los registros financieros y su fecha de consulta, sin prompts, textos privados o claves. La lectura no llama a proveedores ni autoriza nuevos intentos. Si faltan datos o los registros son incompatibles, no muestro un coste cero inventado. Cada operación conserva su límite, sin cambios de presupuesto desde el resumen.
+
+He comprobado en Chrome el acceso y el estado sin recorridos asociados en los proyectos consultados. Los cálculos y la descarga de solo lectura están cubiertos por pruebas automatizadas; no he creado operaciones para simular una producción. La suite contiene 173 pruebas correctas. Detallo alcance y límites en la [decisión 028](docs/architecture/028-reservas-resultados.md). Mi producción manual y el registro navideño siguen separados de este resumen, y la película aprobada permanece intacta.
+
+Me queda mejorar la atribución de los nuevos trabajos manuales y conciliar cargos verificables para acercarme al coste por pieza aceptada. También siguen pendientes el tiempo de revisión, procesamiento, almacenamiento y soporte; no afirmo que este resumen cubra todavía la economía completa de la plataforma.
+
+
+## 25. Mi atribución de trabajos manuales al proyecto · 22/12/2026
+
+He ampliado el panel a «Reservas del proyecto», con pestañas separadas para trabajos manuales y recorridos supervisados. Los nuevos envíos de imagen y vídeo desde el editor incorporan proyecto y plano como metadatos locales; voz y música incorporan el proyecto y se tratan como pistas compartidas. No envío esos identificadores a los generadores ni los interpreto como prueba de propiedad o consentimiento.
+
+He preparado una consulta de los registros locales con atribución manual explícita, sin reasignar históricos ni sumar de nuevo las variantes de una comparación. Conservo la reserva cuando un trabajo falla o se interrumpe. Distingo «generado» de «aceptado» y mantengo desconocidos los cargos sin conciliar. Los informes descargables excluyen prompts, textos privados y claves.
+
+He verificado en Chrome las dos pestañas y descargado el informe vacío de mi copia costera de trabajo. El aviso aclara que todavía no tener atribuciones no significa que la pieza costara cero. No he creado trabajos para rellenar la vista y no he modificado mi película navideña. El envío real de nuevos trabajos atribuidos queda pendiente de una prueba con presupuesto propio.
+
+La suite contiene 178 pruebas correctas, con validación de metadatos, compatibilidad, aislamiento de proyectos, payloads sin identificadores locales, registros ilegibles y reservas inválidas. La [decisión 029](docs/architecture/029-atribucion-manual.md) explica el alcance. Todavía no reconstruyo todo el gasto histórico ni calculo la economía completa de una pieza aceptada; mi siguiente paso será revisar de forma conjunta estas capacidades y consolidar el avance antes de ampliar más la interfaz.
+
+
+## 26. Mi consolidación de autorizaciones y dirección de movimiento · 22/12/2026
+
+He revisado el flujo manual antes de añadir más controles. He sustituido la autorización basada solo en un booleano por una decisión vinculada a la solicitud actual de imagen o vídeo. Si cambio contenido, proveedor, formato o imagen aplicada, tengo que revisar y autorizar otra vez. El controlador consume la autorización antes de enviar y no la guarda en el proyecto ni la reutiliza para otro intento.
+
+También he retirado el ejemplo fijo que describía a una mujer con una compañera en cualquier plano. El borrador de movimiento usa la acción y cámara de mi escena o una alternativa neutra, sin inventar personajes. Puedo recomponerlo con «Usar dirección de este plano», sin llamar a un LLM o un proveedor. El botón conserva mi control sobre cuándo sustituir un borrador personalizado.
+
+He comprobado en Chrome que editar una exclusión de imagen, la acción de vídeo o el proveedor desmarca la autorización anterior. He restaurado las exclusiones originales, la dirección predeterminada y Gemini, dejando las dos casillas desmarcadas. No he enviado generaciones ni consumido saldo y he conservado mi película navideña aprobada.
+
+La suite contiene 182 pruebas correctas. Detallo el alcance y las limitaciones en la [decisión 030](docs/architecture/030-autorizacion-solicitud-manual.md). Este control de interfaz no sustituye los límites y validaciones del servidor ni resuelve la autorización persistente multiusuario, los permisos sobre identidades o la protección global contra suplantación. Quiero consolidar ahora la experiencia completa y el estado del repositorio antes de abrir nuevas áreas de producto.
+
+## 27. Mi revisión conjunta de pendientes · 22/12/2026
+
+He reunido los pendientes del proyecto en un panel plegable de Escenas y Vista previa. Puedo abrir desde cada entrada el briefing, el plano o su revisión, sin buscar entre los controles del estudio. Uso el mismo diagnóstico para orientar la continuación desde mis proyectos y evito guardar una lista paralela que pueda quedarse antigua.
+
+He distinguido las incidencias de las opciones de continuidad: una ficha con una versión nueva no me obliga a abandonar la que elegí. Antes de generar un plano sin imagen, sí veo si todavía necesito incorporar sus fichas al prompt. Un medio ya aplicado no queda invalidado solo por ese borrador. Tampoco interpreto la ausencia de incidencias como una garantía de archivos disponibles o calidad final.
+
+He comprobado en Chrome los dos pendientes reales de mi copia costera y el acceso a la revisión con sus notas conservadas. He cerrado sin guardar cambios, generar medios ni consumir saldo. La suite contiene 185 pruebas correctas y la comprobación de sintaxis pasa. Detallo el alcance en la [decisión 031](docs/architecture/031-pendientes-proyecto.md). Mantengo estos avances en local, pendientes de consolidar en GitHub.
+
+## 28. Mi cierre de integración del recorrido editorial · 22/12/2026
+
+He comprobado juntas las capacidades que había ido añadiendo: corregir un plano en una copia, conservar sus fichas y audio, recomponer la descripción, aplicar un recurso, revisar los planos afectados e importar el proyecto sin perder las decisiones vigentes. Las pruebas verifican que el original permanece intacto y que una copia no hereda la autorización manual de gasto de otra solicitud. También compruebo que tener referencias válidas en el proyecto no basta para exportar si faltan sus archivos.
+
+He corregido el resumen de impacto de una corrección para reconocer una imagen recuperable por su nombre `scene-UUID.png`, aunque no tenga un identificador de trabajo separado. He mejorado los nombres accesibles de las acciones de pendientes para indicar su finalidad y el número de escena. He verificado estos nombres y la navegación en Chrome, tanto en castellano como en inglés, y he dejado la interfaz en castellano.
+
+He preparado una [guía del recorrido completo](docs/product/RECORRIDO_REVISION.md), con diagrama y límites, y la he enlazado desde los dos README. La comprobación de sintaxis y las 188 pruebas pasan. He inspeccionado con FFprobe los trece MP4 locales de vídeo: todos contienen un flujo de vídeo reconocible. El clip costero señalado anteriormente existe y figura completado; su estructura H.264 es legible, pero esto no acredita que su reproducción en Chrome esté resuelta. No lo he sustituido ni he modificado mi película navideña.
+
+No he consumido APIs para este cierre. Mantengo pendientes la comprobación de una nueva generación real con atribución y presupuesto propio, la conciliación de cargos, y las capacidades posteriores de cuentas y cobro. Estos cambios siguen en el repositorio local; no he desplegado en Vercel ni publicado esta tanda en GitHub.
+
+## 29. Mi consolidación para GitHub · 22/12/2026
+
+He reunido los avances de esta jornada en una entrega: correcciones por plano en copias, fichas de continuidad versionadas, revisión visual humana, reservas de producción y atribución manual, autorizaciones vinculadas a la solicitud y panel de pendientes. Incluyo las decisiones 025–031, la guía del recorrido editorial, mis notas de aprendizaje y la estrategia de aplicación al proyecto.
+
+He preparado esta versión para subirla al repositorio de GitHub con mi autoría configurada, los dos README actualizados y la memoria en primera persona. He comprobado las 188 pruebas, la sintaxis, los enlaces locales y la ausencia de errores de formato en los cambios. Excluyo claves, archivos de entorno, bases de datos y medios privados. No despliego en Vercel ni genero recursos nuevos con esta entrega.

@@ -26,6 +26,9 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Agentic preproduction | LangGraph pilot for briefing, scripting and visual direction through Ollama, with versioned edits, editorial warnings, a live workflow map, SQLite checkpoints and a new project output. Fictional scenarios, followed by supervised media production with per-operation approval. |
 | Briefing | Draft briefs and scenes with Ollama; review proposals before applying them. |
 | Scenes | Edit scripts, narration, duration and visual direction; reorder scenes. |
+| Shot revisions | Review direction changes and create a copy, preserving the original, other shots and audio. The revised shot’s image and video remain pending; no automatic generation. [Scope (Spanish)](docs/architecture/025-correccion-plano-copia.md). |
+| Continuity | Text reference sheets for characters, locations and objects, with history and versions pinned to each shot. Update notices and prompt composition from selected references. Does not send reference images. [Scope (Spanish)](docs/architecture/026-fichas-continuidad.md). |
+| Visual review | View a shot and its neighbours, record issues and save acceptance or requested changes. Reviews become outdated when their basis changes, with warnings before export. [Scope (Spanish)](docs/architecture/027-revision-visual-planos.md). |
 | Design | Use five compositions, three palettes and a timeline with an animated preview. |
 | Photography direction | Define subject, action, realism, lighting, framing, lens reference and depth of field. |
 | Images | Generate with OpenAI or Gemini, review candidates, import your own assets and apply them to scenes. |
@@ -36,6 +39,10 @@ Its predecessor is [Videos with avatars](https://github.com/AraceliFradejas/Vide
 | Storage | Keep projects in the browser, images in IndexedDB and generated jobs and assets on the local server. Download and import project JSON; importing creates a copy and requires the original media. |
 | Local Christmas production | Dedicated one-minute portrait story: character continuity, eight shots, Arucci via ElevenLabs, original score, voice versions and a local edit with crossfades. Separate budget and frame review before animation; media stays private. [Architecture (Spanish)](docs/architecture/024-produccion-navidad.md). |
 | Cost | Confirm each paid generation and track image reservations and a shared Runway video/audio budget, with additional audio limits. |
+| Run reservations | Supervised operations summarised by result, medium and shot, shared audio and a JSON download without prompts. Average reservation per accepted operation; charges remain unreconciled. Manual generations and Christmas are excluded. [Scope (Spanish)](docs/architecture/028-reservas-resultados.md). |
+| Manual jobs | New editor submissions record project and shot; voice and music are shared. Project reservations displays and downloads these records separately from runs. Does not reassign unattributed history or confirm invoices. [Scope (Spanish)](docs/architecture/029-atribucion-manual.md). |
+| Manual approval | Image generation and video comparisons require approval of the current request; changes invalidate it and submission consumes it. Motion drafts use the shot’s action and camera direction. An interface control with independent server limits. [Scope (Spanish)](docs/architecture/030-autorizacion-solicitud-manual.md). |
+| Project to-dos | Collapsible summary of incomplete details, media and reviews, with contextual actions. New reference sheet versions are optional. [Scope (Spanish)](docs/architecture/031-pendientes-proyecto.md). |
 
 **The workflow has been tested with real OpenAI and Gemini image generation, Runway clips, narration and instrumental music.** Results are reviewed before they are applied. Automated API tests use simulated responses and do not spend credits.
 
@@ -244,6 +251,11 @@ Reuse images and clips under **Scenes → Image / AI → Use a saved image or cl
 
 ## Documentation
 
+- [Correction, continuity, review and reservations walkthrough (Spanish)](docs/product/RECORRIDO_REVISION.md).
+
+- [My AI filmmaking application notebook: review, proposals and remaining work (Spanish)](docs/learning/JOBESCAPE_CINE.md).
+- [Learning-based strategy: scoped revisions, continuity and cost per accepted film (Spanish)](docs/product/ESTRATEGIA_APRENDIZAJES.md).
+
 - [Versioned corrections and editorial review (Spanish)](docs/architecture/013-correcciones-calidad.md).
 - [Supervised production and budgets (Spanish)](docs/architecture/014-produccion-supervisada.md).
 - [Assembly from accepted media (Spanish)](docs/architecture/015-montaje-revisado.md).
@@ -300,3 +312,5 @@ In **Preview → Export video**, projects with up to twelve cinematic scenes can
 **Preview → Subtitles** prepares an SRT draft from each scene’s narration and duration. Edit text, start and end before downloading, without changing the project or using APIs. If an MP4 of the same version exists, review subtitles over the video and listen from each cue. Check timing against the voiceover: no transcription or automatic alignment. **Save edits** lets you resume in this browser and warns when the script, durations or generated voice have changed. Drafts are not included in project JSON; download SRT to keep an external copy. [Scope (Spanish)](docs/architecture/023-subtitulos-srt.md).
 
 In the subtitle editor, **Import SRT subtitles** accepts external files with up to 50 cues and 1 MB. Validate, apply and review before saving; import can be undone during the session.
+
+In **Scenes and Preview → Project to-dos**, a collapsible panel collects incomplete details, missing applied media and saved reviews requiring attention. Each entry opens its action. New reference sheet versions are optional continuity choices; keeping a pinned version is valid. The summary does not replace checking files, sound and the final result. [Scope (Spanish)](docs/architecture/031-pendientes-proyecto.md).
