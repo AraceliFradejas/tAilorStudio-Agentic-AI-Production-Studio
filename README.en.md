@@ -1,5 +1,7 @@
 # tAilorStudio · Agentic AI Production Studio
 
+The local beta entry (`npm run beta`, port 3001) now has a **separate cinematic home**, a technology carousel and an overview of the creative workflow. Sign-in and registration live at `/sign-in` and `/sign-up`; the private library is at `/workspace`. Registration does not automatically grant an invitation. [Design and routing](docs/architecture/033-home-y-acceso.md).
+
 **From idea to screen. Creative direction stays in your hands.**
 
 [Español](README.md) · [Project report (Spanish)](MEMORIA.md) · [Project story](#why-i-am-building-tailorstudio) · [Getting-started](#getting-started) · [Author and links](#author-and-links)
@@ -250,6 +252,12 @@ Reuse images and clips under **Scenes → Image / AI → Use a saved image or cl
 **Backup up to date** in the header opens local server project history. Backups run in the background; recovering a version creates a new project. Copies do not package media or replace an external backup. [History and limitations (Spanish)](docs/architecture/021-historial-proyectos.md).
 
 ## Documentation
+
+- [Private beta foundation: Atlas, identity, limits and free setup (Spanish)](docs/architecture/032-base-beta-privada.md).
+
+- [Local MVP validation and private beta release criteria (Spanish)](docs/product/BETA_PRIVADA.md).
+
+- [16:9 romantic short: planning, accepted first cut and reservations (Spanish)](docs/experiments/04-romance-preproduccion.md).
 
 - [Correction, continuity, review and reservations walkthrough (Spanish)](docs/product/RECORRIDO_REVISION.md).
 

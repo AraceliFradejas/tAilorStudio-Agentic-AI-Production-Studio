@@ -1,5 +1,7 @@
 # tAilorStudio · Agentic AI Production Studio
 
+La entrada de la beta local (`npm run beta`, puerto 3001) tiene ahora una **home cinematográfica independiente**, carrusel de tecnologías y explicación del proceso. «Entrar» y «Crear cuenta» llevan a `/sign-in` y `/sign-up`; la biblioteca privada está en `/workspace`. Registro e invitación son pasos distintos. [Diseño y navegación](docs/architecture/033-home-y-acceso.md).
+
 **De la idea a la pantalla. La dirección creativa sigue siendo tuya.**
 
 [English](README.en.md) · [Memoria del proyecto](MEMORIA.md) · [Origen del proyecto](#por-qué-estoy-creando-tailorstudio) · [Puesta en marcha](#puesta-en-marcha) · [Autora y redes](#autora-y-redes)
@@ -252,6 +254,12 @@ Puedes reutilizar imágenes y clips desde **Escenas → Imagen / IA → Usar ima
 El indicador **Copia actualizada**, en el encabezado, abre el historial de proyectos del servidor local. Las copias se guardan en segundo plano y recuperar una versión crea un proyecto nuevo. No empaquetan los medios ni sustituyen una copia externa. [Historial y límites](docs/architecture/021-historial-proyectos.md).
 
 ## Documentación
+
+- [Base privada de beta: Atlas, identidad, límites y configuración gratuita](docs/architecture/032-base-beta-privada.md).
+
+- [Cierre del MVP local y requisitos de la beta privada](docs/product/BETA_PRIVADA.md).
+
+- [Corto romántico 16:9: preproducción, primera versión aceptada y reservas](docs/experiments/04-romance-preproduccion.md).
 
 - [Recorrido de corrección, continuidad, revisión y reservas](docs/product/RECORRIDO_REVISION.md).
 

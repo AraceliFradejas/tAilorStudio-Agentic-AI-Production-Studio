@@ -139,3 +139,9 @@ El [montaje revisado](../architecture/015-montaje-revisado.md) ya conecta los me
 ## Historial de proyectos local
 
 Las [copias versionadas de proyectos](../architecture/021-historial-proyectos.md) ya se guardan en SQLite local, con recuperación como proyecto nuevo y protección de revisión entre pestañas. No incluyen archivos de medios ni constituyen persistencia multiusuario con propiedad o copia externa. La fase de identidad y almacenamiento remoto sigue pendiente.
+
+## Estado revisado · 26/12/2026
+
+El caso completo ya está producido y aceptado: corto romántico 16:9 con diez trabajos atribuidos y 5,52 USD reservados. El 26/12 se verificaron integridad de medios y recuperación en Chrome tras arrancar el servidor; 188 pruebas correctas. Esto cierra el objetivo de MVP local, sin confundir el recorrido manual con producción autónoma ni las reservas con cargos conciliados.
+
+La siguiente prioridad es la fundación multiusuario. El [alcance de beta privada y criterios de salida](BETA_PRIVADA.md) concreta las tres entregas y evita ampliar funciones creativas antes del acceso privado, la persistencia y el control de consumo. Las anotaciones históricas que todavía describen la primera pieza como pendiente conservan su fecha y quedan actualizadas por este estado.

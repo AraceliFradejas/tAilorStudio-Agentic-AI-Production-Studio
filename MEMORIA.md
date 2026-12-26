@@ -573,3 +573,55 @@ No he consumido APIs para este cierre. Mantengo pendientes la comprobación de u
 He reunido los avances de esta jornada en una entrega: correcciones por plano en copias, fichas de continuidad versionadas, revisión visual humana, reservas de producción y atribución manual, autorizaciones vinculadas a la solicitud y panel de pendientes. Incluyo las decisiones 025–031, la guía del recorrido editorial, mis notas de aprendizaje y la estrategia de aplicación al proyecto.
 
 He preparado esta versión para subirla al repositorio de GitHub con mi autoría configurada, los dos README actualizados y la memoria en primera persona. He comprobado las 188 pruebas, la sintaxis, los enlaces locales y la ausencia de errores de formato en los cambios. Excluyo claves, archivos de entorno, bases de datos y medios privados. No despliego en Vercel ni genero recursos nuevos con esta entrega.
+
+## 30. Mi corto romántico horizontal · 22/12/2026
+
+He preparado «La mesa junto a la ventana», una prueba romántica fotorrealista en 16:9 con cuatro planos y veinte segundos. He creado dos personajes adultos ficticios, una librería común y fichas versionadas para conservar vestuario, eje y luz. He importado el proyecto desde el archivo JSON mediante Chrome y he comprobado el nombre, formato, duración y los cuatro pendientes de medios.
+
+He previsto una narración masculina breve y música íntima de piano y cuerdas. Todavía tengo que escuchar y elegir la voz; un preset en español no garantiza por sí solo el acento castellano que busco. He preparado los movimientos por plano y un desglose de reservas: 5,52 USD para la base y 6,87 USD si hago una corrección adicional. El techo propuesto de 8 USD sigue pendiente de autorización; no he enviado generaciones ni elevado límites. El [plan de preproducción](docs/experiments/04-romance-preproduccion.md) recoge el alcance y conserva separados proyecto preparado y película terminada.
+
+## 31. Mi primera versión romántica aceptada · 22/12/2026
+
+He producido desde la app «La mesa junto a la ventana», mi corto horizontal de veinte segundos con personajes adultos ficticios y estética romántica realista. He aprobado la voz masculina y la música durante el proceso y he considerado válido el resultado de esta primera versión. Conservo ambas pistas sin regenerarlas. He utilizado cuatro imágenes Gemini y cuatro variantes animadas Gen-4.5, elegidas entre las ocho de las comparaciones.
+
+He comprobado que el informe de la app atribuye los diez trabajos al proyecto y sus planos, con 5,52 USD de reservas, dentro de los 8 USD adicionales autorizados. No confundo este importe preventivo con cargos conciliados. No he utilizado el margen para una corrección. Un intento simultáneo de vídeo se bloqueó antes de crear otro trabajo de pago.
+
+He exportado el montaje desde el estudio como MP4 H.264/AAC de 1920 × 1080, veinticuatro fotogramas por segundo y veinte segundos exactos. He desactivado los textos del editor y he observado su reproducción en Chrome; también he decodificado el archivo completo con FFmpeg sin errores. La voz aprobada dura unos 9,7 segundos y dejo el final instrumental. No tengo todavía alineación de frases por plano ni sincronización labial en este montaje.
+
+He guardado el vídeo, el JSON editable, el manifiesto de recursos, la autorización, el informe de reservas y la huella SHA256 en `outputs/romance/`. Los medios y registros privados permanecen fuera de Git. El [informe de preproducción y resultado](docs/experiments/04-romance-preproduccion.md) distingue lo realizado de las verificaciones pendientes: cargos del proveedor, recuperación completa tras reinicio, revisión formal por plano y corrección con nueva generación. He conservado intacta mi película navideña.
+
+## 32. Mi cierre funcional del MVP y alcance de beta · 26/12/2026
+
+He retomado el corto romántico aceptado y he comprobado que su JSON es válido, se puede importar como copia y conserva sus diez medios fuente. La huella SHA256 del MP4 coincide. He arrancado de nuevo el servidor local y he abierto Chrome desde el selector de perfil; el proyecto se ha recuperado con sus cuatro planos y sus dos pistas. La comprobación de exportación reconoce voz, música y el render guardado. No he generado ni renderizado otra vez para comprobarlo. La sintaxis y las 188 pruebas siguen pasando.
+
+Con estas evidencias cierro el objetivo funcional de mi primera fase como MVP local validado: puedo producir, guardar, recuperar y exportar una pieza aceptada. No doy por terminada una plataforma multiusuario ni afirmo que este corto pruebe producción autónoma del orquestador. Mantengo explícitos los límites de sincronización, revisión y conciliación de cargos.
+
+He fijado el [alcance de mi primera beta privada](docs/product/BETA_PRIVADA.md): invitación a 3–5 participantes, casos ficticios revisados, cuotas administradas y sin cobros iniciales. Priorizo tres entregas: identidad y almacenamiento privado; ejecución duradera con permisos, políticas y presupuestos; operación y prueba remota con dos cuentas. Congelo nuevas funciones creativas mientras cierro estas bases. No considero que contratar Vercel Pro sustituya este trabajo y no he publicado ni contratado nada en esta revisión.
+
+## 33. Mi conexión Atlas y primera base privada · 26/12/2026
+
+He creado en Atlas el proyecto tAilorStudio y un clúster Free independiente, `tailorstudio-beta`, en París. He configurado un usuario de aplicación con lectura y escritura limitadas a `tailorstudio_beta` y acceso al clúster correspondiente. He añadido la IP actual y he comprobado la conexión sin mostrar credenciales. La URI y la contraseña permanecen fuera de Git.
+
+He fijado que esta etapa utilice solo planes gratuitos. No contrato Pro, no genero recursos de pago ni habilito cobros. He instalado los SDK oficiales de MongoDB y Clerk, y he preparado un servidor beta separado en el puerto 3001. Mi estudio local sigue disponible en el 3000 y no comparte sus endpoints de generación con la entrada nueva.
+
+He implementado una biblioteca privada de estructuras de proyecto: crear, listar, recuperar, renombrar con control de versión y descargar. La propiedad viene de la sesión verificada, nunca del JSON. He limitado la lista de invitados a cinco cuentas y el almacenamiento a veinte proyectos por propietario mediante un índice único. La copia de un JSON conserva briefing, escenas, dirección y fichas, pero retira medios y aprobaciones locales antes de guardarlo; no he migrado mis proyectos automáticamente.
+
+He comprobado contra Atlas real el aislamiento entre dos propietarios de prueba, las altas y revisiones concurrentes y la lectura desde otra conexión. He eliminado los tres documentos ficticios al finalizar. La suite contiene 195 pruebas correctas y la sintaxis pasa. En Chrome he revisado la entrada en castellano e inglés: mientras falta mi cuenta de Clerk informa del acceso pendiente y no permite entrar. También he comprobado por HTTP que no sirve archivos secretos ni las rutas antiguas de medios.
+
+Todavía no tengo configurada la cuenta Clerk, por lo que las pruebas del adaptador de autenticación no acreditan un inicio de sesión real. He dejado la [guía de configuración conjunta](docs/setup/BETA_CUENTAS.md) y la [decisión 032](docs/architecture/032-base-beta-privada.md). Quedan por conectar el editor y los medios privados remotos, probar dos cuentas reales y completar controles operativos antes de publicar. Mantengo el objetivo de llegar antes de terminar el año, sujeto a esas comprobaciones y al alcance gratuito.
+
+## 34. Mi aplicación Clerk configurada · 26/12/2026
+
+He creado mi cuenta de Clerk mediante GitHub y la aplicación tAilorStudio con cuentas personales. He elegido Email, Google y GitHub como métodos iniciales y he mantenido la configuración de desarrollo, sin contratar un plan de pago. He guardado las claves y la Frontend API en el `.env` local.
+
+He comprobado que la clave pública corresponde al dominio de la Frontend API y que el SDK acepta la clave secreta para mi instancia de desarrollo. Después de reiniciar la beta y recargar Chrome, he visto el formulario real de Clerk con los tres métodos elegidos. No he mostrado claves en la documentación ni en el chat.
+
+La lista de invitados todavía está vacía. El siguiente paso es registrar mi primera cuenta dentro de la propia beta, verificar el correo y añadir su ID de Clerk a la lista local. La cuenta administradora del panel de Clerk y la cuenta usuaria de la aplicación tienen funciones distintas. Todavía debo verificar dos sesiones reales y su aislamiento antes de considerar terminado el acceso.
+
+## 35. Mi home cinematográfica y acceso independiente · 26/12/2026
+
+He separado la presentación de mi plataforma del acceso a la cuenta. He recuperado el vídeo costero existente como protagonista de la home y he construido debajo un carrusel de tecnologías, una explicación de las tres etapas creativas y una invitación a conocer la beta. No he generado imágenes, música ni vídeo nuevos para este cambio.
+
+He reservado `/sign-in` para entrar, `/sign-up` para registrarse y `/workspace` para la biblioteca privada. Mi home no carga el SDK de autenticación ni consulta cuentas. He mantenido la verificación de sesión e invitación en el servidor: crear una cuenta no concede acceso automáticamente. He conservado castellano e inglés, tema claro y oscuro, y controles para pausar el fondo y el carrusel. La traducción del componente del proveedor sigue pendiente.
+
+He observado en Chrome el vídeo reproduciéndose, los formularios reales en sus páginas independientes, el cambio de idioma y de tema, y la pausa del carrusel. He pasado la comprobación de sintaxis y las 196 pruebas. He documentado la [navegación y sus límites](docs/architecture/033-home-y-acceso.md), junto con las licencias de los iconos de terceros. No he publicado en Vercel ni activado generación de pago.

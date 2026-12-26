@@ -1,0 +1,12 @@
+import http from 'node:http';
+import {betaConfig} from './beta/config.mjs';
+import {createBetaAuth} from './beta/auth.mjs';
+import {createBetaStore} from './beta/mongo.mjs';
+import {createBetaApi} from './beta/api.mjs';
+import {betaNodeHandler} from './beta/http.mjs';
+const config=betaConfig(),store=createBetaStore(config),authenticate=createBetaAuth(config);
+const server=http.createServer(betaNodeHandler({config,api:createBetaApi({config,store,authenticate})}));
+const origin=new URL(config.origin),port=Number(origin.port || 3001);
+server.requestTimeout=15000;server.headersTimeout=10000;
+server.listen(port,'127.0.0.1',()=>console.log(`tAilorStudio · beta local · http://localhost:${port} · autenticación ${config.authReady?'configurada':'pendiente'} · generación desactivada`));
+let closing=false;for(const event of ['SIGINT','SIGTERM'])process.on(event,async()=>{if(closing)return;closing=true;server.close();await store.close();process.exit(0);});
