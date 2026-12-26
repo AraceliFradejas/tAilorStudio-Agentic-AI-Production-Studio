@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {betaNodeHandler} from '../scripts/beta/http.mjs';
+import {betaNodeHandler,betaContentSecurityPolicy} from '../scripts/beta/http.mjs';
 
 test('public presentation and dedicated auth routes do not expose local files or legacy endpoints',async()=>{
  let apiCalls=0;const config={origin:'http://127.0.0.1:0',frontend:''};
@@ -17,4 +17,20 @@ test('public presentation and dedicated auth routes do not expose local files or
   const head=await request('/media/coastal-hero.mp4',{method:'HEAD'});assert.equal(head.status,200);assert.equal((await head.arrayBuffer()).byteLength,0);
   assert.equal((await request('/media/coastal-hero.mp4',{headers:{Range:'bytes=999999999-'}})).status,416);
  }
+});
+
+
+test('authentication CSP permits Clerk browser protection without exposing it on the public home',()=>{
+ const policy=betaContentSecurityPolicy('https://auth.example.com',true);
+ const directives=new Map(policy.split(';').map(part=>{const [key,...values]=part.trim().split(/\s+/);return [key,values];}));
+ assert.ok(directives.get('script-src').includes('https://*.protect.clerk.com'));
+ assert.ok(directives.get('frame-src').includes('https://*.protect.clerk.com'));
+ assert.ok(directives.get('connect-src').includes('https://*.protect.clerk.com:*'));
+ assert.ok(directives.get('script-src').includes('https://challenges.cloudflare.com'));
+ assert.ok(directives.get('script-src').includes('https://auth.example.com'));
+ assert.deepEqual(directives.get('object-src'),["'none'"]);
+ assert.deepEqual(directives.get('frame-ancestors'),["'none'"]);
+ assert.ok(!directives.get('script-src').includes("'unsafe-inline'"));
+ assert.ok(!directives.get('script-src').includes("'unsafe-eval'"));
+ assert.doesNotMatch(betaContentSecurityPolicy('https://auth.example.com',false),/clerk|cloudflare|auth\.example/);
 });

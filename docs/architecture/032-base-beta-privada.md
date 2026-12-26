@@ -56,3 +56,9 @@ Referencias: [Clerk authenticateRequest](https://clerk.com/docs/reference/backen
 La autora ya ha creado su cuenta y la aplicación de desarrollo tAilorStudio, con Email, Google y GitHub. Las variables locales son válidas: dominio coincidente con la clave pública y clave secreta aceptada por el SDK para la instancia correspondiente. Tras reiniciar y recargar, Chrome mostró el formulario real de Clerk en la beta local.
 
 La lista de invitados permanece vacía. Registrar la cuenta de uso de la beta, verificar correo, añadir explícitamente su ID y ensayar dos cuentas sigue pendiente. La validación de configuración y carga del formulario no acredita todavía esas sesiones ni la recuperación de contraseña.
+
+## Corrección de CSP para Clerk Protect · 26/12/2026
+
+El registro mostró «No pudimos verificar tu navegador». La CSP anterior no incluía las fuentes obligatorias de Clerk Protect. Se incorporan `https://*.protect.clerk.com` en script y frame y `https://*.protect.clerk.com:*` en connect, junto con las fuentes existentes necesarias. La política de autenticación se limita a `/sign-in`, `/sign-up` y `/workspace`; las páginas públicas no habilitan esos dominios. No se desactiva protección del proveedor ni se habilita evaluación dinámica o scripts inline. Sintaxis y 204 pruebas correctas; falta completar de nuevo el flujo OAuth real.
+
+Referencia: [CSP oficial de Clerk](https://clerk.com/docs/guides/secure/best-practices/csp-headers).

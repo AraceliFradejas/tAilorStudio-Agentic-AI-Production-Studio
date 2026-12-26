@@ -1,5 +1,9 @@
 # tAilorStudio · Agentic AI Production Studio
 
+**Next session:** [saved next steps](docs/product/PROXIMOS_PASOS.md). The real test invitation has been accepted; participant-library and cross-session isolation checks remain pending. App emails are not delivered yet, and Clerk email translation is deferred.
+
+Local admission now supports creating and revoking personal invitations for selected applications. Links expire after seven days and require a session with the matching verified email; they grant participation, without admin privileges. Links are copied from the panel; email delivery is not enabled yet. Five total places, including administration. [Workflow and checks](docs/architecture/036-invitaciones-personales.md).
+
 The local home includes beta applications, ideas and questions, an explanation of the agentic system and moderated testimonials once authorised reviews exist. MongoDB stores submissions and the private workspace includes admin review; selecting an applicant does not yet send an invitation or grant access. The lab includes 18 ES/EN email templates, without delivery. [Collaborative beta and limits](docs/architecture/035-beta-colaborativa.md).
 
 Local email lab: run `npm run beta` and open `/mail-preview` to review 18 ES/EN templates, mobile/desktop layouts and plain text. Fictional data, no delivery or email provider connection. Available only from the local computer. [Scope and next steps](docs/architecture/034-correos-demo.md).

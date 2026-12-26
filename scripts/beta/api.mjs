@@ -15,6 +15,22 @@ export function createBetaApi({config,authenticate,store}){
    const origin=request.headers.get('origin');
    if((origin && origin!==config.origin) || request.headers.get('sec-fetch-site')==='cross-site' || (!['GET','HEAD'].includes(request.method) && origin!==config.origin))throw new BetaError(403,'Origen no permitido.');
    if(path==='/api/beta/config' && request.method==='GET')return response(200,{ready:config.ready,authReady:config.authReady,storageReady:config.storageReady,publishableKey:config.publishableKey,frontend:config.frontend});
+   const invitationRoute=path.match(/^\/api\/beta\/invitations(?:\/([0-9a-f-]{36}))?$/);
+   if(invitationRoute||path==='/api/beta/invitations/accept'){
+    if(!config.communityEnabled)throw new BetaError(503,'Las invitaciones no están habilitadas.');
+    if(path==='/api/beta/invitations/accept'&&request.method==='POST'){
+     const input=await body(request,1000);if(!exact(input,['token']))throw new BetaError(400,'Solicitud no válida.');
+     const identity=await authenticate.identity(request);return response(200,await (await store.invitations()).accept(input.token,identity));
+    }
+    const actor=await authenticate(request);if(!actor.admin)throw new BetaError(403,'Acceso reservado a administración.');
+    const repo=await store.invitations();
+    if(invitationRoute&&!invitationRoute[1]){
+     if(request.method==='GET')return response(200,{items:await repo.list()});
+     if(request.method==='POST'){const input=await body(request,1000);if(!exact(input,['applicationId'])||typeof input.applicationId!=='string'||!/^([0-9a-f-]{36})$/.test(input.applicationId))throw new BetaError(400,'Solicitud no válida.');return response(201,await repo.issue(input.applicationId));}
+    }
+    if(invitationRoute?.[1]&&request.method==='DELETE')return response(200,await repo.revoke(invitationRoute[1]));
+    throw new BetaError(404,'Ruta no disponible.');
+   }
    const communityRoute=path.match(/^\/api\/beta\/community(?:\/([0-9a-f-]{36}))?$/);
    if(path==='/api/beta/community/public'&&request.method==='GET'){
     if(!config.communityEnabled)return response(200,{items:[],enabled:false});

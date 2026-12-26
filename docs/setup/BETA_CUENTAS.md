@@ -55,3 +55,11 @@ Abrir `http://localhost:3001`. El estudio anterior sigue en `http://localhost:30
 La primera biblioteca de beta guarda estructura, crea proyectos, permite renombrar y descargar JSON. Al importar, se muestra antes de guardar que los medios y las aprobaciones no se transfieren. Las rutas de generación y render están ausentes; no hay una casilla para habilitarlas ni se consumen APIs de medios.
 
 Antes de publicar hacen falta la prueba real de autenticación, la integración del editor, la persistencia privada de medios y los controles operativos descritos en el [plan de beta](../product/BETA_PRIVADA.md). El requisito vigente es **cero nuevas contrataciones o generaciones de pago**. Los planes gratuitos tienen límites: si se alcanzan, se restringe la beta en lugar de contratar automáticamente.
+
+### Separación de cuenta de pruebas y administración
+
+La primera cuenta creada no debe convertirse automáticamente en administradora. Confirmar expresamente qué identidad utilizará la autora para administrar antes de añadirla a `BETA_ADMIN_USER_IDS`. Las cuentas destinadas a probar la experiencia normal se mantienen sin ese rol; la verificación del correo no concede administración. La cuenta inicial de prueba se eliminó por petición de la autora el 26/12/2026, junto con su proyecto temporal y sus entradas en las listas locales.
+
+### Estado de la prueba real · 26/12/2026
+
+Hay dos cuentas registradas con correo verificado: usuario normal de prueba, pendiente de admisión, y cuenta administradora elegida expresamente por la autora. Solo la segunda está en las listas locales. Su sesión real accedió a la biblioteca y al panel de comunidad en Chrome. No se publican correos, IDs ni credenciales en esta guía. Falta ensayar la admisión y el aislamiento de dos participantes autorizados.

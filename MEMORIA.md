@@ -667,3 +667,55 @@ He mantenido tAilorStudio como marca visible en el pie, castellano e inglés y l
 He comprobado en Chrome la sección Quiénes somos, los cinco botones sociales en el pie y que «Contactar con el equipo» abre el formulario como consulta privada. La sintaxis y las 203 pruebas siguen pasando.
 
 He corregido el enlace de YouTube del pie y de mis referencias: el identificador antiguo devolvía 404. He localizado y abierto en Chrome el canal actual «Araceli Fradejas | IA y Desarrollo de Apps», con la dirección `https://www.youtube.com/@AraceliFradejas`.
+
+## 40. Mi corrección de la verificación de navegador en Clerk · 26/12/2026
+
+Al probar Google en el registro he encontrado el mensaje de Clerk «No pudimos verificar tu navegador». He revisado la configuración y la documentación oficial: mi política de seguridad no incluía los dominios de Clerk Protect necesarios para ejecutar esa comprobación.
+
+He añadido las fuentes documentadas de scripts, marcos y conexiones de Protect, incluidos los puertos de conexión requeridos, únicamente a las páginas de autenticación. La home pública no recibe esos permisos externos. He conservado las restricciones de scripts inline, evaluación dinámica, objetos y enmarcado externo. No he desactivado las protecciones del proveedor ni cambiado permisos de extensiones.
+
+He añadido una prueba de regresión para la política y sus límites. La sintaxis y las 204 pruebas pasan. La finalización del registro con Google requiere volver a probar el flujo y completarlo personalmente; el ajuste de configuración no acredita por sí solo un acceso correcto.
+
+## 41. Mi cuenta de prueba y separación de administración · 26/12/2026
+
+He registrado una cuenta de prueba mediante Google y he confirmado el correo verificado. La sesión real permitió comprobar el acceso privado, la creación de un proyecto y su recuperación tras recargar. Esa cuenta recibió permisos de administración durante la comprobación, aunque mi intención era probar un usuario normal.
+
+He decidido borrar esa cuenta de prueba. He retirado su ID de las listas locales de acceso y administración, eliminado la cuenta de Clerk y retirado el único proyecto de prueba asociado. La consulta posterior confirmó que no quedan usuarios en esta instancia. No he borrado proyectos del estudio local ni modificado mi cuenta de Google.
+
+Para el siguiente intento distinguiré explícitamente la cuenta de pruebas de la cuenta administradora. No asignaré administración por ser la primera cuenta registrada ni por tener el correo verificado: confirmaré qué identidad debe desempeñar ese papel antes de concederlo. La recuperación de contraseña y el aislamiento entre dos sesiones reales siguen pendientes.
+
+## 42. Mi cuenta administradora elegida y verificada · 26/12/2026
+
+He confirmado expresamente un correo diferente para mi cuenta administradora y he completado su registro con contraseña y verificación. He comprobado que esa identidad tiene su correo primario verificado y no está bloqueada. Solo después he añadido su ID a las listas locales de acceso y administración, manteniendo las credenciales fuera de Git.
+
+He reiniciado la beta y he recargado la sesión real en Chrome. El servidor ha reconocido la cuenta y he visto la biblioteca privada y «Solicitudes y comunidad». La cuenta normal de prueba permanece registrada, sin rol administrador y pendiente de admisión. Tener dos cuentas creadas no significa que haya terminado mi prueba de aislamiento entre dos participantes admitidos.
+
+He validado por separado la configuración: una cuenta autorizada y una administradora, ambas correspondientes a la identidad elegida; la cuenta de prueba no pertenece a ninguna lista. Todavía debo conectar invitaciones personales y correos propios reales, y probar la revisión de una solicitud con esta sesión administradora.
+
+## 43. Mis invitaciones personales para admitir participantes · 26/12/2026
+
+He confirmado que mi solicitud de prueba quedó seleccionada y he añadido «Crear invitación personal» al panel administrador. He preparado enlaces con caducidad de siete días, asociados al correo guardado en cada solicitud y visibles solo al crearlos. No he conectado todavía su envío por email.
+
+He implementado la aceptación con una sesión real y el correo primario verificado correcto. El acceso concedido es de participante, sin administración. He añadido revocación y comprobación de pertenencia en cada solicitud privada. He limitado a cinco plazas totales, incluida mi cuenta administradora; las invitaciones pendientes reservan plaza y los índices de MongoDB controlan las emisiones concurrentes.
+
+He guardado solo la huella del token en la base y he preparado el registro o inicio de sesión desde el enlace personal. Puedo salir de una invitación sin aceptarla. He mantenido la separación entre seleccionar, invitar y conceder acceso, con estados visibles y sin afirmar que un mensaje se haya enviado.
+
+He pasado sintaxis y 207 pruebas. He comprobado contra Atlas, con documentos ficticios en colecciones separadas, el vínculo al correo, la caducidad, la revocación, la aceptación repetida y la capacidad concurrente. He retirado esos documentos al terminar. En Chrome he visto el botón de mi solicitud seleccionada; todavía debo generar y aceptar su enlace con las cuentas reales. He documentado el flujo y sus límites en la [decisión 036](docs/architecture/036-invitaciones-personales.md).
+
+He añadido un botón compacto «Copiar enlace» junto a la invitación personal, con confirmación en castellano e inglés. Si el navegador no permite copiar, el campo queda seleccionado y explica cómo copiar con el teclado. El aviso se limpia al cambiar de sesión o invitación. La copia no envía mensajes ni concede acceso; la nueva invitación de prueba sigue pendiente de aceptación.
+
+## 44. Mi revisión del idioma de los correos de seguridad · 26/12/2026
+
+He comprobado que los mensajes reales de verificación, recuperación y seguridad proceden de las plantillas predeterminadas de Clerk en inglés. He distinguido estos mensajes de las dieciocho muestras ES/EN de mi aplicación, que siguen sin enviarse.
+
+He consultado sus plantillas y he preparado una [propuesta de traducción al castellano](docs/setup/CORREOS_CLERK_ES.md) para cinco comunicaciones, conservando códigos y variables. La instancia de desarrollo permite editar esos contenidos, pero el plan Hobby no incluye personalización de correos en producción. No he contratado un plan ni prometido que cambiar el idioma de la interfaz cambie el del correo.
+
+La revisión automática ha detenido la actualización remota por requerir autorización explícita para cambiar las plantillas de seguridad. He dejado los textos preparados para revisión y no he modificado los mensajes del proveedor ni enviado pruebas nuevas.
+
+## 45. Mi cierre de jornada y continuidad · 26/12/2026
+
+Al cerrar he consultado el estado real de mi invitación de prueba: la segunda está aceptada y activa desde el 26/12/2026 a las 18:48 UTC; la primera permanece revocada. He actualizado este resultado sin dar por comprobada todavía la biblioteca del participante ni el aislamiento entre ambas sesiones.
+
+He decidido aplazar la traducción de los correos de Clerk porque no es crítica ahora. He dejado sus plantillas sin modificar y no he contratado un plan. He guardado los [próximos pasos para mañana](docs/product/PROXIMOS_PASOS.md): verificar la experiencia del usuario normal y su separación de administración, probar recuperación y preparar después los correos propios reales con límites y sin duplicados. No tengo autorización nueva para desplegar o generar medios de pago.
+
+He conservado las credenciales y los datos de las cuentas fuera de Git. La comprobación de sintaxis y las 207 pruebas pasan antes de guardar esta entrega en el repositorio.

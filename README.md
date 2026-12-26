@@ -1,5 +1,9 @@
 # tAilorStudio · Agentic AI Production Studio
 
+**Continuidad:** [próximos pasos guardados](docs/product/PROXIMOS_PASOS.md). La invitación real de prueba ya está aceptada; sigue pendiente verificar la biblioteca del participante y el aislamiento entre sesiones. Los correos propios no se envían todavía y la traducción de Clerk queda aplazada.
+
+La admisión local ya permite crear y revocar invitaciones personales para solicitudes seleccionadas. Caducan a los siete días y requieren una sesión con el correo verificado correcto; conceden participación, sin administración. El enlace se copia desde el panel, sin envío de correo todavía. Cinco plazas totales, incluida administración. [Flujo y pruebas](docs/architecture/036-invitaciones-personales.md).
+
 La home local incorpora solicitud de beta, ideas y consultas, explicación del sistema agéntico y testimonios moderados cuando existan opiniones autorizadas. MongoDB conserva las aportaciones y el espacio privado incluye revisión administrativa; seleccionar una candidatura aún no invita ni concede acceso. El laboratorio tiene 18 correos ES/EN, sin envío. [Beta colaborativa y límites](docs/architecture/035-beta-colaborativa.md).
 
 Laboratorio local de correos: con `npm run beta`, abrir `/mail-preview` para revisar 18 plantillas ES/EN, formatos móvil/escritorio y texto plano. Datos ficticios, sin envíos ni conexión a un proveedor. Disponible solo desde el ordenador local. [Alcance y siguientes pasos](docs/architecture/034-correos-demo.md).

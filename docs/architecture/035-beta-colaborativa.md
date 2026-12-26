@@ -47,3 +47,6 @@ Los formularios confirman guardado en pantalla y explican que no se ha enviado c
 ## Ampliación: presentación y contacto
 
 El pie común enlaza a `/#about`, `/?contact=1#community` y la solicitud de acceso. El parámetro de contacto selecciona únicamente el tipo consulta; no concede permisos ni publica contenido. La sección Quiénes somos presenta el origen personal del estudio y su antecedente Vídeos con avatares. Los enlaces a GitHub, LinkedIn, X, Medium y YouTube proceden del README de la autora. No se inventa una dirección de soporte. La marca pública y las autorizaciones siguen siendo tAilorStudio.
+
+
+Ampliación posterior: la [decisión 036](036-invitaciones-personales.md) incorpora enlaces personales, aceptación y revocación. Seleccionar sigue sin conceder acceso; el envío por correo permanece desactivado.
