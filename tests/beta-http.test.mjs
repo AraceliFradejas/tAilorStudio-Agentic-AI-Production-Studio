@@ -8,7 +8,7 @@ test('public presentation and dedicated auth routes do not expose local files or
  const request=async(path,{method='GET',headers={}}={})=>{let result;await handle({url:path,method,headers:{host:'localhost:3001',...Object.fromEntries(Object.entries(headers).map(([k,v])=>[k.toLowerCase(),v]))}},{writeHead(status,headers){result={status,headers};},end(body){result.body=body;}});return new Response(result.body,{status:result.status,headers:result.headers});};
  {
   const get=request;
-  const home=await (await get('/')).text();assert.match(home,/hero-film/);assert.doesNotMatch(home,/id="sign-in"|src="\/beta.js"/);assert.match(home,/href="\/sign-up"/);
+  const home=await (await get('/')).text();assert.match(home,/hero-film/);assert.doesNotMatch(home,/id="sign-in"|src="\/beta.js"/);assert.match(home,/href="#beta-access"/);
   for(const path of ['/sign-in','/sign-up','/workspace']){const res=await get(path);assert.equal(res.status,200);assert.match(await res.text(),/src="\/beta.js"/);}
   assert.equal(apiCalls,0);
   for(const path of ['/.env','/media/private.mp4','/outputs/romance/assets.json','/marks/not-a-brand.svg','/app.js'])assert.equal((await get(path)).status,404);

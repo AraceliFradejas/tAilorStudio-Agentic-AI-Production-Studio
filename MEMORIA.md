@@ -364,7 +364,7 @@ He reunido estas referencias a partir de las consultas registradas durante el de
 
 Soy la autora y responsable de la idea, el diseño, la dirección creativa y el desarrollo de este proyecto personal.
 
-[GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@aracelifradejasmunoz2758)
+[GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@AraceliFradejas)
 
 ## 18. Diario de desarrollo y comprobaciones
 
@@ -625,3 +625,45 @@ He separado la presentación de mi plataforma del acceso a la cuenta. He recuper
 He reservado `/sign-in` para entrar, `/sign-up` para registrarse y `/workspace` para la biblioteca privada. Mi home no carga el SDK de autenticación ni consulta cuentas. He mantenido la verificación de sesión e invitación en el servidor: crear una cuenta no concede acceso automáticamente. He conservado castellano e inglés, tema claro y oscuro, y controles para pausar el fondo y el carrusel. La traducción del componente del proveedor sigue pendiente.
 
 He observado en Chrome el vídeo reproduciéndose, los formularios reales en sus páginas independientes, el cambio de idioma y de tema, y la pausa del carrusel. He pasado la comprobación de sintaxis y las 196 pruebas. He documentado la [navegación y sus límites](docs/architecture/033-home-y-acceso.md), junto con las licencias de los iconos de terceros. No he publicado en Vercel ni activado generación de pago.
+
+## 36. Mi laboratorio de comunicaciones · 26/12/2026
+
+He preparado una bandeja editorial local para revisar los correos de tAilorStudio antes de enviarlos. He redactado invitación, bienvenida, primeros pasos y dos ejemplos futuros de resultado y cierre de cuenta, en castellano e inglés. He usado un personaje ficticio y he marcado todos los mensajes como vista previa no enviada. No he creado eventos ni destinatarios reales.
+
+He añadido vistas de escritorio y móvil, texto plano y descarga de HTML. He mantenido la verificación y la recuperación de contraseña en Clerk; mi laboratorio no inventa códigos ni enlaces de seguridad. Las rutas de esta herramienta requieren conexión local y no se habilitan con un origen de despliegue. He documentado en la [decisión 034](docs/architecture/034-correos-demo.md) lo que falta para conectar envíos reales: dominio, proveedor, eventos verificados, cola y control de duplicados.
+
+He pasado la comprobación de sintaxis y las 199 pruebas. No he contratado servicios ni enviado correos. La bienvenida real deberá esperar a que la cuenta tenga acceso concedido, y los avisos de resultados y cierre solo se activarán cuando existan esos procesos.
+
+He revisado en Chrome la invitación, la bienvenida en ancho móvil y su traducción al inglés, incluido el contenido del correo. He dejado la bandeja local disponible para revisar los textos antes de conectar la entrega real.
+
+## 37. Mi beta colaborativa y nuevas comunicaciones · 26/12/2026
+
+He añadido a mi home una presentación explícita del estudio agéntico, con el orquestador y las etapas de narrativa, dirección visual y revisión. He distinguido lo que ya funciona en texto de la producción supervisada y de la ejecución agéntica todavía pendiente. He conservado el hero cinematográfico.
+
+He cambiado la entrada principal a «Solicitar acceso». He preparado un formulario para conocer el caso de uso, el proceso actual y la disposición a compartir impresiones sin exigir una cuenta previa. He añadido otro espacio para ideas, consultas y problemas. Las aportaciones se guardan en MongoDB y quedan privadas por defecto. He separado la autorización de publicación del consentimiento para revisar y responder.
+
+He construido la bandeja administrativa dentro de la biblioteca, protegida por sesión y rol en el servidor. Puedo revisar estados sin modificar el texto ni las puntuaciones. Seleccionar una candidatura no concede acceso ni envía una invitación; todavía debo implementar ese proceso personal. He reservado los testimonios a participantes admitidos que hayan guardado un proyecto y he dejado oculta la sección hasta tener opiniones reales autorizadas y moderadas. No muestro correos ni una media global de la selección.
+
+He ampliado mi laboratorio a dieciocho comunicaciones bilingües para recepción, espera, selección, ideas, consultas, valoraciones y procesos futuros. No he activado envíos. A petición mía, he utilizado tAilorStudio en autorizaciones, formularios, pies públicos de la beta y correos, sin mi nombre personal. He conservado mi autoría en la documentación y el repositorio.
+
+He pasado sintaxis y 203 pruebas. He comprobado en Atlas real los duplicados, la moderación concurrente y la recuperación desde otra conexión; he retirado las dos aportaciones ficticias. También he guardado desde Chrome una solicitud de prueba y he confirmado y retirado ese documento. No he publicado testimonios de prueba ni enviado correos. La prueba con mi cuenta administradora real sigue pendiente. He documentado alcance, límites y controles en la [decisión 035](docs/architecture/035-beta-colaborativa.md).
+
+## 38. Mi navegación permanente en formularios · 26/12/2026
+
+He simplificado el permiso opcional de publicación: «Permito que tAilorStudio publique mi idea y mi nombre en la web». He explicado debajo que, sin marcarlo, la idea queda privada y que el correo nunca se publica. Cuando se elige una consulta o un problema, oculto esa autorización y muestro que el mensaje es privado; también descarto ese permiso en el servidor para esos tipos.
+
+He mantenido fija la cabecera al recorrer los formularios, con el logo para volver a la home, el selector de idioma y la apariencia clara, oscura o del sistema. He ajustado el desplazamiento a las secciones para que sus títulos no queden tapados por la cabecera.
+
+He comprobado en Chrome el permiso simplificado, su retirada al elegir «Hacer una consulta», la cabecera visible al desplazarme, el cambio de apariencia e idioma desde el formulario y el regreso al inicio pulsando el logo. La sintaxis y las 203 pruebas siguen pasando.
+
+## 39. Mi historia, contacto y redes en el pie · 26/12/2026
+
+He añadido «Quiénes somos» a la home para explicar el origen de tAilorStudio: mi necesidad de crear vídeos para presentar otros proyectos y mi intención de construir un estudio audiovisual agéntico más coherente y profesional. He presentado el estudio como un proyecto personal e independiente y he enlazado el antecedente Vídeos con avatares, sin inventar una empresa o un equipo de personas.
+
+He preparado un pie compartido en la home, el acceso, la biblioteca y el laboratorio de correos. Incluye «Quiénes somos», «Contactar con el equipo» y la solicitud de beta, además de botones para GitHub, LinkedIn, X, Medium y YouTube con las direcciones que ya tenía en mi README. El contacto abre la zona colaborativa con «Hacer una consulta» seleccionada y el mensaje privado. No he inventado un correo de soporte ni habilitado envíos.
+
+He mantenido tAilorStudio como marca visible en el pie, castellano e inglés y las dos apariencias. Los perfiles externos se abren en otra pestaña con protección de acceso a la página de origen.
+
+He comprobado en Chrome la sección Quiénes somos, los cinco botones sociales en el pie y que «Contactar con el equipo» abre el formulario como consulta privada. La sintaxis y las 203 pruebas siguen pasando.
+
+He corregido el enlace de YouTube del pie y de mis referencias: el identificador antiguo devolvía 404. He localizado y abierto en Chrome el canal actual «Araceli Fradejas | IA y Desarrollo de Apps», con la dirección `https://www.youtube.com/@AraceliFradejas`.

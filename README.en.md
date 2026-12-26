@@ -1,5 +1,9 @@
 # tAilorStudio · Agentic AI Production Studio
 
+The local home includes beta applications, ideas and questions, an explanation of the agentic system and moderated testimonials once authorised reviews exist. MongoDB stores submissions and the private workspace includes admin review; selecting an applicant does not yet send an invitation or grant access. The lab includes 18 ES/EN email templates, without delivery. [Collaborative beta and limits](docs/architecture/035-beta-colaborativa.md).
+
+Local email lab: run `npm run beta` and open `/mail-preview` to review 18 ES/EN templates, mobile/desktop layouts and plain text. Fictional data, no delivery or email provider connection. Available only from the local computer. [Scope and next steps](docs/architecture/034-correos-demo.md).
+
 The local beta entry (`npm run beta`, port 3001) now has a **separate cinematic home**, a technology carousel and an overview of the creative workflow. Sign-in and registration live at `/sign-in` and `/sign-up`; the private library is at `/workspace`. Registration does not automatically grant an invitation. [Design and routing](docs/architecture/033-home-y-acceso.md).
 
 **From idea to screen. Creative direction stays in your hands.**
@@ -307,7 +311,7 @@ Working technical documentation is mainly in Spanish; this README is available i
 
 Original idea, design, creative direction and development of this personal project.
 
-[GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@aracelifradejasmunoz2758)
+[GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@AraceliFradejas)
 
 Third-party names and models belong to their respective owners. Integration does not imply affiliation. Each API, model and asset is subject to its applicable terms and rights.
 

@@ -10,5 +10,5 @@ export function betaConfig(env=process.env){
  if([...allowed,...admins].some(s=>!/^user_[A-Za-z0-9]+$/.test(s)))fail();
  const database=env.MONGODB_DB || 'tailorstudio_beta';if(!/^[a-zA-Z0-9_-]{1,63}$/.test(database))fail();
  const authReady=Boolean(/^sk_(test|live)_/.test(env.CLERK_SECRET_KEY || '') && /^pk_(test|live)_/.test(env.CLERK_PUBLISHABLE_KEY || '') && frontend);
- return {origin:origin.origin,frontend:frontend?.origin || '',publishableKey:authReady?env.CLERK_PUBLISHABLE_KEY:'',secretKey:env.CLERK_SECRET_KEY || '',mongoUri:env.MONGODB_URI || '',database,allowed:new Set(allowed),admins:new Set(admins.filter(id=>allowed.includes(id))),ready:authReady && Boolean(env.MONGODB_URI),authReady,storageReady:Boolean(env.MONGODB_URI)};
+ return {communityEnabled:origin.protocol==='http:'&&['localhost','127.0.0.1'].includes(origin.hostname),origin:origin.origin,frontend:frontend?.origin || '',publishableKey:authReady?env.CLERK_PUBLISHABLE_KEY:'',secretKey:env.CLERK_SECRET_KEY || '',mongoUri:env.MONGODB_URI || '',database,allowed:new Set(allowed),admins:new Set(admins.filter(id=>allowed.includes(id))),ready:authReady && Boolean(env.MONGODB_URI),authReady,storageReady:Boolean(env.MONGODB_URI)};
 }

@@ -1,6 +1,10 @@
 # tAilorStudio · Agentic AI Production Studio
 
-La entrada de la beta local (`npm run beta`, puerto 3001) tiene ahora una **home cinematográfica independiente**, carrusel de tecnologías y explicación del proceso. «Entrar» y «Crear cuenta» llevan a `/sign-in` y `/sign-up`; la biblioteca privada está en `/workspace`. Registro e invitación son pasos distintos. [Diseño y navegación](docs/architecture/033-home-y-acceso.md).
+La home local incorpora solicitud de beta, ideas y consultas, explicación del sistema agéntico y testimonios moderados cuando existan opiniones autorizadas. MongoDB conserva las aportaciones y el espacio privado incluye revisión administrativa; seleccionar una candidatura aún no invita ni concede acceso. El laboratorio tiene 18 correos ES/EN, sin envío. [Beta colaborativa y límites](docs/architecture/035-beta-colaborativa.md).
+
+Laboratorio local de correos: con `npm run beta`, abrir `/mail-preview` para revisar 18 plantillas ES/EN, formatos móvil/escritorio y texto plano. Datos ficticios, sin envíos ni conexión a un proveedor. Disponible solo desde el ordenador local. [Alcance y siguientes pasos](docs/architecture/034-correos-demo.md).
+
+La entrada de la beta local (`npm run beta`, puerto 3001) tiene ahora una **home cinematográfica independiente**, carrusel de tecnologías y explicación del proceso. La acción principal es «Solicitar acceso»; «Entrar» lleva a `/sign-in`, el registro independiente está en `/sign-up` y la biblioteca privada en `/workspace`. Registro e invitación son pasos distintos. [Diseño y navegación](docs/architecture/033-home-y-acceso.md).
 
 **De la idea a la pantalla. La dirección creativa sigue siendo tuya.**
 
@@ -303,13 +307,15 @@ El indicador **Copia actualizada**, en el encabezado, abre el historial de proye
 
 La documentación técnica de trabajo está principalmente en español; este README está disponible en ambos idiomas.
 
+La home incluye «Quiénes somos» y un pie compartido con contacto privado y enlaces a los perfiles de la autora. Los formularios conservan visibles el logo, el idioma y la apariencia durante el desplazamiento.
+
 ## Autora y redes
 
 **© 2026 Araceli Fradejas Muñoz · tAilorStudio**
 
 Idea, diseño, dirección creativa y desarrollo de este proyecto personal.
 
-[GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@aracelifradejasmunoz2758)
+[GitHub](https://github.com/AraceliFradejas) · [LinkedIn](https://www.linkedin.com/in/araceli-fradejas-munoz-transformaciondigital/) · [X](https://twitter.com/AraceliFradejas) · [Medium](https://medium.com/@araceli.fradejas) · [YouTube](https://www.youtube.com/@AraceliFradejas)
 
 Los nombres y modelos de terceros pertenecen a sus respectivos titulares. Su integración no implica afiliación. El uso de cada API, modelo y recurso está sujeto a sus condiciones y derechos aplicables.
 
